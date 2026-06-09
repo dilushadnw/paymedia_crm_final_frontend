@@ -50,6 +50,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     heading: "System",
     items: [
+      { label: "Users",     to: "/users",     icon: <Users size={18} /> },
       { label: "Settings",  to: "/settings",  icon: <Settings size={18} /> },
     ],
   },
