@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import {
   LayoutDashboard,
   Users,
@@ -51,6 +52,7 @@ const NAV_GROUPS: NavGroup[] = [
     heading: "System",
     items: [
       { label: "Users",     to: "/users",     icon: <Users size={18} /> },
+      { label: "Roles",     to: "/roles",     icon: <Layers size={18} /> },
       { label: "Settings",  to: "/settings",  icon: <Settings size={18} /> },
     ],
   },
@@ -60,6 +62,21 @@ const NAV_GROUPS: NavGroup[] = [
 
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(false);
+  const { userRole } = useAuth();
+  const isAdmin = userRole === "ADMIN";
+
+  const filteredNavGroups = NAV_GROUPS.map((group) => {
+    if (group.heading === "System") {
+      const items = group.items.filter((item) => {
+        if (item.to === "/users" || item.to === "/roles") {
+          return isAdmin;
+        }
+        return true;
+      });
+      return { ...group, items };
+    }
+    return group;
+  }).filter((group) => group.items.length > 0);
 
   return (
     <aside
@@ -83,7 +100,7 @@ const Sidebar = () => {
 
       {/* Nav groups */}
       <nav className="flex-1 overflow-y-auto py-4 space-y-5 scrollbar-none">
-        {NAV_GROUPS.map((group) => (
+        {filteredNavGroups.map((group) => (
           <div key={group.heading}>
             {!collapsed && (
               <p className="px-4 mb-1 text-[10px] font-semibold uppercase tracking-widest text-gray-500">

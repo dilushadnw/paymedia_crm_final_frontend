@@ -18,6 +18,10 @@ import UserCreate from "./pages/users/UserCreate";
 import UserEdit from "./pages/users/UserEdit";
 import UserDetails from "./pages/users/UserDetails";
 
+import RoleList from "./pages/roles/RoleList";
+import RoleDetails from "./pages/roles/RoleDetails";
+import PermissionAssignment from "./pages/roles/PermissionAssignment";
+
 function App() {
   return (
     <AuthProvider>
@@ -47,7 +51,7 @@ function App() {
           <Route
             path="/users"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute requiredRole="ADMIN">
                 <UserList />
               </ProtectedRoute>
             }
@@ -55,7 +59,7 @@ function App() {
           <Route
             path="/users/create"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute requiredRole="ADMIN">
                 <UserCreate />
               </ProtectedRoute>
             }
@@ -63,7 +67,7 @@ function App() {
           <Route
             path="/users/:id"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute requiredRole="ADMIN">
                 <UserDetails />
               </ProtectedRoute>
             }
@@ -71,8 +75,33 @@ function App() {
           <Route
             path="/users/:id/edit"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute requiredRole="ADMIN">
                 <UserEdit />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/roles"
+            element={
+              <ProtectedRoute requiredRole="ADMIN">
+                <RoleList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/roles/:roleName"
+            element={
+              <ProtectedRoute requiredRole="ADMIN">
+                <RoleDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/roles/:roleName/permissions"
+            element={
+              <ProtectedRoute requiredRole="ADMIN">
+                <PermissionAssignment />
               </ProtectedRoute>
             }
           />

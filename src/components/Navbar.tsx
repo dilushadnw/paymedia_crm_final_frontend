@@ -21,13 +21,15 @@ interface NavbarProps {
 
 const Navbar = ({ pageTitle = "Dashboard" }: NavbarProps) => {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, userEmail, userRole } = useAuth();
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Mock user — replace with decoded JWT / user API in future
-  const user = { name: "Admin User", role: "Administrator" };
+  const user = {
+    name: userEmail ? userEmail.split("@")[0].replace(/[._]/g, " ") : "User",
+    role: userRole || "User",
+  };
 
   // Close dropdown on outside click
   useEffect(() => {

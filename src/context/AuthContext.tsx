@@ -10,6 +10,7 @@ import {
   setToken,
   removeToken,
   isAuthenticated as checkAuth,
+  decodeToken,
 } from "../utils/tokenUtils";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -17,6 +18,8 @@ import {
 interface AuthContextType {
   token: string | null;
   isAuthenticated: boolean;
+  userEmail: string | null;
+  userRole: string | null;
   saveToken: (token: string) => void;
   logout: () => void;
 }
@@ -40,11 +43,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setTokenState(null);
   }, []);
 
+  // Decode role and email from token
+  let userEmail: string | null = null;
+  let userRole: string | null = null;
+  if (token) {
+    const decoded = decodeToken(token);
+    if (decoded) {
+      userEmail = decoded.sub;
+      userRole = decoded.role;
+    }
+  }
+
   return (
     <AuthContext.Provider
       value={{
         token,
         isAuthenticated: checkAuth(),
+        userEmail,
+        userRole,
         saveToken,
         logout,
       }}

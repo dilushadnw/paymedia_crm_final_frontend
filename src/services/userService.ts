@@ -24,6 +24,7 @@ export interface UserCreateRequest {
   email: string;
   mobileNumber: string;
   status: string;
+  role?: string;
 }
 
 export interface UserUpdateRequest {
@@ -31,6 +32,7 @@ export interface UserUpdateRequest {
   email: string;
   mobileNumber: string;
   status: string;
+  role?: string;
 }
 
 export const getUsers = async (

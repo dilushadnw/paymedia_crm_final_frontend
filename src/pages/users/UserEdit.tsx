@@ -19,6 +19,7 @@ const UserEdit: React.FC = () => {
   const [email, setEmail] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
   const [status, setStatus] = useState("ACTIVE");
+  const [role, setRole] = useState("SALES");
   
   const [fetching, setFetching] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -35,6 +36,7 @@ const UserEdit: React.FC = () => {
         setEmail(user.email);
         setMobileNumber(user.mobileNumber);
         setStatus(user.status);
+        setRole(user.role);
       } catch (err) {
         setGlobalError("Failed to fetch user details");
       } finally {
@@ -75,6 +77,7 @@ const UserEdit: React.FC = () => {
         email,
         mobileNumber,
         status,
+        role,
       });
       setSuccess(true);
       setTimeout(() => {
@@ -201,6 +204,25 @@ const UserEdit: React.FC = () => {
                 <option value="INACTIVE">Inactive</option>
                 <option value="PENDING_VERIFICATION">Pending Verification</option>
                 <option value="LOCKED">Locked</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="role" className="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2">
+                Role
+              </label>
+              <select
+                id="role"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                className="w-full px-4 py-3 bg-[#1e2028] border border-white/5 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all appearance-none"
+              >
+                <option value="ADMIN">Admin</option>
+                <option value="SALES">Sales</option>
+                <option value="LEGAL">Legal</option>
+                <option value="FINANCE">Finance</option>
+                <option value="PROJECT_MANAGER">Project Manager</option>
+                <option value="EXECUTIVE">Executive</option>
               </select>
             </div>
 
