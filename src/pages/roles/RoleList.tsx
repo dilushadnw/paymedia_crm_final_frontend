@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Shield, Key, Eye, Settings2, Users } from "lucide-react";
+import { Shield, Key, Eye, Settings2 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { getRoles, type RoleResponse } from "../../services/roleService";
 

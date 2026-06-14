@@ -1,6 +1,9 @@
 import DashboardLayout from "../layouts/DashboardLayout";
+import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import {
   Users,
+  Building2,
   Briefcase,
   TrendingUp,
   CheckCircle2,
@@ -9,6 +12,7 @@ import {
   Clock,
   Activity,
 } from "lucide-react";
+import { getOrganizations } from "../services/organizationService";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -19,6 +23,7 @@ interface StatCardProps {
   positive: boolean;
   icon: React.ReactNode;
   accent: string;
+  to?: string;
 }
 
 interface ActivityItem {
@@ -33,6 +38,15 @@ interface ActivityItem {
 // ─── Mock data ────────────────────────────────────────────────────────────────
 
 const STATS: StatCardProps[] = [
+  {
+    label: "Organizations",
+    value: "0",
+    change: "Manage",
+    positive: true,
+    icon: <Building2 size={20} />,
+    accent: "blue",
+    to: "/organizations",
+  },
   {
     label: "Total Contacts",
     value: "2,847",
@@ -122,6 +136,7 @@ const PIPELINE: { label: string; count: number; value: string; color: string }[]
 
 const accentMap: Record<string, string> = {
   teal:   "bg-teal-500/15 text-teal-400",
+  blue:   "bg-blue-500/15 text-blue-400",
   violet: "bg-violet-500/15 text-violet-400",
   amber:  "bg-amber-500/15 text-amber-400",
   rose:   "bg-rose-500/15 text-rose-400",
@@ -129,8 +144,18 @@ const accentMap: Record<string, string> = {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-const StatCard = ({ label, value, change, positive, icon, accent }: StatCardProps) => (
-  <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5 flex flex-col gap-4 hover:border-white/10 transition-all duration-200">
+const StatCard = ({ label, value, change, positive, icon, accent, to }: StatCardProps) => {
+  const navigate = useNavigate();
+
+  return (
+  <button
+    type="button"
+    onClick={() => to && navigate(to)}
+    disabled={!to}
+    className={`text-left bg-[#15171e] border border-white/5 rounded-2xl p-5 flex flex-col gap-4 hover:border-white/10 transition-all duration-200 ${
+      to ? "cursor-pointer active:scale-[0.99]" : "cursor-default"
+    }`}
+  >
     <div className="flex items-center justify-between">
       <span className="text-gray-500 text-sm font-medium">{label}</span>
       <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${accentMap[accent]}`}>
@@ -151,18 +176,38 @@ const StatCard = ({ label, value, change, positive, icon, accent }: StatCardProp
         <span className="text-gray-600 text-xs ml-1">vs last month</span>
       </div>
     </div>
-  </div>
-);
+  </button>
+  );
+};
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 const Dashboard = () => {
+  const [organizationCount, setOrganizationCount] = useState("0");
+
+  useEffect(() => {
+    const loadOrganizationCount = async () => {
+      try {
+        const data = await getOrganizations(0, 1);
+        setOrganizationCount(String(data.totalElements));
+      } catch {
+        setOrganizationCount("0");
+      }
+    };
+
+    loadOrganizationCount();
+  }, []);
+
+  const stats = STATS.map((stat) =>
+    stat.label === "Organizations" ? { ...stat, value: organizationCount } : stat
+  );
+
   return (
     <DashboardLayout pageTitle="Dashboard">
 
       {/* ── Stat cards ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-        {STATS.map((s) => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
+        {stats.map((s) => (
           <StatCard key={s.label} {...s} />
         ))}
       </div>

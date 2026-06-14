@@ -21,6 +21,8 @@ import UserDetails from "./pages/users/UserDetails";
 import RoleList from "./pages/roles/RoleList";
 import RoleDetails from "./pages/roles/RoleDetails";
 import PermissionAssignment from "./pages/roles/PermissionAssignment";
+import OrganizationList from "./pages/organizations/OrganizationList";
+import OrganizationCreate from "./pages/organizations/OrganizationCreate";
 
 function App() {
   return (
@@ -77,6 +79,23 @@ function App() {
             element={
               <ProtectedRoute requiredRole="ADMIN">
                 <UserEdit />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/organizations"
+            element={
+              <ProtectedRoute>
+                <OrganizationList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/organizations/create"
+            element={
+              <ProtectedRoute>
+                <OrganizationCreate />
               </ProtectedRoute>
             }
           />

@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import {
   LayoutDashboard,
   Users,
+  Building2,
   Briefcase,
   FileText,
   BarChart3,
@@ -31,6 +32,7 @@ const NAV_GROUPS: NavGroup[] = [
     heading: "Main",
     items: [
       { label: "Dashboard", to: "/dashboard", icon: <LayoutDashboard size={18} /> },
+      { label: "Organizations", to: "/organizations", icon: <Building2 size={18} /> },
     ],
   },
   {
