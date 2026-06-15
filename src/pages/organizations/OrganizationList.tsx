@@ -145,7 +145,18 @@ const OrganizationList: React.FC = () => {
                   </tr>
                 ) : (
                   organizations.map((org) => (
-                    <tr key={org.id} className="hover:bg-white/[0.01] transition-colors">
+                    <tr
+                      key={org.id}
+                      tabIndex={0}
+                      onClick={() => navigate(`/organizations/${org.id}`)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          navigate(`/organizations/${org.id}`);
+                        }
+                      }}
+                      className="hover:bg-white/[0.03] focus:bg-white/[0.03] focus:outline-none transition-colors cursor-pointer"
+                    >
                       <td className="px-6 py-4">
                         <div className="flex items-center">
                           <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0">

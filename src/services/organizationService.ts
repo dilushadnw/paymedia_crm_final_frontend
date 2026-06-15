@@ -39,6 +39,28 @@ export interface OrganizationCreateRequest {
   notes?: string;
 }
 
+export interface ContactResponse {
+  id: string;
+  organizationId: string;
+  fullName: string;
+  department?: string;
+  jobTitle?: string;
+  businessEmail?: string;
+  mobileNumber?: string;
+  roleTags: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ContactCreateRequest {
+  fullName: string;
+  department?: string;
+  jobTitle?: string;
+  businessEmail?: string;
+  mobileNumber?: string;
+  roleTags: string[];
+}
+
 export const getOrganizations = async (
   page = 0,
   size = 10,
@@ -59,5 +81,23 @@ export const createOrganization = async (
   organization: OrganizationCreateRequest
 ): Promise<OrganizationResponse> => {
   const response = await axiosInstance.post("/api/organizations", organization);
+  return response.data;
+};
+
+export const getOrganizationById = async (id: string): Promise<OrganizationResponse> => {
+  const response = await axiosInstance.get(`/api/organizations/${id}`);
+  return response.data;
+};
+
+export const getOrganizationContacts = async (organizationId: string): Promise<ContactResponse[]> => {
+  const response = await axiosInstance.get(`/api/organizations/${organizationId}/contacts`);
+  return response.data;
+};
+
+export const createOrganizationContact = async (
+  organizationId: string,
+  contact: ContactCreateRequest
+): Promise<ContactResponse> => {
+  const response = await axiosInstance.post(`/api/organizations/${organizationId}/contacts`, contact);
   return response.data;
 };

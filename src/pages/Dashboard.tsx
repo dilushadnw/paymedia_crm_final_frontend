@@ -13,6 +13,7 @@ import {
   Activity,
 } from "lucide-react";
 import { getOrganizations } from "../services/organizationService";
+import { getContacts } from "../services/contactService";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -50,10 +51,11 @@ const STATS: StatCardProps[] = [
   {
     label: "Total Contacts",
     value: "2,847",
-    change: "+12.5%",
+    change: "Open",
     positive: true,
     icon: <Users size={20} />,
     accent: "teal",
+    to: "/contacts",
   },
   {
     label: "Active Deals",
@@ -184,6 +186,7 @@ const StatCard = ({ label, value, change, positive, icon, accent, to }: StatCard
 
 const Dashboard = () => {
   const [organizationCount, setOrganizationCount] = useState("0");
+  const [contactCount, setContactCount] = useState("0");
 
   useEffect(() => {
     const loadOrganizationCount = async () => {
@@ -198,8 +201,25 @@ const Dashboard = () => {
     loadOrganizationCount();
   }, []);
 
+  useEffect(() => {
+    const loadContactCount = async () => {
+      try {
+        const data = await getContacts();
+        setContactCount(String(data.length));
+      } catch {
+        setContactCount("0");
+      }
+    };
+
+    loadContactCount();
+  }, []);
+
   const stats = STATS.map((stat) =>
-    stat.label === "Organizations" ? { ...stat, value: organizationCount } : stat
+    stat.label === "Organizations"
+      ? { ...stat, value: organizationCount }
+      : stat.label === "Total Contacts"
+        ? { ...stat, value: contactCount }
+        : stat
   );
 
   return (
