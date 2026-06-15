@@ -1,0 +1,414 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Building2,
+  Mail,
+  Phone,
+  Plus,
+  Save,
+  UserRound,
+  X,
+} from "lucide-react";
+import DashboardLayout from "../../layouts/DashboardLayout";
+import {
+  createOrganizationContact,
+  getOrganizationById,
+  getOrganizationContacts,
+} from "../../services/organizationService";
+import type {
+  ContactCreateRequest,
+  ContactResponse,
+  OrganizationResponse,
+} from "../../services/organizationService";
+
+const emptyContact: ContactCreateRequest = {
+  fullName: "",
+  department: "",
+  jobTitle: "",
+  businessEmail: "",
+  mobileNumber: "",
+  roleTags: [],
+};
+
+const roleOptions = ["Technical", "Decision Maker", "Finance", "Legal", "Operations", "Exec. Sponsor", "Other"];
+
+const tierClass: Record<string, string> = {
+  Strategic: "bg-teal-500/15 text-teal-300 border-teal-500/30",
+  Enterprise: "bg-blue-500/15 text-blue-300 border-blue-500/30",
+  Growth: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+};
+
+const healthClass: Record<string, string> = {
+  Healthy: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  Monitor: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  "At Risk": "bg-rose-500/15 text-rose-300 border-rose-500/30",
+};
+
+const OrganizationDetails: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [organization, setOrganization] = useState<OrganizationResponse | null>(null);
+  const [contacts, setContacts] = useState<ContactResponse[]>([]);
+  const [contactForm, setContactForm] = useState<ContactCreateRequest>(emptyContact);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const loadDetails = useCallback(async () => {
+    if (!id) return;
+
+    setLoading(true);
+    setError(null);
+    try {
+      const [organizationData, contactData] = await Promise.all([
+        getOrganizationById(id),
+        getOrganizationContacts(id),
+      ]);
+      setOrganization(organizationData);
+      setContacts(contactData);
+    } catch {
+      setError("Failed to load organization details");
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    loadDetails();
+  }, [loadDetails]);
+
+  const updateContactField = (field: keyof ContactCreateRequest, value: string) => {
+    setContactForm((current) => ({ ...current, [field]: value }));
+  };
+
+  const toggleRole = (role: string) => {
+    setContactForm((current) => ({
+      ...current,
+      roleTags: current.roleTags.includes(role)
+        ? current.roleTags.filter((item) => item !== role)
+        : [...current.roleTags, role],
+    }));
+  };
+
+  const openAddContact = () => {
+    setContactForm(emptyContact);
+    setFormError(null);
+    setModalOpen(true);
+  };
+
+  const handleContactSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!id) return;
+
+    setFormError(null);
+    if (!contactForm.fullName.trim()) {
+      setFormError("Full name is required");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const created = await createOrganizationContact(id, {
+        ...contactForm,
+        fullName: contactForm.fullName.trim(),
+      });
+      setContacts((current) => [created, ...current]);
+      setModalOpen(false);
+    } catch (err: any) {
+      setFormError(err?.response?.data?.message || "Failed to save contact");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <DashboardLayout pageTitle="Organization View">
+      <div className="max-w-6xl mx-auto">
+        <button
+          onClick={() => navigate("/organizations")}
+          className="flex items-center gap-2 text-gray-400 hover:text-white transition mb-6 text-sm font-medium"
+        >
+          <ArrowLeft size={16} />
+          Back to Organizations
+        </button>
+
+        {error && (
+          <div className="mb-5 bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-2xl flex items-center gap-3">
+            <AlertCircle size={20} className="shrink-0" />
+            <span className="text-sm font-semibold">{error}</span>
+          </div>
+        )}
+
+        {loading ? (
+          <div className="bg-[#15171e] border border-white/5 rounded-3xl p-16 text-center">
+            <div className="inline-block h-7 w-7 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
+            <p className="mt-3 text-sm text-gray-500">Loading organization...</p>
+          </div>
+        ) : organization ? (
+          <>
+            <section className="bg-[#15171e] border border-white/5 rounded-3xl p-6 shadow-xl mb-6">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="flex items-start gap-4">
+                  <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white shrink-0">
+                    <Building2 size={28} />
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h1 className="text-2xl font-bold text-white">{organization.organizationName}</h1>
+                      {organization.accountTier && (
+                        <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${tierClass[organization.accountTier] || "bg-white/5 text-gray-400 border-white/10"}`}>
+                          {organization.accountTier}
+                        </span>
+                      )}
+                      {organization.healthStatus && (
+                        <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${healthClass[organization.healthStatus] || "bg-white/5 text-gray-400 border-white/10"}`}>
+                          {organization.healthStatus}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-gray-500 text-sm mt-2">
+                      {organization.tradingName || organization.registrationNumber || "Organization profile"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:min-w-[520px]">
+                  <Info label="Industry" value={organization.industrySector || "-"} />
+                  <Info label="Company Size" value={organization.companySize || "-"} />
+                  <Info label="Primary Email" value={organization.emailAddress || "-"} />
+                </div>
+              </div>
+            </section>
+
+            <section className="bg-[#15171e] border border-white/5 rounded-3xl shadow-xl overflow-hidden">
+              <div className="px-6 py-5 border-b border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-lg font-bold text-white">Contacts Management</h2>
+                  <p className="text-gray-500 text-sm mt-1">
+                    Key stakeholders connected to {organization.organizationName}
+                  </p>
+                </div>
+                <button
+                  onClick={openAddContact}
+                  className="flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition active:scale-[0.98]"
+                >
+                  <Plus size={16} />
+                  Add Contact
+                </button>
+              </div>
+
+              <div className="p-6">
+                {contacts.length === 0 ? (
+                  <div className="border border-dashed border-white/10 rounded-2xl p-10 text-center">
+                    <UserRound size={32} className="mx-auto text-gray-600 mb-3" />
+                    <p className="text-white font-semibold">No contacts yet</p>
+                    <p className="text-gray-500 text-sm mt-1">Add the first contact for this organization.</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    {contacts.map((contact) => (
+                      <article
+                        key={contact.id}
+                        tabIndex={0}
+                        onClick={() => navigate(`/contacts/${contact.id}`)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            navigate(`/contacts/${contact.id}`);
+                          }
+                        }}
+                        className="bg-[#1e2028] border border-white/5 rounded-2xl p-5 hover:bg-white/[0.04] focus:bg-white/[0.04] focus:outline-none transition cursor-pointer"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="h-10 w-10 rounded-xl bg-teal-500/15 text-teal-300 flex items-center justify-center font-bold text-sm shrink-0">
+                            {initials(contact.fullName)}
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="text-white font-semibold truncate">{contact.fullName}</h3>
+                            <p className="text-gray-500 text-sm truncate">
+                              {contact.jobTitle || contact.department || "Contact"}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="mt-4 space-y-2 text-sm text-gray-400">
+                          {contact.mobileNumber && (
+                            <p className="flex items-center gap-2">
+                              <Phone size={14} className="text-gray-500" />
+                              {contact.mobileNumber}
+                            </p>
+                          )}
+                          {contact.businessEmail && (
+                            <p className="flex items-center gap-2 break-all">
+                              <Mail size={14} className="text-gray-500 shrink-0" />
+                              {contact.businessEmail}
+                            </p>
+                          )}
+                        </div>
+                        {contact.roleTags.length > 0 && (
+                          <div className="flex flex-wrap gap-2 mt-4">
+                            {contact.roleTags.map((tag) => (
+                              <span key={tag} className="px-2 py-1 rounded-lg bg-white/5 text-gray-300 text-xs font-semibold">
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+          </>
+        ) : null}
+      </div>
+
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <form onSubmit={handleContactSubmit} className="w-full max-w-2xl bg-[#15171e] border border-white/10 rounded-3xl shadow-2xl overflow-hidden">
+            <div className="px-6 py-5 border-b border-white/5 flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-bold text-white">Add Contact</h2>
+                <p className="text-gray-500 text-sm mt-1">
+                  {organization ? `Update contact details for ${organization.organizationName}` : "Update contact details"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="h-9 w-9 rounded-xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/5 transition"
+                aria-label="Close contact form"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-5">
+              {formError && (
+                <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-2xl text-sm font-semibold">
+                  {formError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <Field label="Full Name">
+                  <input
+                    value={contactForm.fullName}
+                    onChange={(e) => updateContactField("fullName", e.target.value)}
+                    className={inputClass()}
+                    placeholder="Michael Chen"
+                  />
+                </Field>
+                <Field label="Department">
+                  <input
+                    value={contactForm.department}
+                    onChange={(e) => updateContactField("department", e.target.value)}
+                    className={inputClass()}
+                    placeholder="Engineering"
+                  />
+                </Field>
+                <Field label="Designation / Job Title">
+                  <input
+                    value={contactForm.jobTitle}
+                    onChange={(e) => updateContactField("jobTitle", e.target.value)}
+                    className={inputClass()}
+                    placeholder="Technical Director"
+                  />
+                </Field>
+                <Field label="Business Email">
+                  <input
+                    type="email"
+                    value={contactForm.businessEmail}
+                    onChange={(e) => updateContactField("businessEmail", e.target.value)}
+                    className={inputClass()}
+                    placeholder="m.chen@company.com"
+                  />
+                </Field>
+                <Field label="Mobile Number">
+                  <input
+                    value={contactForm.mobileNumber}
+                    onChange={(e) => updateContactField("mobileNumber", e.target.value)}
+                    className={inputClass()}
+                    placeholder="+94 77 123 4567"
+                  />
+                </Field>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-3">
+                  Contact Role Tagging
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {roleOptions.map((role) => (
+                    <button
+                      key={role}
+                      type="button"
+                      onClick={() => toggleRole(role)}
+                      className={`px-3 py-2 rounded-xl text-sm font-semibold border transition ${
+                        contactForm.roleTags.includes(role)
+                          ? "bg-teal-500/15 text-teal-300 border-teal-500/30"
+                          : "bg-white/5 text-gray-400 border-white/10 hover:text-white"
+                      }`}
+                    >
+                      {role}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="px-6 py-5 bg-white/[0.02] border-t border-white/5 flex flex-col sm:flex-row justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="px-5 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white transition font-semibold disabled:opacity-50"
+              >
+                <Save size={16} />
+                {saving ? "Saving..." : "Save Contact"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </DashboardLayout>
+  );
+};
+
+const Info = ({ label, value }: { label: string; value: string }) => (
+  <div>
+    <p className="text-[10px] uppercase tracking-widest text-gray-500 font-bold">{label}</p>
+    <p className="text-sm text-white font-semibold mt-1 truncate">{value}</p>
+  </div>
+);
+
+const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div>
+    <label className="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2">{label}</label>
+    {children}
+  </div>
+);
+
+const inputClass = () =>
+  "w-full px-4 py-3 bg-[#1e2028] border border-white/5 rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all";
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
+export default OrganizationDetails;

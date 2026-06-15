@@ -23,6 +23,10 @@ import RoleDetails from "./pages/roles/RoleDetails";
 import PermissionAssignment from "./pages/roles/PermissionAssignment";
 import OrganizationList from "./pages/organizations/OrganizationList";
 import OrganizationCreate from "./pages/organizations/OrganizationCreate";
+import OrganizationDetails from "./pages/organizations/OrganizationDetails";
+import ContactList from "./pages/contacts/ContactList";
+import ContactDetails from "./pages/contacts/ContactDetails";
+import ContactHistory from "./pages/contacts/ContactHistory";
 
 function App() {
   return (
@@ -96,6 +100,38 @@ function App() {
             element={
               <ProtectedRoute>
                 <OrganizationCreate />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/organizations/:id"
+            element={
+              <ProtectedRoute>
+                <OrganizationDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/contacts"
+            element={
+              <ProtectedRoute>
+                <ContactList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/contacts/:id"
+            element={
+              <ProtectedRoute>
+                <ContactDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/contacts/:id/history"
+            element={
+              <ProtectedRoute>
+                <ContactHistory />
               </ProtectedRoute>
             }
           />
