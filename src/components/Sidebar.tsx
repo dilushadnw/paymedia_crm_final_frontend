@@ -12,7 +12,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Layers,
+  TrendingUp,
+  Target,
+  FileCheck,
 } from "lucide-react";
+
 
 // ─── Nav config ───────────────────────────────────────────────────────────────
 
@@ -32,15 +36,21 @@ const NAV_GROUPS: NavGroup[] = [
     heading: "Main",
     items: [
       { label: "Dashboard", to: "/dashboard", icon: <LayoutDashboard size={18} /> },
-      { label: "Organizations", to: "/organizations", icon: <Building2 size={18} /> },
     ],
   },
   {
-    heading: "CRM",
+    heading: "Clients",
     items: [
-      { label: "Contacts",  to: "/contacts",  icon: <Users size={18} /> },
-      { label: "Deals",     to: "/deals",     icon: <Briefcase size={18} /> },
-      { label: "Projects",  to: "/projects",  icon: <Layers size={18} /> },
+      { label: "Organisations", to: "/organizations", icon: <Building2 size={18} /> },
+      { label: "Contacts",      to: "/contacts",      icon: <Users size={18} /> },
+    ],
+  },
+  {
+    heading: "Sales Pipeline",
+    items: [
+      { label: "Lead Management",       to: "/leads",         icon: <TrendingUp size={18} /> },
+      { label: "Opportunity Management", to: "/opportunities", icon: <Target size={18} /> },
+      { label: "Proposal Management",   to: "/proposals",     icon: <FileCheck size={18} /> },
     ],
   },
   {
@@ -53,12 +63,13 @@ const NAV_GROUPS: NavGroup[] = [
   {
     heading: "System",
     items: [
-      { label: "Users",     to: "/users",     icon: <Users size={18} /> },
-      { label: "Roles",     to: "/roles",     icon: <Layers size={18} /> },
-      { label: "Settings",  to: "/settings",  icon: <Settings size={18} /> },
+      { label: "Users",    to: "/users",    icon: <Users size={18} /> },
+      { label: "Roles",    to: "/roles",    icon: <Layers size={18} /> },
+      { label: "Settings", to: "/settings", icon: <Settings size={18} /> },
     ],
   },
 ];
+
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
