@@ -14,16 +14,27 @@ import {
   Smile,
   Save,
   AlertTriangle,
+  ChevronDown,
+  X,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
   getLeadById,
   markLeadAsLost,
-  convertLeadToOpportunity,
   updateLead,
   type LeadResponse,
   type LeadStage,
 } from "../../services/leadService";
+import { convertLeadToOpportunity } from "../../services/opportunityService";
+
+const CURRENCIES = [
+  { code: "USD", label: "USD - US Dollar" },
+  { code: "EUR", label: "EUR - Euro" },
+  { code: "GBP", label: "GBP - British Pound" },
+  { code: "LKR", label: "LKR - Sri Lankan Rupee" },
+  { code: "SGD", label: "SGD - Singapore Dollar" },
+  { code: "AUD", label: "AUD - Australian Dollar" },
+];
 
 // ── Badge styles ─────────────────────────────────────────────────────────────
 
@@ -67,8 +78,15 @@ const LeadDetails: React.FC = () => {
   const [lostReason, setLostReason]         = useState("");
   const [lostError, setLostError]           = useState("");
 
-  // Convert confirm
+  // Convert to Opportunity — 4-field form
   const [showConvertModal, setShowConvertModal] = useState(false);
+  const [convertForm, setConvertForm] = useState({
+    opportunityName: "",
+    currency: "USD",
+    targetValue: "",
+    expectedCloseDate: "",
+  });
+  const [convertErrors, setConvertErrors] = useState<Record<string, string>>({});
 
   // ── Fetch lead ────────────────────────────────────────────────────────
   useEffect(() => {
@@ -103,17 +121,43 @@ const LeadDetails: React.FC = () => {
     }
   };
 
-  // ── Convert to Opportunity ────────────────────────────────────────────
+  // ── Convert to Opportunity — opens form modal, auto-populates ──────────
+  const openConvertModal = () => {
+    if (!lead) return;
+    const orgOrName = lead.organizationName || lead.fullName;
+    setConvertForm({
+      opportunityName: `${orgOrName} - Q3 Expansion`,
+      currency: "USD",
+      targetValue: lead.estimatedValue != null ? String(lead.estimatedValue) : "",
+      expectedCloseDate: "",
+    });
+    setConvertErrors({});
+    setShowConvertModal(true);
+  };
+
   const handleConvert = async () => {
     if (!id) return;
+    const errs: Record<string, string> = {};
+    if (!convertForm.opportunityName.trim()) errs.opportunityName = "Required";
+    if (!convertForm.currency) errs.currency = "Required";
+    if (!convertForm.expectedCloseDate) errs.expectedCloseDate = "Required";
+    if (Object.keys(errs).length > 0) { setConvertErrors(errs); return; }
+
     setActionLoading(true);
     setActionError(null);
     try {
-      const result = await convertLeadToOpportunity(id);
-      setLead(result.data);
+      const result = await convertLeadToOpportunity(id, {
+        opportunityName: convertForm.opportunityName.trim(),
+        currency: convertForm.currency,
+        targetValue: convertForm.targetValue ? Number(convertForm.targetValue) : undefined,
+        expectedCloseDate: convertForm.expectedCloseDate || undefined,
+      });
+      // Refresh lead to show WON stage
+      const updatedLead = await import("../../services/leadService").then(m => m.getLeadById(id));
+      setLead(updatedLead);
       setShowConvertModal(false);
-      setActionSuccess("Lead successfully converted to an opportunity! 🎉");
-      setTimeout(() => setActionSuccess(null), 5000);
+      setActionSuccess(`Lead converted! Opportunity "${result.data.opportunityName}" created. 🎉`);
+      setTimeout(() => setActionSuccess(null), 6000);
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { message?: string } } };
       setActionError(axiosErr.response?.data?.message ?? "Failed to convert lead.");
@@ -257,7 +301,7 @@ const LeadDetails: React.FC = () => {
               {!isWon && !isLost && (
                 <button
                   id="lead-convert-btn"
-                  onClick={() => setShowConvertModal(true)}
+                  onClick={openConvertModal}
                   className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-teal-600 hover:bg-teal-500 transition shadow-lg shadow-teal-600/20"
                 >
                   <Rocket size={14} />
@@ -476,39 +520,128 @@ const LeadDetails: React.FC = () => {
         </div>
       )}
 
-      {/* ══ Convert to Opportunity Modal ══════════════════════════════════ */}
+      {/* ══ Convert to Opportunity Modal — 4-field form (screenshot 5) ══════ */}
       {showConvertModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-[#1a1d26] border border-white/10 rounded-2xl p-6 w-full max-w-md shadow-2xl">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-teal-500/10 flex items-center justify-center">
-                <Rocket size={20} className="text-teal-400" />
-              </div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+
+            {/* Header */}
+            <div className="flex items-start justify-between p-6 pb-4 border-b border-gray-100">
               <div>
-                <h3 className="text-white font-bold text-lg">Convert to Opportunity</h3>
-                <p className="text-gray-500 text-xs">This will mark the lead as WON.</p>
+                <h3 className="text-xl font-bold text-gray-900">Convert to Opportunity</h3>
+                <p className="text-sm text-gray-500 mt-0.5">
+                  Transitioning '{lead.organizationName || lead.fullName}' lead to active sales pipeline.
+                </p>
               </div>
-            </div>
-
-            <p className="text-gray-400 text-sm mb-6">
-              Are you sure you want to convert <strong className="text-white">{lead.fullName}</strong> to
-              an Opportunity? This action will move the lead stage to <strong className="text-emerald-400">WON</strong>.
-            </p>
-
-            <div className="flex gap-3">
               <button
                 onClick={() => setShowConvertModal(false)}
-                className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-300 bg-white/5 border border-white/10 hover:bg-white/10 transition"
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition"
               >
-                Cancel
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-5">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Opportunity Details</p>
+
+              {/* Opportunity Name — auto-populated */}
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">
+                  Opportunity Name
+                </label>
+                <input
+                  id="convert-opp-name"
+                  type="text"
+                  value={convertForm.opportunityName}
+                  onChange={(e) => setConvertForm((f) => ({ ...f, opportunityName: e.target.value }))}
+                  className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition text-sm text-gray-800"
+                />
+                {convertErrors.opportunityName && (
+                  <p className="mt-1 text-xs text-red-500">{convertErrors.opportunityName}</p>
+                )}
+              </div>
+
+              {/* Expected Close Date + Currency */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">
+                    Expected Close Date
+                  </label>
+                  <input
+                    id="convert-close-date"
+                    type="date"
+                    value={convertForm.expectedCloseDate}
+                    onChange={(e) => setConvertForm((f) => ({ ...f, expectedCloseDate: e.target.value }))}
+                    className={"w-full px-4 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition text-sm text-gray-800 cursor-pointer" + (convertErrors.expectedCloseDate ? " border-red-400" : " border-gray-200")}
+                  />
+                  {convertErrors.expectedCloseDate && (
+                    <p className="mt-1 text-xs text-red-500">{convertErrors.expectedCloseDate}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">
+                    Currency
+                  </label>
+                  <div className="relative">
+                    <select
+                      id="convert-currency"
+                      value={convertForm.currency}
+                      onChange={(e) => setConvertForm((f) => ({ ...f, currency: e.target.value }))}
+                      className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition text-sm text-gray-800 appearance-none cursor-pointer pr-8"
+                    >
+                      {CURRENCIES.map((c) => (
+                        <option key={c.code} value={c.code}>{c.label}</option>
+                      ))}
+                    </select>
+                    <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Target Value — auto-populated from lead.estimatedValue */}
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">
+                  Target Value
+                </label>
+                <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-teal-500/30 focus-within:border-teal-600 transition">
+                  <span className="px-3 py-3 bg-gray-50 text-gray-500 text-sm font-medium border-r border-gray-200">$</span>
+                  <input
+                    id="convert-target-value"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={convertForm.targetValue}
+                    onChange={(e) => setConvertForm((f) => ({ ...f, targetValue: e.target.value }))}
+                    placeholder="0.00"
+                    className="flex-1 px-4 py-3 bg-white focus:outline-none text-sm text-gray-800"
+                  />
+                </div>
+              </div>
+
+              {actionError && (
+                <div className="bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg">
+                  {actionError}
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="px-6 py-4 border-t border-gray-100 flex justify-between gap-3">
+              <button
+                onClick={() => setShowConvertModal(false)}
+                className="px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition"
+              >
+                Back
               </button>
               <button
                 id="confirm-convert-btn"
                 onClick={handleConvert}
                 disabled={actionLoading}
-                className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-teal-600 hover:bg-teal-500 disabled:opacity-50 transition shadow-lg shadow-teal-600/20"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-teal-700 hover:bg-teal-600 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-md shadow-teal-600/20"
               >
-                {actionLoading ? "Converting..." : "Convert Now"}
+                <Rocket size={14} />
+                {actionLoading ? "Converting..." : "Convert & Create Opportunity"}
               </button>
             </div>
           </div>
