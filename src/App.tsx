@@ -27,6 +27,10 @@ import OrganizationDetails from "./pages/organizations/OrganizationDetails";
 import ContactList from "./pages/contacts/ContactList";
 import ContactDetails from "./pages/contacts/ContactDetails";
 import ContactHistory from "./pages/contacts/ContactHistory";
+import LeadList from "./pages/leads/LeadList";
+import LeadCreate from "./pages/leads/LeadCreate";
+import LeadDetails from "./pages/leads/LeadDetails";
+import LeadEdit from "./pages/leads/LeadEdit";
 
 function App() {
   return (
@@ -35,15 +39,15 @@ function App() {
         <Routes>
 
           {/* ── Public routes ──────────────────────────────── */}
-          <Route path="/"            element={<Login />} />
-          <Route path="/register"    element={<Register />} />
-          <Route path="/verify-otp"  element={<OtpVerification />} />
-          <Route path="/success"     element={<Success />} />
-          
+          <Route path="/" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/verify-otp" element={<OtpVerification />} />
+          <Route path="/success" element={<Success />} />
+
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/check-inbox"     element={<CheckInbox />} />
+          <Route path="/check-inbox" element={<CheckInbox />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
-          <Route path="/reset-success"   element={<ResetSuccess />} />
+          <Route path="/reset-success" element={<ResetSuccess />} />
 
           {/* ── Protected routes ───────────────────────────── */}
           <Route
@@ -132,6 +136,40 @@ function App() {
             element={
               <ProtectedRoute>
                 <ContactHistory />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ── Lead Management routes ─────────────────────────── */}
+          <Route
+            path="/leads"
+            element={
+              <ProtectedRoute>
+                <LeadList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/leads/create"
+            element={
+              <ProtectedRoute>
+                <LeadCreate />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/leads/:id"
+            element={
+              <ProtectedRoute>
+                <LeadDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/leads/:id/edit"
+            element={
+              <ProtectedRoute>
+                <LeadEdit />
               </ProtectedRoute>
             }
           />
