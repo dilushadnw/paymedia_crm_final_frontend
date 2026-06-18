@@ -4,21 +4,22 @@ import {
   ArrowLeft,
   Check,
   Lock,
-  Calendar,
-  FileText,
-  Plus,
   Clock,
   ChevronRight,
   AlertTriangle,
   Building2,
-  Edit2,
+  Edit3,
+  Save,
+  X,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
   getOpportunityById,
+  updateOpportunity,
   updateOpportunityStage,
   type OpportunityResponse,
   type OpportunityStage,
+  type OpportunityUpdateRequest,
 } from "../../services/opportunityService";
 
 // ── Stage stepper config ──────────────────────────────────────────────────────
@@ -72,7 +73,9 @@ const OpportunityDetails: React.FC = () => {
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState<string | null>(null);
   const [stageSaving, setStageSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<"proposals">("proposals");
+  const [editOpen, setEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState<OpportunityUpdateRequest | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -91,6 +94,48 @@ const OpportunityDetails: React.FC = () => {
       setOpp(updated);
     } catch { /* ignore */ }
     finally { setStageSaving(false); }
+  };
+
+  const openEdit = () => {
+    if (!opp) return;
+    setEditForm({
+      opportunityName: opp.opportunityName,
+      projectType: opp.projectType || "",
+      description: opp.description || "",
+      organizationId: opp.organizationId,
+      currency: opp.currency,
+      targetValue: opp.targetValue,
+      expectedCloseDate: opp.expectedCloseDate,
+      ownerId: opp.assignedOwnerId,
+      stage: opp.stage,
+    });
+    setEditError(null);
+    setEditOpen(true);
+  };
+
+  const setEditField = <K extends keyof OpportunityUpdateRequest>(key: K, value: OpportunityUpdateRequest[K]) => {
+    setEditForm((current) => current ? { ...current, [key]: value } : current);
+  };
+
+  const handleUpdate = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!id || !editForm) return;
+    if (!editForm.opportunityName?.trim()) {
+      setEditError("Opportunity name is required");
+      return;
+    }
+
+    setStageSaving(true);
+    setEditError(null);
+    try {
+      const updated = await updateOpportunity(id, editForm);
+      setOpp(updated);
+      setEditOpen(false);
+    } catch (err: any) {
+      setEditError(err?.response?.data?.message || "Failed to update opportunity");
+    } finally {
+      setStageSaving(false);
+    }
   };
 
   if (loading) return (
@@ -158,6 +203,13 @@ const OpportunityDetails: React.FC = () => {
                 )}
               </div>
             </div>
+            <button
+              onClick={openEdit}
+              className="flex items-center gap-2 text-gray-300 hover:text-white text-sm transition px-3 py-2 rounded-xl bg-white/5 border border-white/5"
+            >
+              <Edit3 size={16} />
+              Edit
+            </button>
             <button
               onClick={() => navigate("/opportunities")}
               className="flex items-center gap-2 text-gray-500 hover:text-white text-sm transition"
@@ -262,55 +314,37 @@ const OpportunityDetails: React.FC = () => {
           </div>
         </div>
 
-        {/* ── Proposals & BoQ Tab ───────────────────────────────── */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          {/* Tabs */}
-          <div className="border-b border-gray-100 px-6 pt-4 flex gap-0">
-            <button
-              onClick={() => setActiveTab("proposals")}
-              className={`px-4 pb-3 text-sm font-semibold border-b-2 transition
-                ${activeTab === "proposals"
-                  ? "border-teal-600 text-teal-700"
-                  : "border-transparent text-gray-400 hover:text-gray-600"}`}
-            >
-              Proposals &amp; BoQ
-            </button>
+        {opp.description && (
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-2">Description</p>
+            <p className="text-sm text-gray-700 whitespace-pre-wrap">{opp.description}</p>
           </div>
+        )}
 
-          {/* Tab content */}
-          <div className="p-6">
-            <div className="flex items-center justify-between mb-5">
-              <p className="text-sm font-semibold text-gray-500">Generated Proposals</p>
-              <button className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-semibold hover:bg-teal-600 transition shadow-sm">
-                <Plus size={14} />
-                New Proposal
-              </button>
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <div className="flex items-center justify-between gap-4 flex-wrap mb-4">
+            <div>
+              <p className="text-sm font-semibold text-gray-700">Opportunity workflow</p>
+              <p className="text-xs text-gray-500 mt-1">
+                This view focuses on live deal details, stage progression, and ownership updates.
+              </p>
             </div>
-
-            {/* Placeholder proposals table */}
-            <div className="overflow-hidden rounded-xl border border-gray-100">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="bg-gray-50 text-[10px] uppercase tracking-widest text-gray-400 font-bold border-b border-gray-100">
-                    <th className="px-5 py-3">Proposal Name</th>
-                    <th className="px-5 py-3">Created Date</th>
-                    <th className="px-5 py-3">Status</th>
-                    <th className="px-5 py-3 text-right">Total Value</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {/* Placeholder rows — Proposals module is a future phase */}
-                  <tr>
-                    <td colSpan={4} className="px-5 py-10 text-center">
-                      <FileText size={28} className="mx-auto text-gray-300 mb-2" />
-                      <p className="text-sm text-gray-400">No proposals yet.</p>
-                      <p className="text-xs text-gray-300 mt-1">
-                        Click "+ New Proposal" to generate one.
-                      </p>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-100">
+              Sprint 2 ready
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
+              <p className="text-sm font-semibold text-gray-700">Editable details</p>
+              <p className="text-xs text-gray-500 mt-1">Name, value, description, currency, and close date stay in sync with the backend.</p>
+            </div>
+            <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
+              <p className="text-sm font-semibold text-gray-700">Stage tracking</p>
+              <p className="text-xs text-gray-500 mt-1">Pipeline movement uses the live stage update API instead of mock actions.</p>
+            </div>
+            <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
+              <p className="text-sm font-semibold text-gray-700">Owner assignment</p>
+              <p className="text-xs text-gray-500 mt-1">Deal ownership stays aligned with the assigned user record.</p>
             </div>
           </div>
         </div>
@@ -321,8 +355,84 @@ const OpportunityDetails: React.FC = () => {
           {opp.leadId && <span className="text-teal-500">Converted from Lead</span>}
         </div>
       </div>
+
+      {editOpen && editForm && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <form onSubmit={handleUpdate} className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden">
+            <div className="flex items-start justify-between p-6 pb-4 border-b border-gray-100">
+              <div>
+                <h3 className="text-xl font-bold text-gray-900">Edit Opportunity</h3>
+                <p className="text-sm text-gray-500 mt-0.5">Update deal details and ownership.</p>
+              </div>
+              <button type="button" onClick={() => setEditOpen(false)} className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-5">
+              {editError && (
+                <div className="bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg">
+                  {editError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Field label="Opportunity Name">
+                  <input value={editForm.opportunityName || ""} onChange={(e) => setEditField("opportunityName", e.target.value)} className={inputClass} />
+                </Field>
+                <Field label="Project Type">
+                  <input value={editForm.projectType || ""} onChange={(e) => setEditField("projectType", e.target.value)} className={inputClass} />
+                </Field>
+                <Field label="Currency">
+                  <input value={editForm.currency || ""} onChange={(e) => setEditField("currency", e.target.value)} className={inputClass} />
+                </Field>
+                <Field label="Target Value">
+                  <input type="number" min="0" step="0.01" value={editForm.targetValue ?? ""} onChange={(e) => setEditField("targetValue", e.target.value ? Number(e.target.value) : undefined)} className={inputClass} />
+                </Field>
+                <Field label="Expected Close Date">
+                  <input type="date" value={editForm.expectedCloseDate || ""} onChange={(e) => setEditField("expectedCloseDate", e.target.value || undefined)} className={inputClass} />
+                </Field>
+                <Field label="Stage">
+                  <select value={editForm.stage || "QUALIFICATION"} onChange={(e) => setEditField("stage", e.target.value as OpportunityStage)} className={inputClass}>
+                    {Object.keys(STAGE_ORDER).map((stage) => (
+                      <option key={stage} value={stage}>{stage.replace(/_/g, " ")}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Assigned Owner ID">
+                  <input value={editForm.ownerId || ""} onChange={(e) => setEditField("ownerId", e.target.value || undefined)} className={inputClass} placeholder="User UUID" />
+                </Field>
+              </div>
+
+              <Field label="Description">
+                <textarea value={editForm.description || ""} onChange={(e) => setEditField("description", e.target.value)} className={`${inputClass} min-h-28 resize-none`} />
+              </Field>
+            </div>
+
+            <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3">
+              <button type="button" onClick={() => setEditOpen(false)} className="px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition">
+                Cancel
+              </button>
+              <button type="submit" disabled={stageSaving} className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-teal-700 hover:bg-teal-600 disabled:opacity-50 transition">
+                <Save size={14} />
+                {stageSaving ? "Saving..." : "Save Opportunity"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </DashboardLayout>
   );
 };
+
+const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div>
+    <label className="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2">{label}</label>
+    {children}
+  </div>
+);
+
+const inputClass =
+  "w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition text-sm text-gray-800";
 
 export default OpportunityDetails;

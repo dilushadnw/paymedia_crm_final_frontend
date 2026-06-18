@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Building2, Clock, Edit3, Mail, Phone, UserRound } from "lucide-react";
+import { ArrowLeft, Building2, Clock, Edit3, Mail, Phone, Trash2, UserRound } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import ContactFormModal from "./ContactFormModal";
-import { getContactById, updateContact } from "../../services/contactService";
+import { deleteContact, getContactById, updateContact } from "../../services/contactService";
 import type { ContactCreateRequest, ContactResponse } from "../../services/contactService";
 
 const ContactDetails: React.FC = () => {
@@ -14,6 +14,7 @@ const ContactDetails: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadContact = useCallback(async () => {
     if (!id) return;
@@ -42,6 +43,20 @@ const ContactDetails: React.FC = () => {
       setModalOpen(false);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!id) return;
+    setDeleting(true);
+    setError(null);
+    try {
+      await deleteContact(id);
+      navigate("/contacts");
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Failed to delete contact");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -90,6 +105,10 @@ const ContactDetails: React.FC = () => {
                   <button onClick={() => setModalOpen(true)} className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white border border-white/5 transition font-semibold">
                     <Edit3 size={16} />
                     Edit Contact
+                  </button>
+                  <button disabled={deleting} onClick={handleDelete} className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/15 text-rose-300 border border-rose-500/20 transition font-semibold disabled:opacity-50">
+                    <Trash2 size={16} />
+                    {deleting ? "Deleting..." : "Delete"}
                   </button>
                   <button onClick={() => navigate(`/contacts/${contact.id}/history`)} className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white transition font-semibold">
                     <Clock size={16} />

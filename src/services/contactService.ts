@@ -49,6 +49,10 @@ export const updateContact = async (
   return response.data;
 };
 
+export const deleteContact = async (id: string): Promise<void> => {
+  await axiosInstance.delete(`/api/contacts/${id}`);
+};
+
 export const getContactHistory = async (id: string): Promise<ContactHistoryResponse[]> => {
   const response = await axiosInstance.get(`/api/contacts/${id}/history`);
   return response.data;

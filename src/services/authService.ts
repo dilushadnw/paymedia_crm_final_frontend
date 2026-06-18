@@ -46,7 +46,7 @@ export const validateResetToken = async (token: string) => {
   return response.data;
 };
 
-export const resetPassword = async (payload: { token: string; newPassword: String }) => {
+export const resetPassword = async (payload: { token: string; newPassword: string }) => {
   const response = await api.post("/api/auth/reset-password", payload);
   return response.data;
 };

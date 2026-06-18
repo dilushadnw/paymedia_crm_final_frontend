@@ -1,44 +1,52 @@
+import { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import OtpVerification from "./pages/OtpVerification";
-import Success from "./pages/Success";
-import Dashboard from "./pages/Dashboard";
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+const OtpVerification = lazy(() => import("./pages/OtpVerification"));
+const Success = lazy(() => import("./pages/Success"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
 
-import ForgotPassword from "./pages/ForgotPassword";
-import CheckInbox from "./pages/CheckInbox";
-import ResetPassword from "./pages/ResetPassword";
-import ResetSuccess from "./pages/ResetSuccess";
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const CheckInbox = lazy(() => import("./pages/CheckInbox"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const ResetSuccess = lazy(() => import("./pages/ResetSuccess"));
 
-import UserList from "./pages/users/UserList";
-import UserCreate from "./pages/users/UserCreate";
-import UserEdit from "./pages/users/UserEdit";
-import UserDetails from "./pages/users/UserDetails";
+const UserList = lazy(() => import("./pages/users/UserList"));
+const UserCreate = lazy(() => import("./pages/users/UserCreate"));
+const UserEdit = lazy(() => import("./pages/users/UserEdit"));
+const UserDetails = lazy(() => import("./pages/users/UserDetails"));
 
-import RoleList from "./pages/roles/RoleList";
-import RoleDetails from "./pages/roles/RoleDetails";
-import PermissionAssignment from "./pages/roles/PermissionAssignment";
-import OrganizationList from "./pages/organizations/OrganizationList";
-import OrganizationCreate from "./pages/organizations/OrganizationCreate";
-import OrganizationDetails from "./pages/organizations/OrganizationDetails";
-import ContactList from "./pages/contacts/ContactList";
-import ContactDetails from "./pages/contacts/ContactDetails";
-import ContactHistory from "./pages/contacts/ContactHistory";
-import LeadList from "./pages/leads/LeadList";
-import LeadCreate from "./pages/leads/LeadCreate";
-import LeadDetails from "./pages/leads/LeadDetails";
-import LeadEdit from "./pages/leads/LeadEdit";
-import OpportunityList from "./pages/opportunities/OpportunityList";
-import OpportunityDetails from "./pages/opportunities/OpportunityDetails";
+const RoleList = lazy(() => import("./pages/roles/RoleList"));
+const RoleDetails = lazy(() => import("./pages/roles/RoleDetails"));
+const PermissionAssignment = lazy(() => import("./pages/roles/PermissionAssignment"));
+const OrganizationList = lazy(() => import("./pages/organizations/OrganizationList"));
+const OrganizationCreate = lazy(() => import("./pages/organizations/OrganizationCreate"));
+const OrganizationDetails = lazy(() => import("./pages/organizations/OrganizationDetails"));
+const ContactList = lazy(() => import("./pages/contacts/ContactList"));
+const ContactDetails = lazy(() => import("./pages/contacts/ContactDetails"));
+const ContactHistory = lazy(() => import("./pages/contacts/ContactHistory"));
+const LeadList = lazy(() => import("./pages/leads/LeadList"));
+const LeadCreate = lazy(() => import("./pages/leads/LeadCreate"));
+const LeadDetails = lazy(() => import("./pages/leads/LeadDetails"));
+const LeadEdit = lazy(() => import("./pages/leads/LeadEdit"));
+const OpportunityList = lazy(() => import("./pages/opportunities/OpportunityList"));
+const OpportunityDetails = lazy(() => import("./pages/opportunities/OpportunityDetails"));
 
 function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
+        <Suspense
+          fallback={
+            <div className="min-h-screen flex items-center justify-center bg-[#0f1117] text-gray-300">
+              Loading…
+            </div>
+          }
+        >
+          <Routes>
 
           {/* ── Public routes ──────────────────────────────── */}
           <Route path="/" element={<Login />} />
@@ -219,7 +227,8 @@ function App() {
             }
           />
 
-        </Routes>
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </AuthProvider>
   );
