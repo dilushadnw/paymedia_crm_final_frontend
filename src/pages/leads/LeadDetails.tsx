@@ -153,7 +153,7 @@ const LeadDetails: React.FC = () => {
         expectedCloseDate: convertForm.expectedCloseDate || undefined,
       });
       // Refresh lead to show WON stage
-      const updatedLead = await import("../../services/leadService").then(m => m.getLeadById(id));
+      const updatedLead = await getLeadById(id);
       setLead(updatedLead);
       setShowConvertModal(false);
       setActionSuccess(`Lead converted! Opportunity "${result.data.opportunityName}" created. 🎉`);
@@ -184,9 +184,6 @@ const LeadDetails: React.FC = () => {
   };
 
   // ── Avatar ────────────────────────────────────────────────────────────
-  const initials = (name: string) =>
-    name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
-
   // ── Render ─────────────────────────────────────────────────────────────
   if (loading) return (
     <DashboardLayout pageTitle="Lead Details">

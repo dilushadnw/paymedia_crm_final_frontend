@@ -84,6 +84,22 @@ export const createOrganization = async (
   return response.data;
 };
 
+export const updateOrganization = async (
+  id: string,
+  organization: OrganizationCreateRequest
+): Promise<OrganizationResponse> => {
+  const response = await axiosInstance.put(`/api/organizations/${id}`, organization);
+  return response.data;
+};
+
+export const archiveOrganization = async (id: string): Promise<void> => {
+  await axiosInstance.patch(`/api/organizations/${id}/archive`);
+};
+
+export const deleteOrganization = async (id: string): Promise<void> => {
+  await axiosInstance.delete(`/api/organizations/${id}`);
+};
+
 export const getOrganizationById = async (id: string): Promise<OrganizationResponse> => {
   const response = await axiosInstance.get(`/api/organizations/${id}`);
   return response.data;

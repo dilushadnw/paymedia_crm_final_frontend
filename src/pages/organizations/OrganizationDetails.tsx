@@ -2,24 +2,31 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   AlertCircle,
+  Archive,
   ArrowLeft,
   Building2,
+  Edit3,
   Mail,
   Phone,
   Plus,
   Save,
+  Trash2,
   UserRound,
   X,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
+  archiveOrganization,
   createOrganizationContact,
+  deleteOrganization,
   getOrganizationById,
   getOrganizationContacts,
+  updateOrganization,
 } from "../../services/organizationService";
 import type {
   ContactCreateRequest,
   ContactResponse,
+  OrganizationCreateRequest,
   OrganizationResponse,
 } from "../../services/organizationService";
 
@@ -57,6 +64,9 @@ const OrganizationDetails: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState<OrganizationCreateRequest | null>(null);
+  const [actionLoading, setActionLoading] = useState(false);
 
   const loadDetails = useCallback(async () => {
     if (!id) return;
@@ -98,6 +108,79 @@ const OrganizationDetails: React.FC = () => {
     setContactForm(emptyContact);
     setFormError(null);
     setModalOpen(true);
+  };
+
+  const openEditOrganization = () => {
+    if (!organization) return;
+    setEditForm({
+      organizationName: organization.organizationName,
+      tradingName: organization.tradingName || "",
+      registrationNumber: organization.registrationNumber || "",
+      industrySector: organization.industrySector || "",
+      contactNumber: organization.contactNumber || "",
+      emailAddress: organization.emailAddress || "",
+      address: organization.address || "",
+      companySize: organization.companySize || "",
+      healthStatus: organization.healthStatus || "",
+      accountTier: organization.accountTier || "",
+      notes: organization.notes || "",
+    });
+    setFormError(null);
+    setEditOpen(true);
+  };
+
+  const updateOrganizationField = (field: keyof OrganizationCreateRequest, value: string) => {
+    setEditForm((current) => current ? { ...current, [field]: value } : current);
+  };
+
+  const handleOrganizationUpdate = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!id || !editForm) return;
+
+    if (!editForm.organizationName.trim()) {
+      setFormError("Organization name is required");
+      return;
+    }
+
+    setActionLoading(true);
+    setFormError(null);
+    try {
+      const updated = await updateOrganization(id, editForm);
+      setOrganization(updated);
+      setEditOpen(false);
+    } catch (err: any) {
+      setFormError(err?.response?.data?.message || "Failed to update organization");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleArchiveOrganization = async () => {
+    if (!id) return;
+    setActionLoading(true);
+    setError(null);
+    try {
+      await archiveOrganization(id);
+      navigate("/organizations");
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Failed to archive organization");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleDeleteOrganization = async () => {
+    if (!id) return;
+    setActionLoading(true);
+    setError(null);
+    try {
+      await deleteOrganization(id);
+      navigate("/organizations");
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Failed to delete organization");
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   const handleContactSubmit = async (event: React.FormEvent) => {
@@ -176,10 +259,26 @@ const OrganizationDetails: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:min-w-[520px]">
-                  <Info label="Industry" value={organization.industrySector || "-"} />
-                  <Info label="Company Size" value={organization.companySize || "-"} />
-                  <Info label="Primary Email" value={organization.emailAddress || "-"} />
+                <div className="flex flex-col gap-4 lg:min-w-[520px]">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <Info label="Industry" value={organization.industrySector || "-"} />
+                    <Info label="Company Size" value={organization.companySize || "-"} />
+                    <Info label="Primary Email" value={organization.emailAddress || "-"} />
+                  </div>
+                  <div className="flex flex-wrap justify-start lg:justify-end gap-2">
+                    <button onClick={openEditOrganization} className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white border border-white/5 transition font-semibold text-sm">
+                      <Edit3 size={15} />
+                      Edit
+                    </button>
+                    <button disabled={actionLoading} onClick={handleArchiveOrganization} className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/15 text-amber-300 border border-amber-500/20 transition font-semibold text-sm disabled:opacity-50">
+                      <Archive size={15} />
+                      Archive
+                    </button>
+                    <button disabled={actionLoading} onClick={handleDeleteOrganization} className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/15 text-rose-300 border border-rose-500/20 transition font-semibold text-sm disabled:opacity-50">
+                      <Trash2 size={15} />
+                      Delete
+                    </button>
+                  </div>
                 </div>
               </div>
             </section>
@@ -376,6 +475,89 @@ const OrganizationDetails: React.FC = () => {
               >
                 <Save size={16} />
                 {saving ? "Saving..." : "Save Contact"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {editOpen && editForm && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <form onSubmit={handleOrganizationUpdate} className="w-full max-w-3xl bg-[#15171e] border border-white/10 rounded-3xl shadow-2xl overflow-hidden">
+            <div className="px-6 py-5 border-b border-white/5 flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-bold text-white">Edit Organization</h2>
+                <p className="text-gray-500 text-sm mt-1">Update core account details and segmentation.</p>
+              </div>
+              <button type="button" onClick={() => setEditOpen(false)} className="h-9 w-9 rounded-xl flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/5 transition" aria-label="Close organization form">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-5">
+              {formError && (
+                <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-2xl text-sm font-semibold">
+                  {formError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <Field label="Organization Name">
+                  <input value={editForm.organizationName} onChange={(e) => updateOrganizationField("organizationName", e.target.value)} className={inputClass()} />
+                </Field>
+                <Field label="Trading Name">
+                  <input value={editForm.tradingName} onChange={(e) => updateOrganizationField("tradingName", e.target.value)} className={inputClass()} />
+                </Field>
+                <Field label="Registration Number">
+                  <input value={editForm.registrationNumber} onChange={(e) => updateOrganizationField("registrationNumber", e.target.value)} className={inputClass()} />
+                </Field>
+                <Field label="Industry / Sector">
+                  <input value={editForm.industrySector} onChange={(e) => updateOrganizationField("industrySector", e.target.value)} className={inputClass()} />
+                </Field>
+                <Field label="Contact Number">
+                  <input value={editForm.contactNumber} onChange={(e) => updateOrganizationField("contactNumber", e.target.value)} className={inputClass()} />
+                </Field>
+                <Field label="Email Address">
+                  <input type="email" value={editForm.emailAddress} onChange={(e) => updateOrganizationField("emailAddress", e.target.value)} className={inputClass()} />
+                </Field>
+                <Field label="Company Size">
+                  <input value={editForm.companySize} onChange={(e) => updateOrganizationField("companySize", e.target.value)} className={inputClass()} />
+                </Field>
+                <Field label="Health Status">
+                  <select value={editForm.healthStatus} onChange={(e) => updateOrganizationField("healthStatus", e.target.value)} className={inputClass()}>
+                    <option value="">Not set</option>
+                    <option value="Healthy">Healthy</option>
+                    <option value="Monitor">Monitor</option>
+                    <option value="At Risk">At Risk</option>
+                  </select>
+                </Field>
+              </div>
+
+              <Field label="Account Tier">
+                <select value={editForm.accountTier} onChange={(e) => updateOrganizationField("accountTier", e.target.value)} className={inputClass()}>
+                  <option value="">Unassigned</option>
+                  <option value="Strategic">Strategic</option>
+                  <option value="Enterprise">Enterprise</option>
+                  <option value="Growth">Growth</option>
+                </select>
+              </Field>
+
+              <Field label="Address">
+                <textarea value={editForm.address} onChange={(e) => updateOrganizationField("address", e.target.value)} className={`${inputClass()} min-h-20 resize-none`} />
+              </Field>
+
+              <Field label="Notes">
+                <textarea value={editForm.notes} onChange={(e) => updateOrganizationField("notes", e.target.value)} className={`${inputClass()} min-h-24 resize-none`} />
+              </Field>
+            </div>
+
+            <div className="px-6 py-5 bg-white/[0.02] border-t border-white/5 flex flex-col sm:flex-row justify-end gap-3">
+              <button type="button" onClick={() => setEditOpen(false)} className="px-5 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition font-semibold">
+                Cancel
+              </button>
+              <button type="submit" disabled={actionLoading} className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white transition font-semibold disabled:opacity-50">
+                <Save size={16} />
+                {actionLoading ? "Saving..." : "Save Organization"}
               </button>
             </div>
           </form>

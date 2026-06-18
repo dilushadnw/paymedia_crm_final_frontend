@@ -131,9 +131,10 @@ export const markLeadAsLost = async (
 export const convertLeadToOpportunity = async (
   id: string
 ): Promise<{ success: boolean; message: string; data: LeadResponse }> => {
-  const response = await axiosInstance.patch(
-    `/api/leads/${id}/convert-to-opportunity`
-  );
+  const response = await axiosInstance.post(`/api/leads/${id}/convert`, {
+    opportunityName: "Converted Opportunity",
+    currency: "USD",
+  });
   return response.data;
 };
 

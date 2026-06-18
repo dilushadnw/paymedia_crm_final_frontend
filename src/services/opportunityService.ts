@@ -14,6 +14,7 @@ export interface OpportunityResponse {
   id: string;
   opportunityName: string;
   projectType?: string;
+  description?: string;
   organizationId?: string;
   organizationName?: string;
   currency: string;
@@ -38,11 +39,16 @@ export interface OpportunityPageResponse {
 export interface OpportunityCreateRequest {
   opportunityName: string;
   projectType?: string;
+  description?: string;
   organizationId?: string;
   currency: string;
   targetValue?: number;
   expectedCloseDate?: string;   // "yyyy-MM-dd"
   ownerId?: string;
+}
+
+export interface OpportunityUpdateRequest extends Partial<OpportunityCreateRequest> {
+  stage?: OpportunityStage;
 }
 
 /**
@@ -92,6 +98,14 @@ export const updateOpportunityStage = async (
   stage: OpportunityStage
 ): Promise<OpportunityResponse> => {
   const response = await axiosInstance.patch(`/api/opportunities/${id}/stage`, { stage });
+  return response.data;
+};
+
+export const updateOpportunity = async (
+  id: string,
+  data: OpportunityUpdateRequest
+): Promise<OpportunityResponse> => {
+  const response = await axiosInstance.put(`/api/opportunities/${id}`, data);
   return response.data;
 };
 
