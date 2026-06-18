@@ -31,6 +31,8 @@ import LeadList from "./pages/leads/LeadList";
 import LeadCreate from "./pages/leads/LeadCreate";
 import LeadDetails from "./pages/leads/LeadDetails";
 import LeadEdit from "./pages/leads/LeadEdit";
+import OpportunityList from "./pages/opportunities/OpportunityList";
+import OpportunityDetails from "./pages/opportunities/OpportunityDetails";
 
 function App() {
   return (
@@ -170,6 +172,24 @@ function App() {
             element={
               <ProtectedRoute>
                 <LeadEdit />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ── Opportunity Management routes ───────────────────── */}
+          <Route
+            path="/opportunities"
+            element={
+              <ProtectedRoute>
+                <OpportunityList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/opportunities/:id"
+            element={
+              <ProtectedRoute>
+                <OpportunityDetails />
               </ProtectedRoute>
             }
           />

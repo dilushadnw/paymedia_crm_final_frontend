@@ -1,0 +1,328 @@
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  Check,
+  Lock,
+  Calendar,
+  FileText,
+  Plus,
+  Clock,
+  ChevronRight,
+  AlertTriangle,
+  Building2,
+  Edit2,
+} from "lucide-react";
+import DashboardLayout from "../../layouts/DashboardLayout";
+import {
+  getOpportunityById,
+  updateOpportunityStage,
+  type OpportunityResponse,
+  type OpportunityStage,
+} from "../../services/opportunityService";
+
+// ── Stage stepper config ──────────────────────────────────────────────────────
+
+type StepDef = { stage: OpportunityStage; label: string };
+
+const STEPS: StepDef[] = [
+  { stage: "QUALIFICATION",      label: "Qualification" },
+  { stage: "PROPOSAL_IN_PROGRESS", label: "Proposal" },
+  { stage: "NEGOTIATION",        label: "Negotiation" },
+  { stage: "CLOSED_WON",         label: "Closed" },
+];
+
+const STAGE_ORDER: Record<OpportunityStage, number> = {
+  QUALIFICATION:      0,
+  PROPOSAL_IN_PROGRESS: 1,
+  PROPOSAL_SENT:      1,   // same as proposal step
+  NEGOTIATION:        2,
+  CLOSED_WON:         3,
+  CLOSED_LOST:        3,
+};
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+const formatValue = (val?: number) => {
+  if (val == null) return "—";
+  if (val >= 1_000_000) return `$${(val / 1_000_000).toFixed(1)}M`;
+  if (val >= 1_000)     return `$${(val / 1_000).toFixed(0)}K`;
+  return `$${val.toLocaleString()}`;
+};
+
+const daysUntil = (dateStr?: string): number | null => {
+  if (!dateStr) return null;
+  const diff = new Date(dateStr).getTime() - Date.now();
+  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+};
+
+const fiscalQuarter = (dateStr?: string): string => {
+  if (!dateStr) return "";
+  const month = new Date(dateStr).getMonth();
+  return `Q${Math.ceil((month + 1) / 3)} Fiscal`;
+};
+
+// ── Component ─────────────────────────────────────────────────────────────────
+
+const OpportunityDetails: React.FC = () => {
+  const { id }   = useParams<{ id: string }>();
+  const navigate  = useNavigate();
+
+  const [opp, setOpp]           = useState<OpportunityResponse | null>(null);
+  const [loading, setLoading]   = useState(true);
+  const [error, setError]       = useState<string | null>(null);
+  const [stageSaving, setStageSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState<"proposals">("proposals");
+
+  useEffect(() => {
+    if (!id) return;
+    setLoading(true);
+    getOpportunityById(id)
+      .then(setOpp)
+      .catch(() => setError("Failed to load opportunity."))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  const handleStageClick = async (stage: OpportunityStage) => {
+    if (!id || !opp || opp.stage === stage) return;
+    setStageSaving(true);
+    try {
+      const updated = await updateOpportunityStage(id, stage);
+      setOpp(updated);
+    } catch { /* ignore */ }
+    finally { setStageSaving(false); }
+  };
+
+  if (loading) return (
+    <DashboardLayout pageTitle="Opportunity Details">
+      <div className="flex items-center justify-center h-64">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
+      </div>
+    </DashboardLayout>
+  );
+
+  if (error || !opp) return (
+    <DashboardLayout pageTitle="Opportunity Details">
+      <div className="text-center py-20">
+        <AlertTriangle size={32} className="mx-auto text-rose-400 mb-3" />
+        <p className="text-gray-400">{error ?? "Opportunity not found."}</p>
+        <button
+          onClick={() => navigate("/opportunities")}
+          className="mt-4 text-teal-400 text-sm hover:underline"
+        >
+          ← Back to Opportunities
+        </button>
+      </div>
+    </DashboardLayout>
+  );
+
+  const currentStepIdx = STAGE_ORDER[opp.stage];
+  const days = daysUntil(opp.expectedCloseDate);
+  const isClosed = opp.stage === "CLOSED_WON" || opp.stage === "CLOSED_LOST";
+
+  return (
+    <DashboardLayout pageTitle="Opportunity Details">
+      <div className="max-w-4xl mx-auto">
+
+        {/* Breadcrumb */}
+        <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
+          <button onClick={() => navigate("/opportunities")} className="hover:text-teal-400 transition">
+            Opportunities
+          </button>
+          <ChevronRight size={12} />
+          <span className="text-gray-300 font-medium">{opp.opportunityName}</span>
+        </div>
+
+        {/* Title + Meta */}
+        <div className="mb-6">
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <h1 className="text-3xl font-extrabold text-white leading-tight">
+                {opp.opportunityName}
+              </h1>
+              <div className="flex items-center gap-3 mt-2 flex-wrap">
+                {opp.projectType && (
+                  <span className="px-2.5 py-1 rounded-lg text-xs font-bold border bg-teal-500/10 text-teal-300 border-teal-500/20 uppercase tracking-wider">
+                    {opp.projectType}
+                  </span>
+                )}
+                <div className="flex items-center gap-1.5 text-xs text-gray-500">
+                  <Clock size={12} />
+                  <span>Last updated {new Date(opp.updatedAt).toLocaleString()}</span>
+                </div>
+                {opp.organizationName && (
+                  <div className="flex items-center gap-1.5 text-xs text-gray-500">
+                    <Building2 size={12} />
+                    <span>{opp.organizationName}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+            <button
+              onClick={() => navigate("/opportunities")}
+              className="flex items-center gap-2 text-gray-500 hover:text-white text-sm transition"
+            >
+              <ArrowLeft size={16} />
+              Back
+            </button>
+          </div>
+        </div>
+
+        {/* ── Stage Stepper ─────────────────────────────────────── */}
+        <div className="bg-white rounded-2xl overflow-hidden mb-6 shadow-sm">
+          <div className="flex">
+            {STEPS.map((step, idx) => {
+              const isCompleted = idx < currentStepIdx;
+              const isActive    = idx === currentStepIdx;
+              const isLocked    = isClosed && idx === STEPS.length - 1;
+
+              return (
+                <button
+                  key={step.stage}
+                  onClick={() => !isLocked && handleStageClick(step.stage)}
+                  disabled={stageSaving || isLocked}
+                  className={`flex-1 flex items-center justify-center gap-2 py-3.5 text-sm font-semibold transition relative
+                    ${isActive
+                      ? "bg-teal-700 text-white"
+                      : isCompleted
+                        ? "bg-teal-50 text-teal-700 hover:bg-teal-100"
+                        : "bg-white text-gray-400 hover:bg-gray-50"}
+                    ${idx > 0 ? "border-l border-gray-200" : ""}
+                    ${isLocked ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+                >
+                  {isCompleted ? (
+                    <div className="w-5 h-5 rounded-full bg-teal-600 flex items-center justify-center">
+                      <Check size={12} className="text-white" />
+                    </div>
+                  ) : isLocked ? (
+                    <Lock size={14} />
+                  ) : (
+                    <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center text-xs font-bold
+                      ${isActive ? "border-white text-white" : "border-current"}`}>
+                      {idx + 1}
+                    </span>
+                  )}
+                  {step.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ── Stats Grid ────────────────────────────────────────── */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+
+          {/* Target Value */}
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-3">
+              Target Value
+            </p>
+            <p className="text-5xl font-extrabold text-teal-700 leading-none mb-2">
+              {formatValue(opp.targetValue)}
+            </p>
+            <div className="h-1 w-16 bg-teal-600 rounded-full mt-4" />
+          </div>
+
+          {/* Expected Close Date */}
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-3">
+              Expected Close Date
+            </p>
+            {opp.expectedCloseDate ? (
+              <div className="flex items-start gap-4">
+                {/* Calendar widget */}
+                <div className="bg-teal-700 rounded-xl overflow-hidden text-center shrink-0 w-14">
+                  <div className="bg-teal-800 text-white text-[10px] font-bold py-0.5 uppercase tracking-widest">
+                    {new Date(opp.expectedCloseDate).toLocaleString("en-US", { month: "short" })}
+                  </div>
+                  <div className="text-white text-2xl font-extrabold py-1">
+                    {new Date(opp.expectedCloseDate).getDate()}
+                  </div>
+                </div>
+                <div>
+                  {days != null && (
+                    <p className="text-xl font-bold text-gray-800">
+                      {days > 0 ? `In ${days} Days` : days === 0 ? "Today!" : `${Math.abs(days)} Days Ago`}
+                    </p>
+                  )}
+                  <p className="text-xs text-gray-500 mt-0.5">Projected {fiscalQuarter(opp.expectedCloseDate)}</p>
+                  {days != null && (
+                    <p className="text-xs mt-2">
+                      Probability of slippage:{" "}
+                      <span className={`font-semibold ${days > 30 ? "text-teal-600" : days > 7 ? "text-amber-600" : "text-rose-600"}`}>
+                        {days > 30 ? "Low" : days > 7 ? "Medium" : "High"}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <p className="text-2xl font-bold text-gray-400">Not set</p>
+            )}
+          </div>
+        </div>
+
+        {/* ── Proposals & BoQ Tab ───────────────────────────────── */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          {/* Tabs */}
+          <div className="border-b border-gray-100 px-6 pt-4 flex gap-0">
+            <button
+              onClick={() => setActiveTab("proposals")}
+              className={`px-4 pb-3 text-sm font-semibold border-b-2 transition
+                ${activeTab === "proposals"
+                  ? "border-teal-600 text-teal-700"
+                  : "border-transparent text-gray-400 hover:text-gray-600"}`}
+            >
+              Proposals &amp; BoQ
+            </button>
+          </div>
+
+          {/* Tab content */}
+          <div className="p-6">
+            <div className="flex items-center justify-between mb-5">
+              <p className="text-sm font-semibold text-gray-500">Generated Proposals</p>
+              <button className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-semibold hover:bg-teal-600 transition shadow-sm">
+                <Plus size={14} />
+                New Proposal
+              </button>
+            </div>
+
+            {/* Placeholder proposals table */}
+            <div className="overflow-hidden rounded-xl border border-gray-100">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="bg-gray-50 text-[10px] uppercase tracking-widest text-gray-400 font-bold border-b border-gray-100">
+                    <th className="px-5 py-3">Proposal Name</th>
+                    <th className="px-5 py-3">Created Date</th>
+                    <th className="px-5 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Total Value</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {/* Placeholder rows — Proposals module is a future phase */}
+                  <tr>
+                    <td colSpan={4} className="px-5 py-10 text-center">
+                      <FileText size={28} className="mx-auto text-gray-300 mb-2" />
+                      <p className="text-sm text-gray-400">No proposals yet.</p>
+                      <p className="text-xs text-gray-300 mt-1">
+                        Click "+ New Proposal" to generate one.
+                      </p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {/* Meta footer */}
+        <div className="mt-5 px-2 flex gap-6 text-xs text-gray-600">
+          <span>Created: {new Date(opp.createdAt).toLocaleString()}</span>
+          {opp.leadId && <span className="text-teal-500">Converted from Lead</span>}
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+};
+
+export default OpportunityDetails;
