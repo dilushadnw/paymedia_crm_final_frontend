@@ -18,8 +18,8 @@ const ContactList: React.FC = () => {
       setError(null);
       try {
         setContacts(await getContacts());
-      } catch {
-        setError("Failed to fetch contacts");
+      } catch (err: any) {
+        setError(err?.response?.data?.message || "Failed to fetch contacts");
       } finally {
         setLoading(false);
       }
@@ -133,10 +133,17 @@ const ContactList: React.FC = () => {
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-300">{contact.jobTitle || "-"}</td>
                       <td className="px-6 py-4">
-                        <div className="flex items-center gap-2 text-sm text-gray-300">
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            navigate(`/organizations/${contact.organizationId}`);
+                          }}
+                          className="flex items-center gap-2 text-sm text-gray-300 hover:text-teal-300 transition"
+                        >
                           <Building2 size={14} className="text-gray-500" />
                           {contact.organizationName}
-                        </div>
+                        </button>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex flex-wrap gap-2">

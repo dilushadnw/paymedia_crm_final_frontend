@@ -74,13 +74,19 @@ const OrganizationDetails: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [organizationData, contactData] = await Promise.all([
-        getOrganizationById(id),
-        getOrganizationContacts(id),
-      ]);
+      const organizationData = await getOrganizationById(id);
       setOrganization(organizationData);
-      setContacts(contactData);
+
+      try {
+        const contactData = await getOrganizationContacts(id);
+        setContacts(contactData);
+      } catch (err: any) {
+        setContacts([]);
+        setError(err?.response?.data?.message || "Organization loaded, but contacts could not be loaded");
+      }
     } catch {
+      setOrganization(null);
+      setContacts([]);
       setError("Failed to load organization details");
     } finally {
       setLoading(false);
