@@ -35,6 +35,10 @@ const LeadEdit = lazy(() => import("./pages/leads/LeadEdit"));
 const OpportunityList = lazy(() => import("./pages/opportunities/OpportunityList"));
 const OpportunityDetails = lazy(() => import("./pages/opportunities/OpportunityDetails"));
 
+const ProposalList = lazy(() => import("./pages/proposals/ProposalList"));
+const ProposalDetails = lazy(() => import("./pages/proposals/ProposalDetails"));
+const CreateProposalPage = lazy(() => import("./pages/proposals/CreateProposalPage"));
+
 function App() {
   return (
     <AuthProvider>
@@ -198,6 +202,32 @@ function App() {
             element={
               <ProtectedRoute>
                 <OpportunityDetails />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ── Proposal Management routes ──────────────────────── */}
+          <Route
+            path="/proposals"
+            element={
+              <ProtectedRoute>
+                <ProposalList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/proposals/new"
+            element={
+              <ProtectedRoute>
+                <CreateProposalPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/proposals/:id"
+            element={
+              <ProtectedRoute>
+                <ProposalDetails />
               </ProtectedRoute>
             }
           />
