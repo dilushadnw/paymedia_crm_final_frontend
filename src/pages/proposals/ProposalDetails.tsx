@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
-  Edit3,
   ChevronDown,
   Printer,
   Download,
@@ -125,7 +124,7 @@ const ProposalDetails: React.FC = () => {
   }, [id]);
 
   useEffect(() => {
-    if (!proposal || !proposal.hasFile) return;
+    if (!proposal || !proposal.filePath) return;
     let isActive = true;
     setPdfLoading(true);
 
@@ -166,7 +165,7 @@ const ProposalDetails: React.FC = () => {
   };
 
   if (loading) return (
-    <DashboardLayout pageTitle="Proposal Builder">
+    <DashboardLayout pageTitle="Proposal Detail">
       <div className="flex items-center justify-center h-64">
         <div className="w-8 h-8 border-2 border-[#0d9488] border-t-transparent rounded-full animate-spin"></div>
       </div>
@@ -174,7 +173,7 @@ const ProposalDetails: React.FC = () => {
   );
 
   if (error || !proposal) return (
-    <DashboardLayout pageTitle="Proposal Builder">
+    <DashboardLayout pageTitle="Proposal Detail">
       <div className="text-center py-20">
         <AlertTriangle size={32} className="mx-auto text-rose-400 mb-3" />
         <p className="text-gray-400">{error ?? "Proposal not found."}</p>
@@ -188,29 +187,27 @@ const ProposalDetails: React.FC = () => {
   const statusCfg = STATUS_CONFIG[proposal.status] ?? STATUS_CONFIG.DRAFT;
 
   return (
-    <DashboardLayout pageTitle="Proposal Builder">
+    <DashboardLayout pageTitle="Proposal Detail">
       <div className="flex flex-col h-full space-y-6">
 
         {/* ── Top Header ────────────────────────────────────────────── */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-white/5 pb-5">
-          <h1 className="text-xl font-bold text-white tracking-tight">Proposal Builder</h1>
+          <h1 className="text-xl font-bold text-white tracking-tight">Proposal Detail</h1>
           
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={() => navigate(`/proposals/new?opportunityId=${proposal.opportunityId}&revise=${proposal.id}`)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1e2028] border border-white/10 text-white hover:bg-white/5 text-sm font-semibold transition"
-            >
-              <Edit3 size={16} className="text-gray-400" />
-              Edit Proposal
-            </button>
-            <WonLostMenu onMark={handleStatusUpdate} saving={saving} />
-            <button
-              onClick={() => showToast("Agreement module coming soon!", "info")}
-              className="flex items-center gap-2 px-4 py-2.5 bg-[#0d9488] hover:bg-[#0f766e] text-white rounded-xl text-sm font-semibold transition shadow-lg shadow-teal-900/20"
-            >
-              <GitBranch size={16} />
-              Convert to Agreement
-            </button>
+            {proposal.status !== 'WON' && proposal.status !== 'LOST' && (
+              <WonLostMenu onMark={handleStatusUpdate} saving={saving} />
+            )}
+            
+            {proposal.status === 'WON' && (
+              <button
+                onClick={() => showToast("Agreement module coming soon!", "info")}
+                className="flex items-center gap-2 px-4 py-2.5 bg-[#0d9488] hover:bg-[#0f766e] text-white rounded-xl text-sm font-semibold transition shadow-lg shadow-teal-900/20"
+              >
+                <GitBranch size={16} />
+                Convert to Agreement
+              </button>
+            )}
           </div>
         </div>
 

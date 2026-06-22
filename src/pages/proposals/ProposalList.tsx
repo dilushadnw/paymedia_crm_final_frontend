@@ -1,27 +1,22 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Plus,
   Search,
-  Filter,
-  ChevronLeft,
-  ChevronRight,
-  MoreVertical,
-  FileText,
   DollarSign,
   TrendingUp,
+  FolderOpen,
+  ChevronRight,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
-  getProposals,
+  getGroupedProposals,
   getPipelineValue,
-  deleteProposal,
-  type ProposalResponse,
+  type OpportunityProposalGroupResponse,
   type ProposalStatus,
 } from "../../services/proposalService";
 
 // ── Status Badge Config ───────────────────────────────────────────────────────
-
 const STATUS_CONFIG: Record<
   ProposalStatus,
   { label: string; dot: string; bg: string; text: string; border: string }
@@ -37,22 +32,10 @@ const STATUS_CONFIG: Record<
   LOST:         { label: "Lost",         dot: "bg-gray-500",    bg: "bg-gray-500/10",    text: "text-gray-400",   border: "border-gray-500/20" },
 };
 
-const formatCurrency = (val?: number) => {
-  if (val == null) return "—";
-  return val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-};
-
 const formatPipeline = (val: number) => {
   if (val >= 1_000_000) return `LKR ${(val / 1_000_000).toFixed(1)}M`;
   if (val >= 1_000)     return `LKR ${(val / 1_000).toFixed(0)}K`;
   return `LKR ${val.toLocaleString()}`;
-};
-
-const formatDate = (date?: string) => {
-  if (!date) return "—";
-  return new Date(date).toLocaleDateString("en-US", {
-    month: "short", day: "2-digit", year: "numeric",
-  });
 };
 
 const StatusBadge: React.FC<{ status: ProposalStatus }> = ({ status }) => {
@@ -65,100 +48,42 @@ const StatusBadge: React.FC<{ status: ProposalStatus }> = ({ status }) => {
   );
 };
 
-const ActionMenu: React.FC<{
-  onView: () => void;
-  onDelete: () => void;
-}> = ({ onView, onDelete }) => {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
-
-  return (
-    <div ref={ref} className="relative flex justify-center">
-      <button
-        onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }}
-        className="p-1.5 rounded-lg text-gray-500 hover:text-white hover:bg-white/10 transition"
-      >
-        <MoreVertical size={16} />
-      </button>
-      {open && (
-        <div className="absolute right-0 top-8 z-30 bg-[#1e2028] border border-white/10 rounded-xl shadow-xl py-1 w-32 text-sm">
-          <button
-            onClick={() => { onView(); setOpen(false); }}
-            className="w-full text-left px-4 py-2 text-gray-300 hover:bg-white/5 hover:text-white transition"
-          >
-            View
-          </button>
-          <div className="border-t border-white/5 my-1" />
-          <button
-            onClick={() => { onDelete(); setOpen(false); }}
-            className="w-full text-left px-4 py-2 text-rose-400 hover:bg-rose-500/10 transition"
-          >
-            Archive
-          </button>
-        </div>
-      )}
-    </div>
-  );
-};
-
 const ProposalList: React.FC = () => {
   const navigate = useNavigate();
 
-  const [proposals, setProposals] = useState<ProposalResponse[]>([]);
+  const [groups, setGroups] = useState<OpportunityProposalGroupResponse[]>([]);
+  const [filteredGroups, setFilteredGroups] = useState<OpportunityProposalGroupResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [pipelineValue, setPipelineValue] = useState<number>(0);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
   const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
-
-  const PAGE_SIZE = 10;
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [pageData, pipelineData] = await Promise.all([
-        getProposals(currentPage, PAGE_SIZE, search || undefined, statusFilter || undefined),
+      const [groupedData, pipelineData] = await Promise.all([
+        getGroupedProposals(),
         getPipelineValue(),
       ]);
-      setProposals(pageData.content);
-      setTotalPages(pageData.totalPages);
-      setTotalItems(pageData.totalElements);
+      setGroups(groupedData);
+      setFilteredGroups(groupedData);
       setPipelineValue(pipelineData.data ?? 0);
     } catch (err) {
-      console.error("Failed to load proposals", err);
+      console.error("Failed to load grouped proposals", err);
     } finally {
       setLoading(false);
     }
-  }, [currentPage, search, statusFilter]);
+  }, []);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
 
   const handleSearch = () => {
-    setCurrentPage(0);
-    setSearch(searchInput);
-  };
-
-  const handleDelete = async (id: string) => {
-    if (!window.confirm("Are you sure you want to archive this proposal?")) return;
-    try {
-      await deleteProposal(id);
-      fetchData();
-    } catch (err) {
-      alert("Failed to archive proposal");
-    }
+    const lower = searchInput.toLowerCase();
+    setFilteredGroups(groups.filter(g => 
+      g.opportunityName.toLowerCase().includes(lower) || 
+      g.organizationName.toLowerCase().includes(lower)
+    ));
   };
 
   return (
@@ -170,7 +95,7 @@ const ProposalList: React.FC = () => {
           <div>
             <h1 className="text-2xl font-bold text-white tracking-tight">Proposal Management</h1>
             <p className="text-gray-400 text-sm mt-1">
-              Track, manage and optimize your business proposals.
+              Track and manage proposals grouped by opportunity.
             </p>
           </div>
           <button
@@ -182,7 +107,7 @@ const ProposalList: React.FC = () => {
           </button>
         </div>
 
-        {/* ── Pipeline Value Card (Matching Mockup 1) ────────────────── */}
+        {/* ── Pipeline Value Card ────────────────────────────────────── */}
         <div className="bg-[#15171e] border border-white/5 rounded-2xl p-6 inline-flex flex-col items-start min-w-[300px]">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-8 h-8 rounded-lg bg-[#0d9488]/10 flex items-center justify-center">
@@ -190,7 +115,7 @@ const ProposalList: React.FC = () => {
             </div>
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#10b981]/10 text-[#10b981] text-xs font-semibold">
               <TrendingUp size={12} />
-              +12% vs last month
+              Active Pipeline
             </div>
           </div>
           <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">
@@ -207,147 +132,58 @@ const ProposalList: React.FC = () => {
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
             <input
               type="text"
-              placeholder="Search by Client Name or Proposal ID..."
+              placeholder="Search by Opportunity or Organization Name..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSearch()}
               className="w-full pl-11 pr-4 py-2.5 bg-transparent text-sm text-white placeholder-gray-500 focus:outline-none"
             />
           </div>
-          
-          <div className="h-6 w-px bg-white/10 hidden sm:block"></div>
-
-          <select
-            value={statusFilter}
-            onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(0); }}
-            className="px-4 py-2.5 bg-transparent text-sm text-gray-300 focus:outline-none cursor-pointer border-none"
-          >
-            <option value="" className="bg-[#1e2028]">All Statuses</option>
-            {Object.entries(STATUS_CONFIG).map(([key, cfg]) => (
-              <option key={key} value={key} className="bg-[#1e2028]">{cfg.label}</option>
-            ))}
-          </select>
-
-          <div className="h-6 w-px bg-white/10 hidden sm:block"></div>
-
-          <button className="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-400 hover:text-white transition">
-            <Filter size={16} />
-            More Filters
-          </button>
         </div>
 
-        {/* ── Table ───────────────────────────────────────────────────── */}
-        <div className="bg-[#15171e] border border-white/5 rounded-2xl overflow-hidden flex-1">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-white/5">
-                  <th className="px-5 py-4 text-xs font-semibold text-gray-400">Proposal ID</th>
-                  <th className="px-5 py-4 text-xs font-semibold text-gray-400">Organisation Name</th>
-                  <th className="px-5 py-4 text-xs font-semibold text-gray-400">Project Type</th>
-                  <th className="px-5 py-4 text-xs font-semibold text-gray-400">Total Value (LKR)</th>
-                  <th className="px-5 py-4 text-xs font-semibold text-gray-400">Status</th>
-                  <th className="px-5 py-4 text-xs font-semibold text-gray-400">Expiry Date</th>
-                  <th className="px-5 py-4 text-xs font-semibold text-gray-400 text-center">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {loading ? (
-                  <tr>
-                    <td colSpan={7} className="text-center py-12">
-                      <div className="w-6 h-6 border-2 border-[#0d9488] border-t-transparent rounded-full animate-spin mx-auto"></div>
-                    </td>
-                  </tr>
-                ) : proposals.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="text-center py-16">
-                      <FileText size={32} className="mx-auto text-gray-600 mb-3" />
-                      <p className="text-gray-400 text-sm">No proposals found.</p>
-                    </td>
-                  </tr>
-                ) : (
-                  proposals.map((p) => (
-                    <tr key={p.id} className="hover:bg-white/[0.02] transition group">
-                      <td className="px-5 py-4">
-                        <button
-                          onClick={() => navigate(`/proposals/${p.id}`)}
-                          className="text-[#0d9488] hover:underline font-semibold text-sm"
-                        >
-                          {p.proposalCode}
-                        </button>
-                      </td>
-                      <td className="px-5 py-4">
-                        <span className="text-sm font-semibold text-white">{p.organizationName || "—"}</span>
-                      </td>
-                      <td className="px-5 py-4 text-sm text-gray-400">
-                        {p.proposalName}
-                      </td>
-                      <td className="px-5 py-4 text-sm font-semibold text-white">
-                        {formatCurrency(p.totalValue)}
-                      </td>
-                      <td className="px-5 py-4">
-                        <StatusBadge status={p.status} />
-                      </td>
-                      <td className="px-5 py-4">
-                        <div className="text-sm text-gray-400">
-                          {formatDate(p.expiryDate)}
-                        </div>
-                      </td>
-                      <td className="px-5 py-4">
-                        <ActionMenu
-                          onView={() => navigate(`/proposals/${p.id}`)}
-                          onDelete={() => handleDelete(p.id)}
-                        />
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+        {/* ── Opportunities Grid ──────────────────────────────────────── */}
+        {loading ? (
+          <div className="flex items-center justify-center py-20">
+            <div className="w-8 h-8 border-2 border-[#0d9488] border-t-transparent rounded-full animate-spin"></div>
           </div>
+        ) : filteredGroups.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-20 bg-[#15171e] border border-white/5 rounded-2xl">
+            <FolderOpen size={48} className="text-gray-600 mb-4" />
+            <p className="text-gray-400 font-semibold">No opportunities with proposals found.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {filteredGroups.map(group => {
+              const latestProposal = group.proposals[group.proposals.length - 1]; // sorted ASC, so last is latest
+              return (
+                <div 
+                  key={group.opportunityId} 
+                  className="bg-[#15171e] border border-white/5 rounded-2xl p-6 hover:border-white/10 transition group cursor-pointer flex flex-col h-full relative"
+                  onClick={() => navigate(`/proposals/grouped/${group.opportunityId}`)}
+                >
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="flex-1 pr-4">
+                      <h3 className="text-lg font-bold text-white mb-1 group-hover:text-[#0d9488] transition">{group.opportunityName}</h3>
+                      <p className="text-sm text-gray-400">{group.organizationName}</p>
+                    </div>
+                    {latestProposal && <StatusBadge status={latestProposal.status} />}
+                  </div>
 
-          {/* Pagination */}
-          {!loading && proposals.length > 0 && (
-            <div className="flex items-center justify-between px-5 py-4 border-t border-white/5">
-              <p className="text-xs text-gray-500">
-                Showing {currentPage * PAGE_SIZE + 1} to {Math.min((currentPage + 1) * PAGE_SIZE, totalItems)} of {totalItems} proposals
-              </p>
-              <div className="flex items-center gap-1.5">
-                <button
-                  disabled={currentPage === 0}
-                  onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
-                  className="p-1.5 rounded-lg border border-white/10 text-gray-400 hover:text-white hover:bg-white/10 disabled:opacity-30 transition"
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-                  const p = Math.max(0, currentPage - 2) + i;
-                  if (p >= totalPages) return null;
-                  return (
-                    <button
-                      key={p}
-                      onClick={() => setCurrentPage(p)}
-                      className={`w-8 h-8 rounded-lg text-sm font-semibold border transition ${
-                        p === currentPage
-                          ? "bg-[#0d9488] border-[#0d9488] text-white"
-                          : "border-white/10 text-gray-400 hover:bg-white/10 hover:text-white"
-                      }`}
-                    >
-                      {p + 1}
+                  <div className="mt-auto pt-6 border-t border-white/5 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">Total Versions</p>
+                      <p className="text-sm font-semibold text-white">{group.proposals.length} Version(s)</p>
+                    </div>
+                    
+                    <button className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-gray-400 group-hover:bg-[#0d9488] group-hover:text-white transition">
+                      <ChevronRight size={16} />
                     </button>
-                  );
-                })}
-                <button
-                  disabled={currentPage >= totalPages - 1}
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages - 1, p + 1))}
-                  className="p-1.5 rounded-lg border border-white/10 text-gray-400 hover:text-white hover:bg-white/10 disabled:opacity-30 transition"
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );

@@ -37,6 +37,7 @@ const OpportunityDetails = lazy(() => import("./pages/opportunities/OpportunityD
 
 const ProposalList = lazy(() => import("./pages/proposals/ProposalList"));
 const ProposalDetails = lazy(() => import("./pages/proposals/ProposalDetails"));
+const ProposalHistory = lazy(() => import("./pages/proposals/ProposalHistory"));
 const CreateProposalPage = lazy(() => import("./pages/proposals/CreateProposalPage"));
 
 function App() {
@@ -212,6 +213,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <ProposalList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/proposals/grouped/:opportunityId"
+            element={
+              <ProtectedRoute>
+                <ProposalHistory />
               </ProtectedRoute>
             }
           />

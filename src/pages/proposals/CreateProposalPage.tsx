@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { CloudUpload, Upload, FileText, X, AlertCircle } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { createProposal, type ProposalCreateRequest } from "../../services/proposalService";
+import { getOpportunities, type OpportunityResponse } from "../../services/opportunityService";
 
 const MAX_FILE_SIZE_MB = 25;
 
@@ -12,6 +13,16 @@ const CreateProposalPage: React.FC = () => {
   const opportunityIdParam = searchParams.get("opportunityId") || "";
   const reviseId = searchParams.get("revise");
   const isRevision = !!reviseId;
+
+  const [opportunities, setOpportunities] = useState<OpportunityResponse[]>([]);
+  const [loadingOpps, setLoadingOpps] = useState(true);
+
+  React.useEffect(() => {
+    getOpportunities(0, 200)
+      .then((res) => setOpportunities(res.content))
+      .catch(() => console.error("Failed to fetch opportunities"))
+      .finally(() => setLoadingOpps(false));
+  }, []);
 
   const [file, setFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -172,14 +183,23 @@ const CreateProposalPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-300 mb-2">Opportunity ID</label>
-                  <input
-                    type="text"
+                  <label className="block text-sm font-semibold text-gray-300 mb-2">Opportunity</label>
+                  <select
                     required
                     value={form.opportunityId}
                     onChange={(e) => setForm({ ...form, opportunityId: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-[#15171e] border border-white/5 text-white placeholder-gray-600 focus:outline-none focus:border-[#0d9488] transition"
-                  />
+                    disabled={!!opportunityIdParam}
+                    className={`w-full px-4 py-3 rounded-xl bg-[#15171e] border border-white/5 text-white focus:outline-none focus:border-[#0d9488] transition cursor-pointer ${!!opportunityIdParam ? 'opacity-70 cursor-not-allowed' : ''}`}
+                  >
+                    <option value="" disabled className="text-gray-500">
+                      {loadingOpps ? "Loading opportunities..." : "Select an opportunity"}
+                    </option>
+                    {opportunities.map((opp) => (
+                      <option key={opp.id} value={opp.id} className="bg-[#1e2028]">
+                        {opp.opportunityName}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-300 mb-2">Total Value (LKR)</label>

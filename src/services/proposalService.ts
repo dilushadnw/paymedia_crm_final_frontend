@@ -20,7 +20,6 @@ export interface ProposalResponse {
   organizationName?: string;
   filePath?: string;
   fileName?: string;
-  hasFile: boolean;
   totalValue?: number;
   currency?: string;
   expiryDate?: string;
@@ -46,6 +45,18 @@ export interface ProposalCreateRequest {
   expiryDate?: string;
   amendmentNotes?: string;
 }
+
+export interface OpportunityProposalGroupResponse {
+  opportunityId: string;
+  opportunityName: string;
+  organizationName: string;
+  proposals: ProposalResponse[];
+}
+
+export const getGroupedProposals = async (): Promise<OpportunityProposalGroupResponse[]> => {
+  const response = await axiosInstance.get("/api/proposals/grouped");
+  return response.data.data;
+};
 
 export const getProposals = async (
   page = 0,
@@ -85,7 +96,7 @@ export const getPipelineValue = async (): Promise<{ success: boolean; data: numb
  */
 export const createProposal = async (data: ProposalCreateRequest, file?: File): Promise<ProposalResponse> => {
   const formData = new FormData();
-  formData.append("request", JSON.stringify(data));
+  formData.append("data", JSON.stringify(data));
   if (file) {
     formData.append("file", file);
   }
@@ -100,7 +111,7 @@ export const updateProposalStatus = async (
   id: string,
   data: { status?: ProposalStatus; amendmentNotes?: string }
 ): Promise<ProposalResponse> => {
-  const response = await axiosInstance.patch(`/api/proposals/${id}/status`, data);
+  const response = await axiosInstance.patch(`/api/proposals/${id}`, data);
   return response.data.data;
 };
 
