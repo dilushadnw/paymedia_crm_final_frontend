@@ -11,6 +11,8 @@ import {
   Edit3,
   Save,
   X,
+  FileText,
+  Plus
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
@@ -21,6 +23,34 @@ import {
   type OpportunityStage,
   type OpportunityUpdateRequest,
 } from "../../services/opportunityService";
+import {
+  getProposalsByOpportunity,
+  type ProposalResponse,
+  type ProposalStatus
+} from "../../services/proposalService";
+
+// ── Proposal Status Badge Config ──────────────────────────────────────────────
+const PROPOSAL_STATUS_CONFIG: Record<ProposalStatus, { label: string; dot: string; bg: string; border: string }> = {
+  DRAFT:        { label: "Draft",        dot: "bg-slate-400",   bg: "bg-slate-50 text-slate-700",  border: "border-slate-200" },
+  UNDER_REVIEW: { label: "Under Review", dot: "bg-amber-400",   bg: "bg-amber-50 text-amber-700",  border: "border-amber-200" },
+  APPROVED:     { label: "Approved",     dot: "bg-teal-400",    bg: "bg-teal-50 text-teal-700",    border: "border-teal-200" },
+  SUBMITTED:    { label: "Sent",         dot: "bg-blue-400",    bg: "bg-blue-50 text-blue-700",    border: "border-blue-200" },
+  REVISED:      { label: "Revised",      dot: "bg-violet-400",  bg: "bg-violet-50 text-violet-700", border: "border-violet-200" },
+  ACCEPTED:     { label: "Accepted",     dot: "bg-emerald-400", bg: "bg-emerald-50 text-emerald-700",border: "border-emerald-200" },
+  REJECTED:     { label: "Rejected",     dot: "bg-rose-400",    bg: "bg-rose-50 text-rose-700",    border: "border-rose-200" },
+  WON:          { label: "Won",          dot: "bg-emerald-400", bg: "bg-emerald-50 text-emerald-700",border: "border-emerald-200" },
+  LOST:         { label: "Lost",         dot: "bg-gray-500",    bg: "bg-gray-50 text-gray-700",    border: "border-gray-200" },
+};
+
+const ProposalStatusBadge: React.FC<{ status: ProposalStatus }> = ({ status }) => {
+  const cfg = PROPOSAL_STATUS_CONFIG[status] ?? PROPOSAL_STATUS_CONFIG.DRAFT;
+  return (
+    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${cfg.bg} ${cfg.border}`}>
+      <span className={`w-1 h-1 rounded-full ${cfg.dot}`} />
+      {cfg.label}
+    </span>
+  );
+};
 
 // ── Stage stepper config ──────────────────────────────────────────────────────
 
@@ -77,6 +107,9 @@ const OpportunityDetails: React.FC = () => {
   const [editForm, setEditForm] = useState<OpportunityUpdateRequest | null>(null);
   const [editError, setEditError] = useState<string | null>(null);
 
+  const [proposals, setProposals] = useState<ProposalResponse[]>([]);
+  const [proposalsLoading, setProposalsLoading] = useState(true);
+
   useEffect(() => {
     if (!id) return;
     setLoading(true);
@@ -84,6 +117,12 @@ const OpportunityDetails: React.FC = () => {
       .then(setOpp)
       .catch(() => setError("Failed to load opportunity."))
       .finally(() => setLoading(false));
+
+    setProposalsLoading(true);
+    getProposalsByOpportunity(id)
+      .then(setProposals)
+      .catch(() => {}) // Handle silently
+      .finally(() => setProposalsLoading(false));
   }, [id]);
 
   const handleStageClick = async (stage: OpportunityStage) => {
@@ -346,6 +385,72 @@ const OpportunityDetails: React.FC = () => {
               <p className="text-sm font-semibold text-gray-700">Owner assignment</p>
               <p className="text-xs text-gray-500 mt-1">Deal ownership stays aligned with the assigned user record.</p>
             </div>
+          </div>
+        </div>
+
+        {/* ── Proposals & BoQ Section ──────────────────────────── */}
+        <div className="bg-[#15171e] rounded-2xl shadow-sm border border-white/5 p-6 mt-6">
+          <div className="border-b border-white/5 pb-2 mb-6 flex gap-8">
+            <button className="text-teal-400 font-bold border-b-2 border-teal-400 pb-2 -mb-2.5 px-1">Proposals & BoQ</button>
+            <button className="text-gray-500 font-semibold pb-2 px-1 hover:text-gray-300 transition">Documents</button>
+            <button className="text-gray-500 font-semibold pb-2 px-1 hover:text-gray-300 transition">Team</button>
+          </div>
+
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-semibold text-gray-300">Generated Proposals</h3>
+            <button
+              onClick={() => navigate(`/proposals/new?opportunityId=${id}`)}
+              className="flex items-center gap-2 bg-[#0d9488] hover:bg-[#0f766e] text-white px-4 py-2 rounded-xl font-semibold text-sm transition shadow-sm"
+            >
+              <Plus size={16} />
+              New Proposal
+            </button>
+          </div>
+
+          <div className="border border-white/5 rounded-xl overflow-hidden bg-[#1e2028]">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-white/5">
+                  <th className="px-5 py-3 text-xs font-bold text-gray-500 uppercase tracking-widest">Proposal Name</th>
+                  <th className="px-5 py-3 text-xs font-bold text-gray-500 uppercase tracking-widest">Created Date</th>
+                  <th className="px-5 py-3 text-xs font-bold text-gray-500 uppercase tracking-widest text-center">Status</th>
+                  <th className="px-5 py-3 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Total Value</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {proposalsLoading ? (
+                  <tr>
+                    <td colSpan={4} className="text-center py-10 text-gray-500">Loading proposals...</td>
+                  </tr>
+                ) : proposals.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="text-center py-16">
+                      <FileText size={32} className="mx-auto text-gray-600 mb-3" />
+                      <p className="text-gray-400 text-sm">No proposals yet.</p>
+                      <p className="text-gray-500 text-xs mt-1">Click '+ New Proposal' to generate one.</p>
+                    </td>
+                  </tr>
+                ) : (
+                  proposals.map((p) => (
+                    <tr key={p.id} className="hover:bg-white/5 transition cursor-pointer" onClick={() => navigate(`/proposals/${p.id}`)}>
+                      <td className="px-5 py-4">
+                        <span className="text-sm font-semibold text-[#0d9488]">{p.proposalCode}</span>
+                        <p className="text-xs text-gray-400 mt-0.5">{p.proposalName}</p>
+                      </td>
+                      <td className="px-5 py-4 text-sm text-gray-300">
+                        {new Date(p.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-5 py-4 text-center">
+                        <ProposalStatusBadge status={p.status} />
+                      </td>
+                      <td className="px-5 py-4 text-sm font-bold text-gray-200 text-right">
+                        {formatValue(p.totalValue)}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
 
