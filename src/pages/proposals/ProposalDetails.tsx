@@ -201,7 +201,7 @@ const ProposalDetails: React.FC = () => {
             
             {proposal.status === 'WON' && (
               <button
-                onClick={() => showToast("Agreement module coming soon!", "info")}
+                onClick={() => navigate(`/agreements/new?proposalId=${proposal.id}&opportunityId=${proposal.opportunityId}`)}
                 className="flex items-center gap-2 px-4 py-2.5 bg-[#0d9488] hover:bg-[#0f766e] text-white rounded-xl text-sm font-semibold transition shadow-lg shadow-teal-900/20"
               >
                 <GitBranch size={16} />

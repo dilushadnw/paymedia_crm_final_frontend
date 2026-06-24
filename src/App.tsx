@@ -39,6 +39,9 @@ const ProposalList = lazy(() => import("./pages/proposals/ProposalList"));
 const ProposalDetails = lazy(() => import("./pages/proposals/ProposalDetails"));
 const ProposalHistory = lazy(() => import("./pages/proposals/ProposalHistory"));
 const CreateProposalPage = lazy(() => import("./pages/proposals/CreateProposalPage"));
+const AgreementList = lazy(() => import("./pages/agreements/AgreementList"));
+const CreateAgreementPage = lazy(() => import("./pages/agreements/CreateAgreementPage"));
+const AgreementDetails = lazy(() => import("./pages/agreements/AgreementDetails"));
 
 function App() {
   return (
@@ -237,6 +240,32 @@ function App() {
             element={
               <ProtectedRoute>
                 <ProposalDetails />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Agreement & Contract Management routes */}
+          <Route
+            path="/agreements"
+            element={
+              <ProtectedRoute>
+                <AgreementList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/agreements/new"
+            element={
+              <ProtectedRoute>
+                <CreateAgreementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/agreements/:id"
+            element={
+              <ProtectedRoute>
+                <AgreementDetails />
               </ProtectedRoute>
             }
           />
