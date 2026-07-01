@@ -48,6 +48,11 @@ const CreatePurchaseOrderPage = lazy(() => import("./pages/purchaseorders/Create
 const PurchaseOrderDetails = lazy(() => import("./pages/purchaseorders/PurchaseOrderDetails"));
 const EditPurchaseOrderPage = lazy(() => import("./pages/purchaseorders/EditPurchaseOrderPage"));
 
+const ClientOnboardingList = lazy(() => import("./pages/clientonboarding/ClientOnboardingList"));
+const CreateClientOnboardingPage = lazy(() => import("./pages/clientonboarding/CreateClientOnboardingPage"));
+const ClientOnboardingDetails = lazy(() => import("./pages/clientonboarding/ClientOnboardingDetails"));
+const EditClientOnboardingPage = lazy(() => import("./pages/clientonboarding/EditClientOnboardingPage"));
+
 function App() {
   return (
     <AuthProvider>
@@ -279,6 +284,40 @@ function App() {
             element={
               <ProtectedRoute>
                 <EditPurchaseOrderPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ── Client Onboarding routes ───────────────────────────── */}
+          <Route
+            path="/client-onboardings"
+            element={
+              <ProtectedRoute>
+                <ClientOnboardingList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/client-onboardings/new"
+            element={
+              <ProtectedRoute>
+                <CreateClientOnboardingPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/client-onboardings/:id"
+            element={
+              <ProtectedRoute>
+                <ClientOnboardingDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/client-onboardings/:id/edit"
+            element={
+              <ProtectedRoute>
+                <EditClientOnboardingPage />
               </ProtectedRoute>
             }
           />
