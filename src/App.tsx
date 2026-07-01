@@ -43,6 +43,11 @@ const AgreementList = lazy(() => import("./pages/agreements/AgreementList"));
 const CreateAgreementPage = lazy(() => import("./pages/agreements/CreateAgreementPage"));
 const AgreementDetails = lazy(() => import("./pages/agreements/AgreementDetails"));
 
+const PurchaseOrderList = lazy(() => import("./pages/purchaseorders/PurchaseOrderList"));
+const CreatePurchaseOrderPage = lazy(() => import("./pages/purchaseorders/CreatePurchaseOrderPage"));
+const PurchaseOrderDetails = lazy(() => import("./pages/purchaseorders/PurchaseOrderDetails"));
+const EditPurchaseOrderPage = lazy(() => import("./pages/purchaseorders/EditPurchaseOrderPage"));
+
 function App() {
   return (
     <AuthProvider>
@@ -240,6 +245,40 @@ function App() {
             element={
               <ProtectedRoute>
                 <ProposalDetails />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ── Purchase Order routes ──────────────────────────────── */}
+          <Route
+            path="/purchase-orders"
+            element={
+              <ProtectedRoute>
+                <PurchaseOrderList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/purchase-orders/new"
+            element={
+              <ProtectedRoute>
+                <CreatePurchaseOrderPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/purchase-orders/:id"
+            element={
+              <ProtectedRoute>
+                <PurchaseOrderDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/purchase-orders/:id/edit"
+            element={
+              <ProtectedRoute>
+                <EditPurchaseOrderPage />
               </ProtectedRoute>
             }
           />

@@ -12,6 +12,7 @@ import {
   Target,
   FileText,
   FileCheck2,
+  ClipboardList,
 } from "lucide-react";
 
 interface NavItem {
@@ -45,6 +46,7 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Lead Management", to: "/leads", icon: <TrendingUp size={18} /> },
       { label: "Opportunity Management", to: "/opportunities", icon: <Target size={18} /> },
       { label: "Proposal Management", to: "/proposals", icon: <FileText size={18} /> },
+      { label: "Purchase Orders", to: "/purchase-orders", icon: <ClipboardList size={18} /> },
     ],
   },
   {
