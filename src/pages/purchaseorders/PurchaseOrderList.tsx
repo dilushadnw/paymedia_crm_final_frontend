@@ -7,6 +7,8 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
+import PermissionGate from "../../components/PermissionGate";
+import { MODULE_CREATE } from "../../config/routePermissions";
 import {
   getPurchaseOrders,
   type PurchaseOrderStatus,
@@ -92,6 +94,7 @@ const PurchaseOrderList: React.FC = () => {
               Track and manage customer purchase orders across the sales pipeline.
             </p>
           </div>
+          <PermissionGate anyOf={MODULE_CREATE.purchaseOrders}>
           <button
             id="btn-create-po"
             onClick={() => navigate("/purchase-orders/new")}
@@ -100,6 +103,7 @@ const PurchaseOrderList: React.FC = () => {
             <Plus size={16} />
             New Purchase Order
           </button>
+          </PermissionGate>
         </div>
 
         {/* ── Filters ────────────────────────────────────────────────────────── */}

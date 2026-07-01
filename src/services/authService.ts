@@ -5,7 +5,22 @@ export interface LoginApiResponse {
   message: string;
   data: {
     token: string;
+    role: string;
+    permissions: string[];
   };
+}
+
+export interface CurrentUserResponse {
+  email: string;
+  fullName: string;
+  role: string;
+  permissions: string[];
+}
+
+interface ApiWrapper<T> {
+  success: boolean;
+  message: string;
+  data: T;
 }
 
 export const login = async (
@@ -17,6 +32,11 @@ export const login = async (
     password,
   });
   return response.data;
+};
+
+export const fetchCurrentUser = async (): Promise<CurrentUserResponse> => {
+  const response = await api.get<ApiWrapper<CurrentUserResponse>>("/api/auth/me");
+  return response.data.data;
 };
 
 export const register = async (payload: {
@@ -31,6 +51,11 @@ export const register = async (payload: {
 
 export const verifyOtp = async (otp: string) => {
   const response = await api.post("/api/auth/verify-otp", { otp });
+  return response.data;
+};
+
+export const resendOtp = async (email: string) => {
+  const response = await api.post("/api/auth/resend-otp", { email });
   return response.data;
 };
 

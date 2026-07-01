@@ -1,4 +1,5 @@
 const TOKEN_KEY = "crm_token";
+const PERMISSIONS_KEY = "crm_permissions";
 
 export const getToken = (): string | null => {
   return localStorage.getItem(TOKEN_KEY);
@@ -10,6 +11,26 @@ export const setToken = (token: string): void => {
 
 export const removeToken = (): void => {
   localStorage.removeItem(TOKEN_KEY);
+  removePermissions();
+};
+
+export const getPermissions = (): string[] => {
+  const stored = localStorage.getItem(PERMISSIONS_KEY);
+  if (!stored) return [];
+  try {
+    const parsed = JSON.parse(stored);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+export const setPermissions = (permissions: string[]): void => {
+  localStorage.setItem(PERMISSIONS_KEY, JSON.stringify(permissions));
+};
+
+export const removePermissions = (): void => {
+  localStorage.removeItem(PERMISSIONS_KEY);
 };
 
 export const isAuthenticated = (): boolean => {

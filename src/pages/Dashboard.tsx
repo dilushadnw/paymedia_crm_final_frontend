@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import { getDashboardStats, type DashboardStatsResponse } from "../services/dashboardService";
+import { usePermissions } from "../hooks/usePermissions";
+import { DASHBOARD_CARD_PERMISSIONS, PERMISSIONS } from "../config/routePermissions";
 
 interface StatCardProps {
   label: string;
@@ -127,11 +129,18 @@ const StageRow = ({ label, count, share, accent }: StageRowProps) => (
 );
 
 const Dashboard = () => {
+  const { hasAnyPermission } = usePermissions();
+  const canViewAnalytics = hasAnyPermission([PERMISSIONS.VIEW_ANALYTICS]);
   const [stats, setStats] = useState<DashboardStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!canViewAnalytics) {
+      setLoading(false);
+      return;
+    }
+
     const loadStats = async () => {
       setLoading(true);
       setError(null);
@@ -145,7 +154,7 @@ const Dashboard = () => {
     };
 
     loadStats();
-  }, []);
+  }, [canViewAnalytics]);
 
   const leadStageRows = stats
     ? LEAD_STAGE_ORDER.map((stage) => {
@@ -234,13 +243,23 @@ const Dashboard = () => {
           accent: "rose",
           to: "/opportunities",
         },
-      ]
+      ].filter((card) => hasAnyPermission(DASHBOARD_CARD_PERMISSIONS[card.label] ?? []))
     : [];
+
+  const showLeadFunnel = hasAnyPermission(DASHBOARD_CARD_PERMISSIONS.Leads);
+  const showOpportunityPipeline = hasAnyPermission(DASHBOARD_CARD_PERMISSIONS.Opportunities);
 
   return (
     <DashboardLayout pageTitle="Dashboard">
       <div className="space-y-6">
-        {loading ? (
+        {!canViewAnalytics ? (
+          <div className="bg-[#15171e] border border-white/5 rounded-2xl p-8 text-center">
+            <h2 className="text-white text-xl font-semibold mb-2">Welcome</h2>
+            <p className="text-gray-400 text-sm">
+              Use the sidebar to navigate to the modules you have access to.
+            </p>
+          </div>
+        ) : loading ? (
           <div className="flex items-center justify-center h-64">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
           </div>
@@ -250,13 +269,17 @@ const Dashboard = () => {
           </div>
         ) : stats ? (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
-              {cards.map((card) => (
-                <StatCard key={card.label} {...card} />
-              ))}
-            </div>
+            {cards.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+                {cards.map((card) => (
+                  <StatCard key={card.label} {...card} />
+                ))}
+              </div>
+            ) : null}
 
+            {(showLeadFunnel || showOpportunityPipeline) && (
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+              {showLeadFunnel ? (
               <section className="xl:col-span-2 bg-[#15171e] border border-white/5 rounded-2xl p-5">
                 <div className="flex items-center justify-between mb-5">
                   <div>
@@ -279,7 +302,9 @@ const Dashboard = () => {
                   ))}
                 </div>
               </section>
+              ) : null}
 
+              {showLeadFunnel ? (
               <section className="bg-[#15171e] border border-white/5 rounded-2xl p-5 flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-white font-semibold">Executive Snapshot</h2>
@@ -303,9 +328,13 @@ const Dashboard = () => {
                   </div>
                 </div>
               </section>
+              ) : null}
             </div>
+            )}
 
+            {(showLeadFunnel || showOpportunityPipeline) && (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              {showOpportunityPipeline ? (
               <section className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
                 <div className="flex items-center justify-between mb-5">
                   <div>
@@ -326,7 +355,9 @@ const Dashboard = () => {
                   ))}
                 </div>
               </section>
+              ) : null}
 
+              {showLeadFunnel || showOpportunityPipeline ? (
               <section className="bg-[#15171e] border border-white/5 rounded-2xl p-5 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-5">
@@ -347,7 +378,9 @@ const Dashboard = () => {
                   </p>
                 </div>
               </section>
+              ) : null}
             </div>
+            )}
           </>
         ) : null}
       </div>

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { ShieldCheck, RotateCcw, Lock } from "lucide-react";
-import { verifyOtp } from "../services/authService";
+import { ShieldCheck, RotateCcw, Lock, CheckCircle2, AlertCircle } from "lucide-react";
+import { verifyOtp, resendOtp } from "../services/authService";
 
 const OTP_LENGTH = 6;
 
@@ -13,7 +13,12 @@ const OtpVerification = () => {
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Resend state
+  const [resending, setResending] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendSuccess, setResendSuccess] = useState<string | null>(null);
+  const [resendError, setResendError] = useState<string | null>(null);
 
   const inputRefs = useRef<Array<HTMLInputElement | null>>(
     Array(OTP_LENGTH).fill(null)
@@ -23,6 +28,7 @@ const OtpVerification = () => {
     inputRefs.current[0]?.focus();
   }, []);
 
+  // Countdown timer for resend cooldown
   useEffect(() => {
     if (resendCooldown <= 0) return;
     const t = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
@@ -87,11 +93,33 @@ const OtpVerification = () => {
     }
   };
 
-  const handleResend = () => {
-    setResendCooldown(60);
+  const handleResend = async () => {
+    if (resending || resendCooldown > 0) return;
+
+    if (!email) {
+      setResendError("Email address not found. Please go back and register again.");
+      return;
+    }
+
+    setResending(true);
+    setResendSuccess(null);
+    setResendError(null);
     setError(null);
-    setDigits(Array(OTP_LENGTH).fill(""));
-    inputRefs.current[0]?.focus();
+
+    try {
+      await resendOtp(email);
+      setResendSuccess("A new code has been sent to your email.");
+      setResendCooldown(60); // Start cooldown only on success
+      setDigits(Array(OTP_LENGTH).fill(""));
+      inputRefs.current[0]?.focus();
+    } catch (err: any) {
+      setResendError(
+        err?.response?.data?.message ??
+          "Failed to resend code. Please try again."
+      );
+    } finally {
+      setResending(false);
+    }
   };
 
   const otpFilled = digits.every((d) => d !== "");
@@ -117,7 +145,7 @@ const OtpVerification = () => {
         <div className="flex-1 flex items-center justify-center p-6">
 
           {/* Card */}
-          <div className="bg-gray-50 rounded-3xl shadow-lg w-[500px] h-[550px] px-10 py-8 flex flex-col items-center justify-center">
+          <div className="bg-gray-50 rounded-3xl shadow-lg w-[500px] px-10 py-8 flex flex-col items-center">
 
             {/* Shield icon */}
             <div className="w-16 h-16 rounded-2xl bg-white shadow-md flex items-center justify-center mb-6">
@@ -140,10 +168,27 @@ const OtpVerification = () => {
               )}
             </p>
 
-            {/* Error */}
+            {/* Verify Error */}
             {error && (
-              <div className="w-full mt-4 bg-red-50 border border-red-200 text-red-600 rounded-2xl px-4 py-3 text-sm text-center">
+              <div className="w-full mt-4 bg-red-50 border border-red-200 text-red-600 rounded-2xl px-4 py-3 text-sm text-center flex items-center justify-center gap-2">
+                <AlertCircle size={15} className="shrink-0" />
                 {error}
+              </div>
+            )}
+
+            {/* Resend Success */}
+            {resendSuccess && (
+              <div className="w-full mt-4 bg-teal-50 border border-teal-200 text-teal-700 rounded-2xl px-4 py-3 text-sm text-center flex items-center justify-center gap-2">
+                <CheckCircle2 size={15} className="shrink-0" />
+                {resendSuccess}
+              </div>
+            )}
+
+            {/* Resend Error */}
+            {resendError && (
+              <div className="w-full mt-4 bg-red-50 border border-red-200 text-red-600 rounded-2xl px-4 py-3 text-sm text-center flex items-center justify-center gap-2">
+                <AlertCircle size={15} className="shrink-0" />
+                {resendError}
               </div>
             )}
 
@@ -197,10 +242,11 @@ const OtpVerification = () => {
                 <button
                   type="button"
                   onClick={handleResend}
-                  className="font-semibold text-teal-600 hover:text-teal-700 transition-colors flex items-center gap-1"
+                  disabled={resending}
+                  className="font-semibold text-teal-600 hover:text-teal-700 transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <RotateCcw size={13} />
-                  Resend Code
+                  <RotateCcw size={13} className={resending ? "animate-spin" : ""} />
+                  {resending ? "Sending…" : "Resend Code"}
                 </button>
               )}
             </div>

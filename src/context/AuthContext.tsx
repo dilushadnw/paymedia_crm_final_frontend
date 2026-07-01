@@ -3,6 +3,7 @@ import {
   useContext,
   useState,
   useCallback,
+  useEffect,
   type ReactNode,
 } from "react";
 import {
@@ -11,39 +12,80 @@ import {
   removeToken,
   isAuthenticated as checkAuth,
   decodeToken,
+  getPermissions as getStoredPermissions,
+  setPermissions as storePermissions,
 } from "../utils/tokenUtils";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
+import { fetchCurrentUser } from "../services/authService";
+import {
+  hasPermission as checkPermission,
+  hasAnyPermission as checkAnyPermission,
+  hasAllPermissions as checkAllPermissions,
+  hasRole as checkRole,
+} from "../utils/permissions";
 
 interface AuthContextType {
   token: string | null;
   isAuthenticated: boolean;
   userEmail: string | null;
   userRole: string | null;
-  saveToken: (token: string) => void;
+  permissions: string[];
+  permissionsLoaded: boolean;
+  saveAuth: (token: string, permissions: string[]) => void;
   logout: () => void;
+  hasPermission: (permission: string) => boolean;
+  hasAnyPermission: (required: string[]) => boolean;
+  hasAllPermissions: (required: string[]) => boolean;
+  hasRole: (role: string) => boolean;
 }
-
-// ─── Context ──────────────────────────────────────────────────────────────────
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// ─── Provider ─────────────────────────────────────────────────────────────────
-
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [token, setTokenState] = useState<string | null>(getToken());
+  const [permissions, setPermissionsState] = useState<string[]>(getStoredPermissions());
+  const [permissionsLoaded, setPermissionsLoaded] = useState(() => getStoredPermissions().length > 0);
 
-  const saveToken = useCallback((newToken: string) => {
+  const saveAuth = useCallback((newToken: string, newPermissions: string[]) => {
     setToken(newToken);
+    storePermissions(newPermissions);
     setTokenState(newToken);
+    setPermissionsState(newPermissions);
+    setPermissionsLoaded(true);
   }, []);
 
   const logout = useCallback(() => {
     removeToken();
     setTokenState(null);
+    setPermissionsState([]);
+    setPermissionsLoaded(false);
   }, []);
 
-  // Decode role and email from token
+  useEffect(() => {
+    const loadPermissions = async () => {
+      if (!token) {
+        setPermissionsLoaded(true);
+        return;
+      }
+
+      if (getStoredPermissions().length > 0) {
+        setPermissionsLoaded(true);
+        return;
+      }
+
+      try {
+        const currentUser = await fetchCurrentUser();
+        storePermissions(currentUser.permissions);
+        setPermissionsState(currentUser.permissions);
+      } catch {
+        logout();
+      } finally {
+        setPermissionsLoaded(true);
+      }
+    };
+
+    loadPermissions();
+  }, [token, logout]);
+
   let userEmail: string | null = null;
   let userRole: string | null = null;
   if (token) {
@@ -61,16 +103,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         isAuthenticated: checkAuth(),
         userEmail,
         userRole,
-        saveToken,
+        permissions,
+        permissionsLoaded,
+        saveAuth,
         logout,
+        hasPermission: (permission: string) => checkPermission(permissions, permission),
+        hasAnyPermission: (required: string[]) => checkAnyPermission(permissions, required),
+        hasAllPermissions: (required: string[]) => checkAllPermissions(permissions, required),
+        hasRole: (role: string) => checkRole(userRole, role),
       }}
     >
       {children}
     </AuthContext.Provider>
   );
 };
-
-// ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);

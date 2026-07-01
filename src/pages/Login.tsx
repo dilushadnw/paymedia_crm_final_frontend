@@ -3,10 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { login } from "../services/authService";
 import { useAuth } from "../context/AuthContext";
+import { getDefaultLandingRoute } from "../utils/permissions";
 
 const Login = () => {
   const navigate = useNavigate();
-  const { saveToken } = useAuth();
+  const { saveAuth } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,14 +28,11 @@ const Login = () => {
 
       const response = await login(email, password);
 
-      // Extract token from response.data.token
-      const token = response.data.token;
+      const { token, permissions } = response.data;
 
-      // Persist token
-      saveToken(token);
+      saveAuth(token, permissions);
 
-      // Navigate to protected dashboard
-      navigate("/dashboard", { replace: true });
+      navigate(getDefaultLandingRoute(permissions), { replace: true });
     } catch (err: any) {
       setError(
         err?.response?.data?.message ?? "Login failed. Please try again."

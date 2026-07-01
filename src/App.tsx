@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { PERMISSIONS } from "./config/routePermissions";
 
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
@@ -48,6 +49,16 @@ const CreatePurchaseOrderPage = lazy(() => import("./pages/purchaseorders/Create
 const PurchaseOrderDetails = lazy(() => import("./pages/purchaseorders/PurchaseOrderDetails"));
 const EditPurchaseOrderPage = lazy(() => import("./pages/purchaseorders/EditPurchaseOrderPage"));
 
+const ProjectListPage = lazy(() => import("./pages/projectlifecycle/ProjectListPage"));
+const CreateProjectPage = lazy(() => import("./pages/projectlifecycle/CreateProjectPage"));
+const EditProjectPage = lazy(() => import("./pages/projectlifecycle/EditProjectPage"));
+const ProjectDetailsPage = lazy(() => import("./pages/projectlifecycle/ProjectDetailsPage"));
+const ProjectWorkspacePage = lazy(() => import("./pages/projectlifecycle/ProjectWorkspacePage"));
+const ProjectDocumentsPage = lazy(() => import("./pages/projectlifecycle/ProjectDocumentsPage"));
+const UploadDocumentPage = lazy(() => import("./pages/projectlifecycle/UploadDocumentPage"));
+const VersionHistoryPage = lazy(() => import("./pages/projectlifecycle/VersionHistoryPage"));
+
+const AccessDenied = lazy(() => import("./pages/AccessDenied"));
 const ClientOnboardingList = lazy(() => import("./pages/clientonboarding/ClientOnboardingList"));
 const CreateClientOnboardingPage = lazy(() => import("./pages/clientonboarding/CreateClientOnboardingPage"));
 const ClientOnboardingDetails = lazy(() => import("./pages/clientonboarding/ClientOnboardingDetails"));
@@ -87,9 +98,17 @@ function App() {
             }
           />
           <Route
+            path="/access-denied"
+            element={
+              <ProtectedRoute>
+                <AccessDenied />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/users"
             element={
-              <ProtectedRoute requiredRole="ADMIN">
+              <ProtectedRoute requiredAnyPermission={[PERMISSIONS.MANAGE_USERS]}>
                 <UserList />
               </ProtectedRoute>
             }
@@ -97,7 +116,7 @@ function App() {
           <Route
             path="/users/create"
             element={
-              <ProtectedRoute requiredRole="ADMIN">
+              <ProtectedRoute requiredAnyPermission={[PERMISSIONS.MANAGE_USERS]}>
                 <UserCreate />
               </ProtectedRoute>
             }
@@ -105,7 +124,7 @@ function App() {
           <Route
             path="/users/:id"
             element={
-              <ProtectedRoute requiredRole="ADMIN">
+              <ProtectedRoute requiredAnyPermission={[PERMISSIONS.MANAGE_USERS]}>
                 <UserDetails />
               </ProtectedRoute>
             }
@@ -113,7 +132,7 @@ function App() {
           <Route
             path="/users/:id/edit"
             element={
-              <ProtectedRoute requiredRole="ADMIN">
+              <ProtectedRoute requiredAnyPermission={[PERMISSIONS.MANAGE_USERS]}>
                 <UserEdit />
               </ProtectedRoute>
             }
@@ -322,6 +341,72 @@ function App() {
             }
           />
 
+          {/* ── Project Lifecycle routes ───────────────────────────── */}
+          <Route
+            path="/projects"
+            element={
+              <ProtectedRoute>
+                <ProjectListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/new"
+            element={
+              <ProtectedRoute>
+                <CreateProjectPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:id"
+            element={
+              <ProtectedRoute>
+                <ProjectDetailsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:id/edit"
+            element={
+              <ProtectedRoute>
+                <EditProjectPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:id/workspace"
+            element={
+              <ProtectedRoute>
+                <ProjectWorkspacePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:id/documents"
+            element={
+              <ProtectedRoute>
+                <ProjectDocumentsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:id/upload"
+            element={
+              <ProtectedRoute>
+                <UploadDocumentPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:id/version-history"
+            element={
+              <ProtectedRoute>
+                <VersionHistoryPage />
+              </ProtectedRoute>
+            }
+          />
+
           {/* Agreement & Contract Management routes */}
           <Route
             path="/agreements"
@@ -351,7 +436,7 @@ function App() {
           <Route
             path="/roles"
             element={
-              <ProtectedRoute requiredRole="ADMIN">
+              <ProtectedRoute requiredAnyPermission={[PERMISSIONS.MANAGE_ROLES]}>
                 <RoleList />
               </ProtectedRoute>
             }
@@ -359,7 +444,7 @@ function App() {
           <Route
             path="/roles/:roleName"
             element={
-              <ProtectedRoute requiredRole="ADMIN">
+              <ProtectedRoute requiredAnyPermission={[PERMISSIONS.MANAGE_ROLES]}>
                 <RoleDetails />
               </ProtectedRoute>
             }
@@ -367,7 +452,7 @@ function App() {
           <Route
             path="/roles/:roleName/permissions"
             element={
-              <ProtectedRoute requiredRole="ADMIN">
+              <ProtectedRoute requiredAnyPermission={[PERMISSIONS.MANAGE_ROLES]}>
                 <PermissionAssignment />
               </ProtectedRoute>
             }

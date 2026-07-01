@@ -17,7 +17,6 @@ import {
   Share2,
   Trash2,
   Upload,
-  X,
   XCircle,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";

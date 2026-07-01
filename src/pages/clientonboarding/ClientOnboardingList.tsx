@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ClipboardList, Plus, Search, SlidersHorizontal } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import { getClientOnboardings, type ClientOnboardingSummaryResponse, type OnboardingPriority, type OnboardingStatus } from "../../services/clientOnboardingService";
+import PermissionGate from "../../components/PermissionGate";
+import { MODULE_CREATE } from "../../config/routePermissions";
+import { getClientOnboardings, type ClientOnboardingSummaryResponse, type OnboardingStatus } from "../../services/clientOnboardingService";
 
 const STATUS_CONFIG: Record<OnboardingStatus, { label: string; className: string }> = {
   PENDING: { label: "Pending", className: "bg-slate-500/10 text-slate-300 border-slate-500/20" },
@@ -13,12 +15,6 @@ const STATUS_CONFIG: Record<OnboardingStatus, { label: string; className: string
   CANCELLED: { label: "Cancelled", className: "bg-rose-500/10 text-rose-300 border-rose-500/20" },
 };
 
-const PRIORITY_CONFIG: Record<OnboardingPriority, { label: string }> = {
-  LOW: { label: "Low" },
-  MEDIUM: { label: "Medium" },
-  HIGH: { label: "High" },
-  URGENT: { label: "Urgent" },
-};
 
 const formatDate = (value?: string) => {
   if (!value) return "-";
@@ -68,9 +64,11 @@ const ClientOnboardingList: React.FC = () => {
             <h1 className="text-2xl font-bold text-white tracking-tight">Client Onboarding</h1>
             <p className="text-sm text-gray-400 mt-1">Track the handoff from sales to delivery and implementation.</p>
           </div>
+          <PermissionGate anyOf={MODULE_CREATE.clientOnboarding}>
           <button onClick={() => navigate("/client-onboardings/new")} className="inline-flex items-center gap-2 rounded-xl bg-[#0d9488] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0f766e] transition">
             <Plus size={16} /> New Onboarding
           </button>
+          </PermissionGate>
         </div>
 
         <div className="flex flex-col lg:flex-row gap-3 rounded-2xl border border-white/5 bg-[#15171e] p-3">

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { NAV_ITEM_PERMISSIONS } from "../config/routePermissions";
 import {
   LayoutDashboard,
   Users,
@@ -49,6 +50,7 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Proposal Management", to: "/proposals", icon: <FileText size={18} /> },
       { label: "Purchase Orders", to: "/purchase-orders", icon: <ClipboardList size={18} /> },
       { label: "Client Onboarding", to: "/client-onboardings", icon: <Rocket size={18} /> },
+      { label: "Project Lifecycle", to: "/projects", icon: <Rocket size={18} /> },
     ],
   },
   {
@@ -68,23 +70,16 @@ const NAV_GROUPS: NavGroup[] = [
 
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(false);
-  const { userRole } = useAuth();
-  const isAdmin = userRole === "ADMIN";
+  const { hasAnyPermission } = useAuth();
 
-  const filteredNavGroups = NAV_GROUPS.map((group) => {
-    if (group.heading === "System") {
-      return {
-        ...group,
-        items: group.items.filter((item) => {
-          if (item.to === "/users" || item.to === "/roles") {
-            return isAdmin;
-          }
-          return true;
-        }),
-      };
-    }
-    return group;
-  }).filter((group) => group.items.length > 0);
+  const filteredNavGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => {
+      const required = NAV_ITEM_PERMISSIONS[item.to];
+      if (!required) return true;
+      return hasAnyPermission(required);
+    }),
+  })).filter((group) => group.items.length > 0);
 
   return (
     <aside

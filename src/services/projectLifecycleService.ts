@@ -1,0 +1,197 @@
+import axiosInstance from "../api/axiosConfig";
+
+export type ProjectStatus = "PLANNED" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
+export type DocumentType = "KICKOFF_DOCUMENT" | "PROJECT_PLAN" | "PAYMENT_PLAN" | "SOFTWARE_REQUIREMENTS_SPECIFICATION" | "TECHNICAL_ARCHITECTURE" | "UAT_PLAN" | "UAT_SIGN_OFF" | "GO_LIVE_DOCUMENT" | "HANDOVER_DOCUMENT" | "PROJECT_COMPLETION_REPORT";
+export type DocumentStatus = "NOT_STARTED" | "DRAFT" | "IN_REVIEW" | "APPROVED" | "SUPERSEDED";
+export type ApprovalStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export interface ProjectSummaryResponse {
+  id: string;
+  projectNumber: string;
+  projectName: string;
+  organizationName?: string;
+  clientOnboardingNumber?: string;
+  purchaseOrderNumber?: string;
+  projectManagerName?: string;
+  startDate?: string;
+  targetCompletionDate?: string;
+  status: ProjectStatus;
+  active: boolean;
+}
+
+export interface ProjectResponse {
+  id: string;
+  projectNumber: string;
+  projectName: string;
+  organizationId: string;
+  organizationName?: string;
+  clientOnboardingId: string;
+  clientOnboardingNumber?: string;
+  agreementId: string;
+  agreementCode?: string;
+  purchaseOrderId: string;
+  purchaseOrderNumber?: string;
+  projectManagerId?: string;
+  projectManagerName?: string;
+  startDate?: string;
+  targetCompletionDate?: string;
+  actualCompletionDate?: string;
+  status: ProjectStatus;
+  description?: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProjectRequest {
+  projectNumber: string;
+  projectName: string;
+  organizationId: string;
+  clientOnboardingId: string;
+  agreementId: string;
+  purchaseOrderId: string;
+  projectManagerId?: string;
+  startDate?: string;
+  targetCompletionDate?: string;
+  actualCompletionDate?: string;
+  status?: ProjectStatus;
+  description?: string;
+  active?: boolean;
+}
+
+export interface ProjectDocumentResponse {
+  id: string;
+  projectId: string;
+  projectName?: string;
+  documentType: DocumentType;
+  title: string;
+  description?: string;
+  currentVersion: number;
+  status: DocumentStatus;
+  approvalStatus: ApprovalStatus;
+  active: boolean;
+}
+
+export interface ProjectDocumentRequest {
+  projectId: string;
+  documentType: DocumentType;
+  title: string;
+  description?: string;
+  status?: DocumentStatus;
+  approvalStatus?: ApprovalStatus;
+  active?: boolean;
+}
+
+export interface DocumentVersionResponse {
+  id: string;
+  projectDocumentId: string;
+  versionNumber: number;
+  uploadedFile?: string;
+  uploadedByName?: string;
+  uploadedDate?: string;
+  comments?: string;
+  changeSummary?: string;
+}
+
+export interface DocumentCommentResponse {
+  id: string;
+  projectDocumentId: string;
+  userName?: string;
+  comment: string;
+  createdAt: string;
+}
+
+export const getProjects = async (
+  page = 0,
+  size = 10,
+  search?: string,
+  status?: string,
+  organizationId?: string,
+  projectManagerId?: string,
+  active?: boolean
+) => {
+  const params: Record<string, string | number | boolean> = { page, size };
+  if (search) params.search = search;
+  if (status) params.status = status;
+  if (organizationId) params.organizationId = organizationId;
+  if (projectManagerId) params.projectManagerId = projectManagerId;
+  if (active !== undefined) params.active = active;
+  const response = await axiosInstance.get("/api/projects", { params });
+  return response.data.data;
+};
+
+export const getProjectById = async (id: string): Promise<ProjectResponse> => {
+  const response = await axiosInstance.get(`/api/projects/${id}`);
+  return response.data.data;
+};
+
+export const createProject = async (data: ProjectRequest): Promise<ProjectResponse> => {
+  const response = await axiosInstance.post("/api/projects", data);
+  return response.data.data;
+};
+
+export const updateProject = async (id: string, data: ProjectRequest): Promise<ProjectResponse> => {
+  const response = await axiosInstance.put(`/api/projects/${id}`, data);
+  return response.data.data;
+};
+
+export const archiveProject = async (id: string): Promise<ProjectResponse> => {
+  const response = await axiosInstance.patch(`/api/projects/${id}/archive`);
+  return response.data.data;
+};
+
+export const getProjectDocuments = async (
+  projectId?: string,
+  documentType?: string,
+  status?: string,
+  approvalStatus?: string,
+  search?: string,
+  page = 0,
+  size = 20
+) => {
+  const params: Record<string, string | number> = { page, size };
+  if (projectId) params.projectId = projectId;
+  if (documentType) params.documentType = documentType;
+  if (status) params.status = status;
+  if (approvalStatus) params.approvalStatus = approvalStatus;
+  if (search) params.search = search;
+  const response = await axiosInstance.get("/api/projects/documents", { params });
+  return response.data.data;
+};
+
+export const createProjectDocument = async (data: ProjectDocumentRequest): Promise<ProjectDocumentResponse> => {
+  const response = await axiosInstance.post("/api/projects/documents", data);
+  return response.data.data;
+};
+
+export const uploadProjectDocumentVersion = async (documentId: string, file: File): Promise<DocumentVersionResponse> => {
+  const formData = new FormData();
+  formData.append("file", file);
+  const response = await axiosInstance.post(`/api/projects/documents/${documentId}/upload`, formData, { headers: { "Content-Type": "multipart/form-data" } });
+  return response.data.data;
+};
+
+export const approveProjectDocument = async (documentId: string): Promise<ProjectDocumentResponse> => {
+  const response = await axiosInstance.patch(`/api/projects/documents/${documentId}/approve`);
+  return response.data.data;
+};
+
+export const rejectProjectDocument = async (documentId: string): Promise<ProjectDocumentResponse> => {
+  const response = await axiosInstance.patch(`/api/projects/documents/${documentId}/reject`);
+  return response.data.data;
+};
+
+export const addProjectDocumentComment = async (documentId: string, comment: string): Promise<DocumentCommentResponse> => {
+  const response = await axiosInstance.post(`/api/projects/documents/${documentId}/comments`, { comment });
+  return response.data.data;
+};
+
+export const getProjectDocumentHistory = async (documentId: string): Promise<DocumentVersionResponse[]> => {
+  const response = await axiosInstance.get(`/api/projects/documents/${documentId}/history`);
+  return response.data.data;
+};
+
+export const getProjectDocumentComments = async (documentId: string): Promise<DocumentCommentResponse[]> => {
+  const response = await axiosInstance.get(`/api/projects/documents/${documentId}/comments`);
+  return response.data.data;
+};

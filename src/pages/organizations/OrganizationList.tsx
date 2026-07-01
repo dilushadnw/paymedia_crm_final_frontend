@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Building2, Filter, Plus, Search } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
+import PermissionGate from "../../components/PermissionGate";
+import { MODULE_CREATE } from "../../config/routePermissions";
 import { getOrganizations } from "../../services/organizationService";
 import type { OrganizationResponse } from "../../services/organizationService";
 
@@ -55,6 +57,7 @@ const OrganizationList: React.FC = () => {
             <h1 className="text-2xl font-bold text-white">Organizations</h1>
             <p className="text-gray-500 mt-1 text-sm">View and manage enterprise accounts</p>
           </div>
+          <PermissionGate anyOf={MODULE_CREATE.organizations}>
           <button
             onClick={() => navigate("/organizations/create")}
             className="flex items-center gap-2 bg-teal-600 text-white px-5 py-3 rounded-2xl hover:bg-teal-700 transition active:scale-[0.98] shadow-lg shadow-teal-600/10 font-semibold text-sm"
@@ -62,6 +65,7 @@ const OrganizationList: React.FC = () => {
             <Plus size={16} />
             Add Organization
           </button>
+          </PermissionGate>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
