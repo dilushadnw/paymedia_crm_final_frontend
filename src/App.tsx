@@ -64,6 +64,9 @@ const ClientOnboardingList = lazy(() => import("./pages/clientonboarding/ClientO
 const CreateClientOnboardingPage = lazy(() => import("./pages/clientonboarding/CreateClientOnboardingPage"));
 const ClientOnboardingDetails = lazy(() => import("./pages/clientonboarding/ClientOnboardingDetails"));
 const EditClientOnboardingPage = lazy(() => import("./pages/clientonboarding/EditClientOnboardingPage"));
+const SupportTicketDashboard = lazy(() => import("./pages/supporttickets/SupportTicketDashboard"));
+const CreateSupportTicketPage = lazy(() => import("./pages/supporttickets/CreateSupportTicketPage"));
+const SupportTicketWorkspace = lazy(() => import("./pages/supporttickets/SupportTicketWorkspace"));
 
 function App() {
   return (
@@ -347,6 +350,31 @@ function App() {
             element={
               <ProtectedRoute>
                 <EditClientOnboardingPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/support-tickets"
+            element={
+              <ProtectedRoute>
+                <SupportTicketDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/support-tickets/new"
+            element={
+              <ProtectedRoute>
+                <CreateSupportTicketPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/support-tickets/:id"
+            element={
+              <ProtectedRoute>
+                <SupportTicketWorkspace />
               </ProtectedRoute>
             }
           />
