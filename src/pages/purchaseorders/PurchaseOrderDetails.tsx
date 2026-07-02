@@ -9,10 +9,10 @@ import {
   ChevronDown,
   ClipboardList,
   CloudUpload,
+  CreditCard,
   Download,
   Edit,
   FileText,
-  GitBranch,
   Printer,
   Share2,
   Trash2,
@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
-  convertPurchaseOrderToAgreement,
   deletePurchaseOrder,
   getPurchaseOrderById,
   getPurchaseOrderFileBlobUrl,
@@ -260,20 +259,9 @@ const PurchaseOrderDetails: React.FC = () => {
 
   // ── Convert to Agreement ─────────────────────────────────────────────────
 
-  const handleConvert = useCallback(async () => {
+  const handleCreateBillingRecord = useCallback(async () => {
     if (!id) return;
-    const confirmed = window.confirm("Convert this Purchase Order to an Agreement? This action cannot be undone.");
-    if (!confirmed) return;
-    setSaving(true);
-    try {
-      const agreement = await convertPurchaseOrderToAgreement(id);
-      showToast("Converted to Agreement successfully!", "success");
-      setTimeout(() => navigate(`/agreements/${agreement.id}`), 1200);
-    } catch (err: any) {
-      showToast(err?.response?.data?.message ?? "Failed to convert.", "error");
-    } finally {
-      setSaving(false);
-    }
+    navigate(`/billing?purchaseOrderId=${id}`);
   }, [id, navigate]);
 
   // ── Delete ────────────────────────────────────────────────────────────────
@@ -411,16 +399,16 @@ const PurchaseOrderDetails: React.FC = () => {
               <StatusMenu current={po.status} onUpdate={handleStatusUpdate} saving={saving} />
             )}
 
-            {/* Convert to Agreement */}
+            {/* Create Billing Record */}
             {isApproved && !isConverted && (
               <button
-                id="btn-convert-to-agreement"
-                onClick={handleConvert}
+                id="btn-create-billing-record"
+                onClick={handleCreateBillingRecord}
                 disabled={saving}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#0d9488] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#0f766e] disabled:opacity-50 shadow-lg shadow-teal-900/30"
               >
-                <GitBranch size={15} />
-                Convert to Agreement
+                <CreditCard size={15} />
+                Create Billing Record
               </button>
             )}
 

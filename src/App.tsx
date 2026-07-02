@@ -48,6 +48,7 @@ const PurchaseOrderList = lazy(() => import("./pages/purchaseorders/PurchaseOrde
 const CreatePurchaseOrderPage = lazy(() => import("./pages/purchaseorders/CreatePurchaseOrderPage"));
 const PurchaseOrderDetails = lazy(() => import("./pages/purchaseorders/PurchaseOrderDetails"));
 const EditPurchaseOrderPage = lazy(() => import("./pages/purchaseorders/EditPurchaseOrderPage"));
+const BillingModulePage = lazy(() => import("./pages/billing/BillingModulePage"));
 
 const ProjectListPage = lazy(() => import("./pages/projectlifecycle/ProjectListPage"));
 const CreateProjectPage = lazy(() => import("./pages/projectlifecycle/CreateProjectPage"));
@@ -303,6 +304,15 @@ function App() {
             element={
               <ProtectedRoute>
                 <EditPurchaseOrderPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/billing"
+            element={
+              <ProtectedRoute>
+                <BillingModulePage />
               </ProtectedRoute>
             }
           />
