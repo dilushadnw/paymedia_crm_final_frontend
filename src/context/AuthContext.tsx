@@ -21,6 +21,7 @@ import {
   hasAnyPermission as checkAnyPermission,
   hasAllPermissions as checkAllPermissions,
   hasRole as checkRole,
+  isAdmin,
 } from "../utils/permissions";
 
 interface AuthContextType {
@@ -107,9 +108,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         permissionsLoaded,
         saveAuth,
         logout,
-        hasPermission: (permission: string) => checkPermission(permissions, permission),
-        hasAnyPermission: (required: string[]) => checkAnyPermission(permissions, required),
-        hasAllPermissions: (required: string[]) => checkAllPermissions(permissions, required),
+        hasPermission: (permission: string) => isAdmin(userRole) || checkPermission(permissions, permission),
+        hasAnyPermission: (required: string[]) => isAdmin(userRole) || checkAnyPermission(permissions, required),
+        hasAllPermissions: (required: string[]) => isAdmin(userRole) || checkAllPermissions(permissions, required),
         hasRole: (role: string) => checkRole(userRole, role),
       }}
     >

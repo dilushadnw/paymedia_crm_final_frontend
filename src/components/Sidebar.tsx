@@ -14,6 +14,7 @@ import {
   FileText,
   FileCheck2,
   ClipboardList,
+  CreditCard,
   Rocket,
 } from "lucide-react";
 
@@ -57,6 +58,7 @@ const NAV_GROUPS: NavGroup[] = [
     heading: "Legal & Finance",
     items: [
       { label: "Agreement & Contract Management", to: "/agreements", icon: <FileCheck2 size={18} /> },
+      { label: "Payment & Financial Tracking", to: "/billing", icon: <CreditCard size={18} /> },
     ],
   },
   {
