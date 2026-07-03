@@ -16,6 +16,7 @@ import {
   ClipboardList,
   CreditCard,
   Rocket,
+  LifeBuoy,
 } from "lucide-react";
 
 interface NavItem {
@@ -59,6 +60,12 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Agreement & Contract Management", to: "/agreements", icon: <FileCheck2 size={18} /> },
       { label: "Payment & Financial Tracking", to: "/billing", icon: <CreditCard size={18} /> },
+    ],
+  },
+  {
+    heading: "Support & Relations",
+    items: [
+      { label: "Post-Go-Live & Tickets", to: "/support-tickets", icon: <LifeBuoy size={18} /> },
     ],
   },
   {
