@@ -15,6 +15,7 @@ import {
   FileCheck2,
   ClipboardList,
   CreditCard,
+  GitPullRequestArrow,
   BellRing,
   Settings,
   Rocket,
@@ -55,6 +56,7 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Purchase Orders", to: "/purchase-orders", icon: <ClipboardList size={18} /> },
       { label: "Client Onboarding", to: "/client-onboardings", icon: <Rocket size={18} /> },
       { label: "Project Lifecycle", to: "/projects", icon: <Rocket size={18} /> },
+      { label: "Change Requests", to: "/change-requests", icon: <GitPullRequestArrow size={18} /> },
     ],
   },
   {
