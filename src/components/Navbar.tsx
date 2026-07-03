@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Search, ChevronDown, LogOut, User, Shield } from "lucide-react";
+import { Search, ChevronDown, LogOut, User, Shield } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import NotificationBell from "./NotificationBell";
 
 // ─── Helper ───────────────────────────────────────────────────────────────────
 
@@ -73,15 +74,7 @@ const Navbar = ({ pageTitle = "Dashboard" }: NavbarProps) => {
           <span className="ml-auto text-xs bg-white/10 px-1.5 py-0.5 rounded-md">⌘K</span>
         </div>
 
-        {/* Notifications */}
-        <button
-          className="relative w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/8 flex items-center justify-center text-gray-400 hover:text-white transition-all"
-          aria-label="Notifications"
-        >
-          <Bell size={16} />
-          {/* Unread dot */}
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-teal-400 ring-2 ring-[#15171e]" />
-        </button>
+        <NotificationBell />
 
         {/* Profile dropdown */}
         <div ref={dropdownRef} className="relative">

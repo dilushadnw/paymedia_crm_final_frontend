@@ -67,6 +67,8 @@ const EditClientOnboardingPage = lazy(() => import("./pages/clientonboarding/Edi
 const SupportTicketDashboard = lazy(() => import("./pages/supporttickets/SupportTicketDashboard"));
 const CreateSupportTicketPage = lazy(() => import("./pages/supporttickets/CreateSupportTicketPage"));
 const SupportTicketWorkspace = lazy(() => import("./pages/supporttickets/SupportTicketWorkspace"));
+const NotificationInboxPage = lazy(() => import("./pages/notifications/NotificationInboxPage"));
+const NotificationSettingsPage = lazy(() => import("./pages/notifications/NotificationSettingsPage"));
 
 function App() {
   return (
@@ -307,6 +309,22 @@ function App() {
             element={
               <ProtectedRoute>
                 <EditPurchaseOrderPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute>
+                <NotificationInboxPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/notification-settings"
+            element={
+              <ProtectedRoute>
+                <NotificationSettingsPage />
               </ProtectedRoute>
             }
           />
