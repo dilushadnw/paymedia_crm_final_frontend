@@ -15,6 +15,8 @@ import {
   FileCheck2,
   ClipboardList,
   CreditCard,
+  BellRing,
+  Settings,
   Rocket,
   LifeBuoy,
 } from "lucide-react";
@@ -71,6 +73,8 @@ const NAV_GROUPS: NavGroup[] = [
   {
     heading: "System",
     items: [
+      { label: "Alert Inbox", to: "/notifications", icon: <BellRing size={18} /> },
+      { label: "Notification Settings", to: "/notification-settings", icon: <Settings size={18} /> },
       { label: "Users", to: "/users", icon: <Users size={18} /> },
       { label: "Roles", to: "/roles", icon: <Layers size={18} /> },
     ],
