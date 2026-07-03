@@ -58,6 +58,11 @@ const ProjectWorkspacePage = lazy(() => import("./pages/projectlifecycle/Project
 const ProjectDocumentsPage = lazy(() => import("./pages/projectlifecycle/ProjectDocumentsPage"));
 const UploadDocumentPage = lazy(() => import("./pages/projectlifecycle/UploadDocumentPage"));
 const VersionHistoryPage = lazy(() => import("./pages/projectlifecycle/VersionHistoryPage"));
+const ChangeRequestListPage = lazy(() => import("./pages/changerequests/ChangeRequestListPage"));
+const CreateChangeRequestPage = lazy(() => import("./pages/changerequests/CreateChangeRequestPage"));
+const ChangeRequestDetailsPage = lazy(() => import("./pages/changerequests/ChangeRequestDetailsPage"));
+const ChangeRequestDocumentsPage = lazy(() => import("./pages/changerequests/ChangeRequestDocumentsPage"));
+const ChangeRequestInvoicePreviewPage = lazy(() => import("./pages/changerequests/ChangeRequestInvoicePreviewPage"));
 
 const AccessDenied = lazy(() => import("./pages/AccessDenied"));
 const ClientOnboardingList = lazy(() => import("./pages/clientonboarding/ClientOnboardingList"));
@@ -459,6 +464,46 @@ function App() {
             element={
               <ProtectedRoute>
                 <VersionHistoryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/change-requests"
+            element={
+              <ProtectedRoute>
+                <ChangeRequestListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/change-requests/new"
+            element={
+              <ProtectedRoute>
+                <CreateChangeRequestPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/change-requests/:id"
+            element={
+              <ProtectedRoute>
+                <ChangeRequestDetailsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/change-requests/:id/documents"
+            element={
+              <ProtectedRoute>
+                <ChangeRequestDocumentsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/change-requests/:id/invoice-preview"
+            element={
+              <ProtectedRoute>
+                <ChangeRequestInvoicePreviewPage />
               </ProtectedRoute>
             }
           />

@@ -46,6 +46,7 @@ export const MODULE_VIEW: Record<string, Permission[]> = {
   billing: [PERMISSIONS.BILLING_VIEW, PERMISSIONS.MANAGE_BILLING],
   clientOnboarding: [PERMISSIONS.CLIENT_ONBOARDING_VIEW, PERMISSIONS.MANAGE_CLIENT_ONBOARDINGS],
   projects: [PERMISSIONS.PROJECT_VIEW, PERMISSIONS.MANAGE_PROJECTS],
+  changeRequests: [PERMISSIONS.PROJECT_VIEW, PERMISSIONS.MANAGE_PROJECTS, PERMISSIONS.BILLING_VIEW],
   users: [PERMISSIONS.MANAGE_USERS],
   roles: [PERMISSIONS.MANAGE_ROLES],
 };
@@ -59,6 +60,7 @@ export const MODULE_CREATE: Record<string, Permission[]> = {
   purchaseOrders: [PERMISSIONS.PURCHASE_ORDER_CREATE, PERMISSIONS.MANAGE_PURCHASE_ORDERS],
   clientOnboarding: [PERMISSIONS.CLIENT_ONBOARDING_CREATE, PERMISSIONS.MANAGE_CLIENT_ONBOARDINGS],
   projects: [PERMISSIONS.PROJECT_CREATE, PERMISSIONS.MANAGE_PROJECTS],
+  changeRequests: [PERMISSIONS.PROJECT_CREATE, PERMISSIONS.MANAGE_PROJECTS],
 };
 
 /** Route path prefix → view permissions (any one grants access). */
@@ -74,6 +76,7 @@ export const ROUTE_VIEW_PERMISSIONS: Record<string, Permission[]> = {
   "/billing": MODULE_VIEW.billing,
   "/client-onboardings": MODULE_VIEW.clientOnboarding,
   "/projects": MODULE_VIEW.projects,
+  "/change-requests": MODULE_VIEW.changeRequests,
   "/users": MODULE_VIEW.users,
   "/roles": MODULE_VIEW.roles,
 };
@@ -90,6 +93,7 @@ export const NAV_ITEM_PERMISSIONS: Record<string, Permission[]> = {
   "/billing": MODULE_VIEW.billing,
   "/client-onboardings": MODULE_VIEW.clientOnboarding,
   "/projects": MODULE_VIEW.projects,
+  "/change-requests": MODULE_VIEW.changeRequests,
   "/agreements": MODULE_VIEW.agreements,
   "/users": MODULE_VIEW.users,
   "/roles": MODULE_VIEW.roles,
@@ -107,6 +111,7 @@ export const LANDING_ROUTES: { path: string; permissions: Permission[] }[] = [
   { path: "/billing", permissions: MODULE_VIEW.billing },
   { path: "/client-onboardings", permissions: MODULE_VIEW.clientOnboarding },
   { path: "/projects", permissions: MODULE_VIEW.projects },
+  { path: "/change-requests", permissions: MODULE_VIEW.changeRequests },
   { path: "/agreements", permissions: MODULE_VIEW.agreements },
   { path: "/users", permissions: MODULE_VIEW.users },
   { path: "/roles", permissions: MODULE_VIEW.roles },
@@ -137,6 +142,7 @@ export const ROUTE_MUTATION_PERMISSIONS: Record<string, Permission[]> = {
   "/purchase-orders/new": MODULE_CREATE.purchaseOrders,
   "/client-onboardings/new": MODULE_CREATE.clientOnboarding,
   "/projects/new": MODULE_CREATE.projects,
+  "/change-requests/new": MODULE_CREATE.changeRequests,
 };
 
 /** Resolve permissions for a route path (supports nested paths and mutation routes). */
