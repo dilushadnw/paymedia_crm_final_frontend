@@ -58,13 +58,13 @@ const OrganizationList: React.FC = () => {
             <p className="text-gray-500 mt-1 text-sm">View and manage enterprise accounts</p>
           </div>
           <PermissionGate anyOf={MODULE_CREATE.organizations}>
-          <button
-            onClick={() => navigate("/organizations/create")}
-            className="flex items-center gap-2 bg-teal-600 text-white px-5 py-3 rounded-2xl hover:bg-teal-700 transition active:scale-[0.98] shadow-lg shadow-teal-600/10 font-semibold text-sm"
-          >
-            <Plus size={16} />
-            Add Organization
-          </button>
+            <button
+              onClick={() => navigate("/organizations/create")}
+              className="flex items-center gap-2 bg-teal-600 text-white px-5 py-3 rounded-2xl hover:bg-teal-700 transition active:scale-[0.98] shadow-lg shadow-teal-600/10 font-semibold text-sm"
+            >
+              <Plus size={16} />
+              Add Organization
+            </button>
           </PermissionGate>
         </div>
 

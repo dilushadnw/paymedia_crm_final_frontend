@@ -74,6 +74,7 @@ const CreateSupportTicketPage = lazy(() => import("./pages/supporttickets/Create
 const SupportTicketWorkspace = lazy(() => import("./pages/supporttickets/SupportTicketWorkspace"));
 const NotificationInboxPage = lazy(() => import("./pages/notifications/NotificationInboxPage"));
 const NotificationSettingsPage = lazy(() => import("./pages/notifications/NotificationSettingsPage"));
+const ReportsPage = lazy(() => import("./pages/reports/ReportsPage"));
 
 function App() {
   return (
@@ -555,6 +556,15 @@ function App() {
             element={
               <ProtectedRoute requiredAnyPermission={[PERMISSIONS.MANAGE_ROLES]}>
                 <PermissionAssignment />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute>
+                <ReportsPage />
               </ProtectedRoute>
             }
           />
