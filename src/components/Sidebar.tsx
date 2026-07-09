@@ -20,7 +20,11 @@ import {
   Settings,
   Rocket,
   LifeBuoy,
+  BarChart3,
+  Wallet,
 } from "lucide-react";
+
+// ─── Types ────────────────────────────────────────────────────────────────────
 
 interface NavItem {
   label: string;
@@ -33,55 +37,69 @@ interface NavGroup {
   items: NavItem[];
 }
 
+// ─── Navigation structure (matches mockup exactly) ────────────────────────────
+
 const NAV_GROUPS: NavGroup[] = [
   {
     heading: "Main",
     items: [
-      { label: "Dashboard", to: "/dashboard", icon: <LayoutDashboard size={18} /> },
+      { label: "Dashboard", to: "/dashboard", icon: <LayoutDashboard size={17} /> },
     ],
   },
   {
     heading: "Clients",
     items: [
-      { label: "Organizations", to: "/organizations", icon: <Building2 size={18} /> },
-      { label: "Contacts", to: "/contacts", icon: <Users size={18} /> },
+      { label: "Organizations", to: "/organizations", icon: <Building2 size={17} /> },
+      { label: "Contacts",      to: "/contacts",      icon: <Users size={17} /> },
     ],
   },
   {
     heading: "Sales Pipeline",
     items: [
-      { label: "Lead Management", to: "/leads", icon: <TrendingUp size={18} /> },
-      { label: "Opportunity Management", to: "/opportunities", icon: <Target size={18} /> },
-      { label: "Proposal Management", to: "/proposals", icon: <FileText size={18} /> },
-      { label: "Purchase Orders", to: "/purchase-orders", icon: <ClipboardList size={18} /> },
-      { label: "Client Onboarding", to: "/client-onboardings", icon: <Rocket size={18} /> },
-      { label: "Project Lifecycle", to: "/projects", icon: <Rocket size={18} /> },
-      { label: "Change Requests", to: "/change-requests", icon: <GitPullRequestArrow size={18} /> },
+      { label: "Lead Management",        to: "/leads",           icon: <TrendingUp size={17} /> },
+      { label: "Opportunity Management", to: "/opportunities",   icon: <Target size={17} /> },
+      { label: "Proposal Management",    to: "/proposals",       icon: <FileText size={17} /> },
     ],
   },
   {
     heading: "Legal & Finance",
     items: [
-      { label: "Agreement & Contract Management", to: "/agreements", icon: <FileCheck2 size={18} /> },
-      { label: "Payment & Financial Tracking", to: "/billing", icon: <CreditCard size={18} /> },
+      { label: "Agreement & Contract", to: "/agreements",     icon: <FileCheck2 size={17} /> },
+      { label: "Purchase Order",       to: "/purchase-orders", icon: <ClipboardList size={17} /> },
+      { label: "Payment Tracking",     to: "/billing",         icon: <Wallet size={17} /> },
+    ],
+  },
+  {
+    heading: "Project Delivery",
+    items: [
+      { label: "Project Lifecycle", to: "/projects",        icon: <Rocket size={17} /> },
+      { label: "Change Requests",   to: "/change-requests", icon: <GitPullRequestArrow size={17} /> },
     ],
   },
   {
     heading: "Support & Relations",
     items: [
-      { label: "Post-Go-Live & Tickets", to: "/support-tickets", icon: <LifeBuoy size={18} /> },
+      { label: "Post-Go-Live & Tickets", to: "/support-tickets", icon: <LifeBuoy size={17} /> },
+    ],
+  },
+  {
+    heading: "Resources",
+    items: [
+      { label: "Reports & Analytics", to: "/reports", icon: <BarChart3 size={17} /> },
     ],
   },
   {
     heading: "System",
     items: [
-      { label: "Alert Inbox", to: "/notifications", icon: <BellRing size={18} /> },
-      { label: "Notification Settings", to: "/notification-settings", icon: <Settings size={18} /> },
-      { label: "Users", to: "/users", icon: <Users size={18} /> },
-      { label: "Roles", to: "/roles", icon: <Layers size={18} /> },
+      { label: "Alert Inbox",            to: "/notifications",         icon: <BellRing size={17} /> },
+      { label: "Notification Settings",  to: "/notification-settings", icon: <Settings size={17} /> },
+      { label: "Users",                  to: "/users",                 icon: <Users size={17} /> },
+      { label: "Roles",                  to: "/roles",                 icon: <Layers size={17} /> },
     ],
   },
 ];
+
+// ─── Component ────────────────────────────────────────────────────────────────
 
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(false);
@@ -104,6 +122,7 @@ const Sidebar = () => {
         ${collapsed ? "w-16" : "w-60"}
       `}
     >
+      {/* ── Logo ── */}
       <div className="flex items-center gap-3 px-4 py-5 border-b border-white/5 overflow-hidden">
         <div className="w-8 h-8 rounded-lg bg-teal-500 flex items-center justify-center shrink-0">
           <span className="text-white font-bold text-sm">P</span>
@@ -115,14 +134,21 @@ const Sidebar = () => {
         )}
       </div>
 
-      <nav className="flex-1 overflow-y-auto py-4 space-y-5 scrollbar-none">
-        {filteredNavGroups.map((group) => (
-          <div key={group.heading}>
+      {/* ── Navigation ── */}
+      <nav className="flex-1 overflow-y-auto py-3 scrollbar-none">
+        {filteredNavGroups.map((group, groupIndex) => (
+          <div
+            key={group.heading}
+            className={groupIndex > 0 ? "mt-4" : ""}
+          >
+            {/* Group label */}
             {!collapsed && (
               <p className="px-4 mb-1 text-[10px] font-semibold uppercase tracking-widest text-gray-500">
                 {group.heading}
               </p>
             )}
+
+            {/* Nav items */}
             <ul className="space-y-0.5 px-2">
               {group.items.map((item) => (
                 <li key={item.to}>
@@ -133,12 +159,15 @@ const Sidebar = () => {
                        transition-all duration-150
                        ${isActive
                          ? "bg-teal-500/15 text-teal-400"
-                         : "text-gray-400 hover:bg-white/5 hover:text-white"}`
+                         : "text-gray-400 hover:bg-white/5 hover:text-white"
+                       }`
                     }
                     title={collapsed ? item.label : undefined}
                   >
                     <span className="shrink-0">{item.icon}</span>
-                    {!collapsed && <span className="whitespace-nowrap">{item.label}</span>}
+                    {!collapsed && (
+                      <span className="whitespace-nowrap truncate">{item.label}</span>
+                    )}
                   </NavLink>
                 </li>
               ))}
@@ -147,6 +176,7 @@ const Sidebar = () => {
         ))}
       </nav>
 
+      {/* ── Collapse toggle ── */}
       <button
         onClick={() => setCollapsed((current) => !current)}
         className="

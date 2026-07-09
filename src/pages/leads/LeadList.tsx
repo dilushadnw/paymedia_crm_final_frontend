@@ -26,35 +26,35 @@ import {
 // ── Badge helpers ─────────────────────────────────────────────────────────────
 
 const STAGE_STYLES: Record<LeadStage, string> = {
-  NEW:           "bg-slate-500/15 text-slate-300 border-slate-500/20",
-  QUALIFIED:     "bg-teal-500/15 text-teal-300 border-teal-500/20",
+  NEW: "bg-slate-500/15 text-slate-300 border-slate-500/20",
+  QUALIFIED: "bg-teal-500/15 text-teal-300 border-teal-500/20",
   IN_DISCUSSION: "bg-violet-500/15 text-violet-300 border-violet-500/20",
   PROPOSAL_SENT: "bg-blue-500/15 text-blue-300 border-blue-500/20",
-  WON:           "bg-emerald-500/15 text-emerald-300 border-emerald-500/20",
-  LOST:          "bg-rose-500/15 text-rose-300 border-rose-500/20",
-  DORMANT:       "bg-amber-500/15 text-amber-300 border-amber-500/20",
+  WON: "bg-emerald-500/15 text-emerald-300 border-emerald-500/20",
+  LOST: "bg-rose-500/15 text-rose-300 border-rose-500/20",
+  DORMANT: "bg-amber-500/15 text-amber-300 border-amber-500/20",
 };
 
 const STAGE_LABELS: Record<LeadStage, string> = {
-  NEW:           "New",
-  QUALIFIED:     "Qualified",
+  NEW: "New",
+  QUALIFIED: "Qualified",
   IN_DISCUSSION: "In Discussion",
   PROPOSAL_SENT: "Proposal Sent",
-  WON:           "Won",
-  LOST:          "Lost",
-  DORMANT:       "Dormant",
+  WON: "Won",
+  LOST: "Lost",
+  DORMANT: "Dormant",
 };
 
 const SCORE_STYLES: Record<LeadScore, string> = {
-  HOT:  "bg-rose-500/15 text-rose-300 border-rose-500/25",
+  HOT: "bg-rose-500/15 text-rose-300 border-rose-500/25",
   WARM: "bg-amber-500/15 text-amber-300 border-amber-500/25",
   COLD: "bg-sky-500/15 text-sky-300 border-sky-500/25",
 };
 
 const SOURCE_STYLES: Record<string, string> = {
-  INBOUND:  "bg-teal-500/10 text-teal-300 border-teal-500/20",
+  INBOUND: "bg-teal-500/10 text-teal-300 border-teal-500/20",
   REFERRAL: "bg-purple-500/10 text-purple-300 border-purple-500/20",
-  EVENT:    "bg-orange-500/10 text-orange-300 border-orange-500/20",
+  EVENT: "bg-orange-500/10 text-orange-300 border-orange-500/20",
   OUTBOUND: "bg-blue-500/10 text-blue-300 border-blue-500/20",
 };
 
@@ -66,18 +66,18 @@ const toLabel = (s?: string) =>
 const LeadList: React.FC = () => {
   const navigate = useNavigate();
 
-  const [leads, setLeads]             = useState<LeadResponse[]>([]);
-  const [stats, setStats]             = useState<LeadStatsResponse | null>(null);
-  const [loading, setLoading]         = useState(true);
-  const [page, setPage]               = useState(0);
-  const [totalPages, setTotalPages]   = useState(0);
+  const [leads, setLeads] = useState<LeadResponse[]>([]);
+  const [stats, setStats] = useState<LeadStatsResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
-  const [search, setSearch]           = useState("");
+  const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("");
   const [scoreFilter, setScoreFilter] = useState("");
   const [showFilters, setShowFilters] = useState(false);
-  const [error, setError]             = useState<string | null>(null);
-  const [openMenu, setOpenMenu]       = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
   // ── Fetch ────────────────────────────────────────────────────────────────
@@ -138,7 +138,7 @@ const LeadList: React.FC = () => {
   };
 
   const pageStart = page * 10 + 1;
-  const pageEnd   = Math.min(page * 10 + leads.length, totalElements);
+  const pageEnd = Math.min(page * 10 + leads.length, totalElements);
 
   return (
     <DashboardLayout pageTitle="Lead Management">
