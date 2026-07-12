@@ -15,6 +15,7 @@ export interface OrganizationResponse {
   notes?: string;
   createdAt: string;
   updatedAt: string;
+  archivedAt?: string;
 }
 
 export interface OrganizationPageResponse {
@@ -94,6 +95,24 @@ export const updateOrganization = async (
 
 export const archiveOrganization = async (id: string): Promise<void> => {
   await axiosInstance.patch(`/api/organizations/${id}/archive`);
+};
+
+export const unarchiveOrganization = async (id: string): Promise<void> => {
+  await axiosInstance.patch(`/api/organizations/${id}/unarchive`);
+};
+
+export const getArchivedOrganizations = async (
+  page = 0,
+  size = 10,
+  search?: string,
+  sortBy = "createdAt",
+  direction = "desc"
+): Promise<OrganizationPageResponse> => {
+  const params: Record<string, string | number> = { page, size, sortBy, direction };
+  if (search) params.search = search;
+
+  const response = await axiosInstance.get("/api/organizations/archived", { params });
+  return response.data;
 };
 
 export const deleteOrganization = async (id: string): Promise<void> => {

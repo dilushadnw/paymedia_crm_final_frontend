@@ -1,11 +1,17 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Building2, Filter, Plus, Search } from "lucide-react";
+import { Archive, Building2, Filter, Plus, Search, RotateCcw } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import PermissionGate from "../../components/PermissionGate";
 import { MODULE_CREATE } from "../../config/routePermissions";
-import { getOrganizations } from "../../services/organizationService";
+import {
+  getOrganizations,
+  getArchivedOrganizations,
+  unarchiveOrganization,
+} from "../../services/organizationService";
 import type { OrganizationResponse } from "../../services/organizationService";
+
+type Tab = "active" | "archived";
 
 const tierClass: Record<string, string> = {
   Strategic: "bg-teal-500/10 text-teal-300 border-teal-500/20",
@@ -21,6 +27,7 @@ const healthClass: Record<string, string> = {
 
 const OrganizationList: React.FC = () => {
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<Tab>("active");
   const [organizations, setOrganizations] = useState<OrganizationResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
@@ -29,25 +36,54 @@ const OrganizationList: React.FC = () => {
   const [search, setSearch] = useState("");
   const [accountTier, setAccountTier] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [unarchiving, setUnarchiving] = useState<string | null>(null);
 
   const fetchOrganizations = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await getOrganizations(page, 10, search, accountTier);
+      const data =
+        activeTab === "active"
+          ? await getOrganizations(page, 10, search, accountTier)
+          : await getArchivedOrganizations(page, 10, search);
       setOrganizations(data.content);
       setTotalPages(data.totalPages);
       setTotalElements(data.totalElements);
     } catch {
-      setError("Failed to fetch organizations");
+      setError(
+        activeTab === "active"
+          ? "Failed to fetch organizations"
+          : "Failed to fetch archived organizations"
+      );
     } finally {
       setLoading(false);
     }
-  }, [page, search, accountTier]);
+  }, [page, search, accountTier, activeTab]);
 
   useEffect(() => {
     fetchOrganizations();
   }, [fetchOrganizations]);
+
+  const handleTabChange = (tab: Tab) => {
+    setActiveTab(tab);
+    setPage(0);
+    setSearch("");
+    setAccountTier("");
+  };
+
+  const handleUnarchive = async (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    setUnarchiving(id);
+    try {
+      await unarchiveOrganization(id);
+      setOrganizations((prev) => prev.filter((org) => org.id !== id));
+      setTotalElements((prev) => Math.max(0, prev - 1));
+    } catch {
+      setError("Failed to unarchive organization");
+    } finally {
+      setUnarchiving(null);
+    }
+  };
 
   return (
     <DashboardLayout pageTitle="Organizations">
@@ -70,11 +106,15 @@ const OrganizationList: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
           <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
-            <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest">Total Organizations</p>
+            <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest">
+              {activeTab === "active" ? "Total Organizations" : "Archived Organizations"}
+            </p>
             <p className="text-white text-3xl font-bold mt-2">{totalElements}</p>
           </div>
           <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
-            <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest">Strategic Accounts</p>
+            <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest">
+              Strategic Accounts
+            </p>
             <p className="text-white text-3xl font-bold mt-2">
               {organizations.filter((org) => org.accountTier === "Strategic").length}
             </p>
@@ -86,6 +126,32 @@ const OrganizationList: React.FC = () => {
             {error}
           </div>
         )}
+
+        {/* Tabs */}
+        <div className="flex gap-1 mb-4 bg-[#15171e] border border-white/5 rounded-2xl p-1 w-fit">
+          <button
+            onClick={() => handleTabChange("active")}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition ${
+              activeTab === "active"
+                ? "bg-teal-600 text-white shadow"
+                : "text-gray-400 hover:text-white"
+            }`}
+          >
+            <Building2 size={15} />
+            Active
+          </button>
+          <button
+            onClick={() => handleTabChange("archived")}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition ${
+              activeTab === "archived"
+                ? "bg-amber-600 text-white shadow"
+                : "text-gray-400 hover:text-white"
+            }`}
+          >
+            <Archive size={15} />
+            Archived
+          </button>
+        </div>
 
         <div className="bg-[#15171e] border border-white/5 rounded-3xl overflow-hidden shadow-xl">
           <div className="p-5 border-b border-white/5 flex flex-col sm:flex-row gap-4 items-center justify-between bg-white/[0.01]">
@@ -103,22 +169,24 @@ const OrganizationList: React.FC = () => {
               />
             </div>
 
-            <div className="relative w-full sm:w-auto">
-              <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" size={16} />
-              <select
-                value={accountTier}
-                onChange={(e) => {
-                  setAccountTier(e.target.value);
-                  setPage(0);
-                }}
-                className="w-full sm:w-auto pl-11 pr-10 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-sm text-white appearance-none cursor-pointer"
-              >
-                <option value="">All Tiers</option>
-                <option value="Strategic">Strategic</option>
-                <option value="Enterprise">Enterprise</option>
-                <option value="Growth">Growth</option>
-              </select>
-            </div>
+            {activeTab === "active" && (
+              <div className="relative w-full sm:w-auto">
+                <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" size={16} />
+                <select
+                  value={accountTier}
+                  onChange={(e) => {
+                    setAccountTier(e.target.value);
+                    setPage(0);
+                  }}
+                  className="w-full sm:w-auto pl-11 pr-10 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-sm text-white appearance-none cursor-pointer"
+                >
+                  <option value="">All Tiers</option>
+                  <option value="Strategic">Strategic</option>
+                  <option value="Enterprise">Enterprise</option>
+                  <option value="Growth">Growth</option>
+                </select>
+              </div>
+            )}
           </div>
 
           <div className="overflow-x-auto">
@@ -128,38 +196,53 @@ const OrganizationList: React.FC = () => {
                   <th className="px-6 py-4">Organization Name</th>
                   <th className="px-6 py-4">Account Tier</th>
                   <th className="px-6 py-4">Industry</th>
-                  <th className="px-6 py-4">Health</th>
-                  <th className="px-6 py-4">Contact</th>
+                  {activeTab === "active" && <th className="px-6 py-4">Health</th>}
+                  {activeTab === "active" ? (
+                    <th className="px-6 py-4">Contact</th>
+                  ) : (
+                    <th className="px-6 py-4">Archived On</th>
+                  )}
+                  {activeTab === "archived" && <th className="px-6 py-4">Action</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
                 {loading ? (
                   <tr>
-                    <td colSpan={5} className="px-6 py-16 text-center">
+                    <td colSpan={activeTab === "active" ? 5 : 5} className="px-6 py-16 text-center">
                       <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
-                      <p className="mt-3 text-sm text-gray-500">Loading organizations...</p>
+                      <p className="mt-3 text-sm text-gray-500">
+                        Loading {activeTab === "active" ? "organizations" : "archived organizations"}...
+                      </p>
                     </td>
                   </tr>
                 ) : organizations.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-6 py-16 text-center">
+                    <td colSpan={activeTab === "active" ? 5 : 5} className="px-6 py-16 text-center">
                       <Building2 size={32} className="mx-auto text-gray-600 mb-3" />
-                      <p className="text-sm text-gray-500">No organizations found.</p>
+                      <p className="text-sm text-gray-500">
+                        {activeTab === "active"
+                          ? "No organizations found."
+                          : "No archived organizations found."}
+                      </p>
                     </td>
                   </tr>
                 ) : (
                   organizations.map((org) => (
                     <tr
                       key={org.id}
-                      tabIndex={0}
-                      onClick={() => navigate(`/organizations/${org.id}`)}
+                      tabIndex={activeTab === "active" ? 0 : -1}
+                      onClick={() => activeTab === "active" && navigate(`/organizations/${org.id}`)}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
+                        if (activeTab === "active" && (e.key === "Enter" || e.key === " ")) {
                           e.preventDefault();
                           navigate(`/organizations/${org.id}`);
                         }
                       }}
-                      className="hover:bg-white/[0.03] focus:bg-white/[0.03] focus:outline-none transition-colors cursor-pointer"
+                      className={`transition-colors ${
+                        activeTab === "active"
+                          ? "hover:bg-white/[0.03] focus:bg-white/[0.03] focus:outline-none cursor-pointer"
+                          : "opacity-75"
+                      }`}
                     >
                       <td className="px-6 py-4">
                         <div className="flex items-center">
@@ -175,20 +258,54 @@ const OrganizationList: React.FC = () => {
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border ${tierClass[org.accountTier || ""] || "bg-white/5 text-gray-400 border-white/10"}`}>
+                        <span
+                          className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border ${
+                            tierClass[org.accountTier || ""] || "bg-white/5 text-gray-400 border-white/10"
+                          }`}
+                        >
                           {org.accountTier || "Unassigned"}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-300">{org.industrySector || "-"}</td>
-                      <td className="px-6 py-4">
-                        <span className={`text-sm font-semibold ${healthClass[org.healthStatus || ""] || "text-gray-400"}`}>
-                          {org.healthStatus || "Not set"}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm text-gray-300">{org.emailAddress || "-"}</div>
-                        <div className="text-xs text-gray-500 mt-0.5">{org.contactNumber || ""}</div>
-                      </td>
+                      {activeTab === "active" && (
+                        <td className="px-6 py-4">
+                          <span
+                            className={`text-sm font-semibold ${
+                              healthClass[org.healthStatus || ""] || "text-gray-400"
+                            }`}
+                          >
+                            {org.healthStatus || "Not set"}
+                          </span>
+                        </td>
+                      )}
+                      {activeTab === "active" ? (
+                        <td className="px-6 py-4">
+                          <div className="text-sm text-gray-300">{org.emailAddress || "-"}</div>
+                          <div className="text-xs text-gray-500 mt-0.5">{org.contactNumber || ""}</div>
+                        </td>
+                      ) : (
+                        <td className="px-6 py-4 text-sm text-gray-400">
+                          {org.archivedAt
+                            ? new Date(org.archivedAt).toLocaleDateString("en-GB", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              })
+                            : "-"}
+                        </td>
+                      )}
+                      {activeTab === "archived" && (
+                        <td className="px-6 py-4">
+                          <button
+                            onClick={(e) => handleUnarchive(e, org.id)}
+                            disabled={unarchiving === org.id}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/20 text-xs font-semibold transition disabled:opacity-50"
+                          >
+                            <RotateCcw size={13} />
+                            {unarchiving === org.id ? "Restoring..." : "Restore"}
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))
                 )}

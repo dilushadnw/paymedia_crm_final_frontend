@@ -127,6 +127,7 @@ const OrganizationCreate: React.FC = () => {
                   <option value="Transportation">Transportation</option>
                   <option value="Retail">Retail</option>
                   <option value="Telecommunications">Telecommunications</option>
+                  <option value="Other">Other</option>
                 </select>
               </Field>
               <Field label="Contact Number" icon={<Phone size={17} />}>
