@@ -41,18 +41,6 @@ const COLUMNS: KanbanColumn[] = [
     headerColor: "text-violet-400",
   },
   {
-    stage: "PROPOSAL_SENT",
-    label: "Proposal Sent",
-    color: "border-blue-500/30",
-    headerColor: "text-blue-400",
-  },
-  {
-    stage: "NEGOTIATION",
-    label: "Negotiation",
-    color: "border-amber-500/30",
-    headerColor: "text-amber-400",
-  },
-  {
     stage: "CLOSED_WON",
     label: "Closed Won",
     color: "border-emerald-500/30",
@@ -347,12 +335,12 @@ const OpportunityList: React.FC = () => {
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
           </div>
         ) : (
-          <div className="flex-1 overflow-x-auto pb-4">
-            <div className="flex gap-4 h-full min-w-max">
+          <div className="flex-1 overflow-x-hidden pb-4">
+            <div className="grid grid-cols-4 gap-4 h-full w-full">
               {visibleColumns.map((col) => {
                 const cards = byStage(col.stage);
                 return (
-                  <div key={col.stage} className="w-72 flex flex-col flex-shrink-0">
+                  <div key={col.stage} className="flex flex-col h-full min-w-0">
                     {/* Column Header */}
                     <div className={`flex items-center justify-between mb-3 px-1 ${col.headerColor}`}>
                       <div className="flex items-center gap-2">

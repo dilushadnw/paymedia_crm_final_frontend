@@ -64,12 +64,10 @@ const STEPS: StepDef[] = [
 ];
 
 const STAGE_ORDER: Record<OpportunityStage, number> = {
-  QUALIFICATION:      0,
+  QUALIFICATION: 0,
   PROPOSAL_IN_PROGRESS: 1,
-  PROPOSAL_SENT:      1,   // same as proposal step
-  NEGOTIATION:        2,
-  CLOSED_WON:         3,
-  CLOSED_LOST:        3,
+  CLOSED_WON: 2,
+  CLOSED_LOST: 3,
 };
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -499,9 +497,10 @@ const OpportunityDetails: React.FC = () => {
                 </Field>
                 <Field label="Stage">
                   <select value={editForm.stage || "QUALIFICATION"} onChange={(e) => setEditField("stage", e.target.value as OpportunityStage)} className={inputClass}>
-                    {Object.keys(STAGE_ORDER).map((stage) => (
-                      <option key={stage} value={stage}>{stage.replace(/_/g, " ")}</option>
-                    ))}
+                    <option value="QUALIFICATION">Qualification</option>
+                    <option value="PROPOSAL_IN_PROGRESS">Proposal In-Progress</option>
+                    <option value="CLOSED_WON">Closed Won</option>
+                    <option value="CLOSED_LOST">Closed Lost</option>
                   </select>
                 </Field>
                 <Field label="Assigned Owner ID">
