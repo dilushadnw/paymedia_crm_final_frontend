@@ -61,8 +61,8 @@ const ContactFormModal: React.FC<ContactFormModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <form onSubmit={handleSubmit} className="w-full max-w-2xl bg-[#15171e] border border-white/10 rounded-3xl shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-start justify-center overflow-y-auto p-4">
+      <form onSubmit={handleSubmit} className="w-full max-w-2xl my-auto bg-[#15171e] border border-white/10 rounded-3xl shadow-2xl flex flex-col">
         <div className="px-6 py-5 border-b border-white/5 flex items-start justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-white">{title}</h2>

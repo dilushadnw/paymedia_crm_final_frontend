@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Building2, Mail, Phone, Search, Users } from "lucide-react";
+import { Building2, Mail, Phone, RefreshCw, Search, Users } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { getContacts } from "../../services/contactService";
 import type { ContactResponse } from "../../services/contactService";
@@ -12,21 +12,21 @@ const ContactList: React.FC = () => {
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const loadContacts = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        setContacts(await getContacts());
-      } catch (err: any) {
-        setError(err?.response?.data?.message || "Failed to fetch contacts");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadContacts();
+  const loadContacts = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setContacts(await getContacts());
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Failed to fetch contacts. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadContacts();
+  }, [loadContacts]);
 
   const filteredContacts = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -61,8 +61,15 @@ const ContactList: React.FC = () => {
         </div>
 
         {error && (
-          <div className="mb-4 bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-2xl text-sm font-semibold">
-            {error}
+          <div className="mb-4 bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-2xl text-sm font-semibold flex items-center justify-between gap-4">
+            <span>{error}</span>
+            <button
+              onClick={loadContacts}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-300 text-xs font-semibold transition shrink-0"
+            >
+              <RefreshCw size={13} />
+              Retry
+            </button>
           </div>
         )}
 

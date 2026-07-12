@@ -10,7 +10,6 @@ import {
   Phone,
   Plus,
   Save,
-  Trash2,
   UserRound,
   X,
 } from "lucide-react";
@@ -18,7 +17,6 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 import {
   archiveOrganization,
   createOrganizationContact,
-  deleteOrganization,
   getOrganizationById,
   getOrganizationContacts,
   updateOrganization,
@@ -163,6 +161,7 @@ const OrganizationDetails: React.FC = () => {
 
   const handleArchiveOrganization = async () => {
     if (!id) return;
+    if (!window.confirm("Archive this organization? It will be hidden from active lists but can be restored from the Archived tab.")) return;
     setActionLoading(true);
     setError(null);
     try {
@@ -170,20 +169,6 @@ const OrganizationDetails: React.FC = () => {
       navigate("/organizations");
     } catch (err: any) {
       setError(err?.response?.data?.message || "Failed to archive organization");
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const handleDeleteOrganization = async () => {
-    if (!id) return;
-    setActionLoading(true);
-    setError(null);
-    try {
-      await deleteOrganization(id);
-      navigate("/organizations");
-    } catch (err: any) {
-      setError(err?.response?.data?.message || "Failed to delete organization");
     } finally {
       setActionLoading(false);
     }
@@ -280,10 +265,6 @@ const OrganizationDetails: React.FC = () => {
                       <Archive size={15} />
                       Archive
                     </button>
-                    <button disabled={actionLoading} onClick={handleDeleteOrganization} className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/15 text-rose-300 border border-rose-500/20 transition font-semibold text-sm disabled:opacity-50">
-                      <Trash2 size={15} />
-                      Delete
-                    </button>
                   </div>
                 </div>
               </div>
@@ -373,8 +354,8 @@ const OrganizationDetails: React.FC = () => {
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <form onSubmit={handleContactSubmit} className="w-full max-w-2xl bg-[#15171e] border border-white/10 rounded-3xl shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-start justify-center overflow-y-auto p-4">
+          <form onSubmit={handleContactSubmit} className="w-full max-w-2xl my-auto bg-[#15171e] border border-white/10 rounded-3xl shadow-2xl flex flex-col">
             <div className="px-6 py-5 border-b border-white/5 flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold text-white">Add Contact</h2>
@@ -488,8 +469,8 @@ const OrganizationDetails: React.FC = () => {
       )}
 
       {editOpen && editForm && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <form onSubmit={handleOrganizationUpdate} className="w-full max-w-3xl bg-[#15171e] border border-white/10 rounded-3xl shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-start justify-center overflow-y-auto p-4">
+          <form onSubmit={handleOrganizationUpdate} className="w-full max-w-3xl my-auto bg-[#15171e] border border-white/10 rounded-3xl shadow-2xl flex flex-col">
             <div className="px-6 py-5 border-b border-white/5 flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold text-white">Edit Organization</h2>
@@ -518,7 +499,16 @@ const OrganizationDetails: React.FC = () => {
                   <input value={editForm.registrationNumber} onChange={(e) => updateOrganizationField("registrationNumber", e.target.value)} className={inputClass()} />
                 </Field>
                 <Field label="Industry / Sector">
-                  <input value={editForm.industrySector} onChange={(e) => updateOrganizationField("industrySector", e.target.value)} className={inputClass()} />
+                  <select value={editForm.industrySector} onChange={(e) => updateOrganizationField("industrySector", e.target.value)} className={inputClass()}>
+                    <option value="">Select industry / sector</option>
+                    <option value="Banking &amp; Finance">Banking &amp; Finance</option>
+                    <option value="Fintech">Fintech</option>
+                    <option value="SaaS / AI">SaaS / AI</option>
+                    <option value="Transportation">Transportation</option>
+                    <option value="Retail">Retail</option>
+                    <option value="Telecommunications">Telecommunications</option>
+                    <option value="Other">Other</option>
+                  </select>
                 </Field>
                 <Field label="Contact Number">
                   <input value={editForm.contactNumber} onChange={(e) => updateOrganizationField("contactNumber", e.target.value)} className={inputClass()} />
@@ -527,7 +517,13 @@ const OrganizationDetails: React.FC = () => {
                   <input type="email" value={editForm.emailAddress} onChange={(e) => updateOrganizationField("emailAddress", e.target.value)} className={inputClass()} />
                 </Field>
                 <Field label="Company Size">
-                  <input value={editForm.companySize} onChange={(e) => updateOrganizationField("companySize", e.target.value)} className={inputClass()} />
+                  <select value={editForm.companySize} onChange={(e) => updateOrganizationField("companySize", e.target.value)} className={inputClass()}>
+                    <option value="">Select size range</option>
+                    <option value="1-50">1-50</option>
+                    <option value="51-250">51-250</option>
+                    <option value="251-1000">251-1000</option>
+                    <option value="1000+">1000+</option>
+                  </select>
                 </Field>
                 <Field label="Health Status">
                   <select value={editForm.healthStatus} onChange={(e) => updateOrganizationField("healthStatus", e.target.value)} className={inputClass()}>

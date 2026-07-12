@@ -23,8 +23,8 @@ const ContactDetails: React.FC = () => {
     setError(null);
     try {
       setContact(await getContactById(id));
-    } catch {
-      setError("Failed to load contact");
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Failed to load contact");
     } finally {
       setLoading(false);
     }
@@ -41,6 +41,9 @@ const ContactDetails: React.FC = () => {
       const updated = await updateContact(id, request);
       setContact(updated);
       setModalOpen(false);
+    } catch (err: any) {
+      // Re-throw so ContactFormModal's catch block can display the real error
+      throw err;
     } finally {
       setSaving(false);
     }
