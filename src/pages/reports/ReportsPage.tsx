@@ -203,7 +203,7 @@ const Skeleton = () => (
 // ─── Stage Orders ─────────────────────────────────────────────────────────────
 
 const LEAD_STAGE_ORDER  = ["NEW","QUALIFIED","IN_DISCUSSION","PROPOSAL_SENT","WON","LOST","DORMANT"];
-const OPP_STAGE_ORDER   = ["QUALIFICATION","PROPOSAL_IN_PROGRESS","PROPOSAL_SENT","NEGOTIATION","CLOSED_WON","CLOSED_LOST"];
+const OPP_STAGE_ORDER   = ["QUALIFICATION","PROPOSAL_IN_PROGRESS","CLOSED_WON","CLOSED_LOST"];
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 

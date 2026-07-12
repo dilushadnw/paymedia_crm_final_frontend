@@ -5,8 +5,6 @@ import axiosInstance from "../api/axiosConfig";
 export type OpportunityStage =
   | "QUALIFICATION"
   | "PROPOSAL_IN_PROGRESS"
-  | "PROPOSAL_SENT"
-  | "NEGOTIATION"
   | "CLOSED_WON"
   | "CLOSED_LOST";
 
