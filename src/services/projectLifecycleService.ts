@@ -25,7 +25,7 @@ export interface ProjectResponse {
   projectName: string;
   organizationId: string;
   organizationName?: string;
-  clientOnboardingId: string;
+  clientOnboardingId?: string;
   clientOnboardingNumber?: string;
   agreementId: string;
   agreementCode?: string;
@@ -47,7 +47,7 @@ export interface ProjectRequest {
   projectNumber: string;
   projectName: string;
   organizationId: string;
-  clientOnboardingId: string;
+  clientOnboardingId?: string;
   agreementId: string;
   purchaseOrderId: string;
   projectManagerId?: string;

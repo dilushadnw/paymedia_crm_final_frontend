@@ -14,10 +14,7 @@ import {
   FileText,
   FileCheck2,
   ClipboardList,
-  CreditCard,
   GitPullRequestArrow,
-  BellRing,
-  Settings,
   Rocket,
   LifeBuoy,
   BarChart3,
@@ -91,8 +88,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     heading: "System",
     items: [
-      { label: "Alert Inbox",            to: "/notifications",         icon: <BellRing size={17} /> },
-      { label: "Notification Settings",  to: "/notification-settings", icon: <Settings size={17} /> },
       { label: "Users",                  to: "/users",                 icon: <Users size={17} /> },
       { label: "Roles",                  to: "/roles",                 icon: <Layers size={17} /> },
     ],

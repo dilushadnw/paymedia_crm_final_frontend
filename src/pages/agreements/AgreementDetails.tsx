@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { AlertTriangle, CalendarClock, Download, FileText, GitBranch, Printer, ShieldCheck, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarClock, CheckCircle2, Download, FileText, GitBranch, Printer, ShieldCheck, XCircle } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
   getAgreementById,
@@ -122,6 +122,21 @@ const AgreementDetails: React.FC = () => {
     }
   };
 
+  const handleAccept = async () => {
+    if (!agreement) return;
+
+    setSaving(true);
+    setError(null);
+    try {
+      const updated = await updateAgreementStatus(agreement.id, { status: "ACTIVE" });
+      setAgreement(updated);
+    } catch {
+      setError("Failed to accept agreement.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (loading) {
     return (
       <DashboardLayout pageTitle="Agreement View">
@@ -152,6 +167,15 @@ const AgreementDetails: React.FC = () => {
   return (
     <DashboardLayout pageTitle="Agreement View">
       <div className="space-y-5">
+        <button
+          type="button"
+          onClick={() => navigate("/agreements")}
+          className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm font-semibold text-gray-300 transition hover:bg-white/5 hover:text-white"
+        >
+          <ArrowLeft size={16} />
+          Back to Agreements
+        </button>
+
         <div className="flex flex-col gap-4 border-b border-white/5 pb-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
             <div className="hidden rounded-sm bg-[#99f6e4] px-3 py-2 text-[10px] font-black uppercase tracking-widest text-[#064e3b] sm:block">
@@ -175,6 +199,14 @@ const AgreementDetails: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={handleAccept}
+              disabled={saving || agreement.status === "ACTIVE" || agreement.status === "TERMINATED" || agreement.status === "EXPIRED"}
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 px-4 py-2.5 text-sm font-bold text-emerald-300 transition hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <CheckCircle2 size={16} />
+              Accept Agreement
+            </button>
             <button
               onClick={handleTerminate}
               disabled={saving || agreement.status === "TERMINATED"}

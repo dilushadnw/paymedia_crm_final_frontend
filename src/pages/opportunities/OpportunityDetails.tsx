@@ -59,8 +59,7 @@ type StepDef = { stage: OpportunityStage; label: string };
 const STEPS: StepDef[] = [
   { stage: "QUALIFICATION",      label: "Qualification" },
   { stage: "PROPOSAL_IN_PROGRESS", label: "Proposal" },
-  { stage: "NEGOTIATION",        label: "Negotiation" },
-  { stage: "CLOSED_WON",         label: "Closed" },
+  { stage: "CLOSED_WON",         label: "Closed Won" },
 ];
 
 const STAGE_ORDER: Record<OpportunityStage, number> = {

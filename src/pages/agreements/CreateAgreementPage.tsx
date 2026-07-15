@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AlertCircle, CheckCircle2, CloudUpload, FileText, X } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import { createAgreement, type AgreementCreateRequest, type AgreementType } from "../../services/agreementService";
+import { createAgreement, type AgreementCreateRequest, type AgreementStatus, type AgreementType } from "../../services/agreementService";
 import { getOrganizations, type OrganizationResponse } from "../../services/organizationService";
 import { getOpportunities, type OpportunityResponse } from "../../services/opportunityService";
 import { getProposalById, type ProposalResponse } from "../../services/proposalService";
@@ -15,6 +15,12 @@ const AGREEMENT_TYPES: Array<{ value: AgreementType; label: string }> = [
   { value: "SLA", label: "SLA" },
   { value: "PARTNER", label: "Partner" },
   { value: "OTHER", label: "Other" },
+];
+
+const AGREEMENT_STATUSES: Array<{ value: AgreementStatus; label: string }> = [
+  { value: "DRAFT", label: "Draft" },
+  { value: "UNDER_LEGAL_REVIEW", label: "Under Review" },
+  { value: "ACTIVE", label: "Accepted" },
 ];
 
 const CreateAgreementPage: React.FC = () => {
@@ -35,6 +41,7 @@ const CreateAgreementPage: React.FC = () => {
   const [form, setForm] = useState({
     agreementTitle: "",
     agreementType: "MSA" as AgreementType,
+    status: "DRAFT" as AgreementStatus,
     opportunityId: opportunityIdParam,
     organizationId: "",
     effectiveDate: "",
@@ -118,7 +125,7 @@ const CreateAgreementPage: React.FC = () => {
         expirationDate: form.expirationDate || undefined,
         autoRenewal: form.autoRenewal,
         amendmentNotes: form.amendmentNotes.trim() || undefined,
-        status: "ACTIVE",
+        status: form.status,
       };
 
       const created = await createAgreement(payload, file || undefined);
@@ -179,10 +186,30 @@ const CreateAgreementPage: React.FC = () => {
             </div>
 
             <div className="md:col-span-2">
+              <label className="mb-2 block text-sm font-semibold text-gray-300">Agreement Status</label>
+              <select
+                value={form.status}
+                onChange={(event) => setForm({ ...form, status: event.target.value as AgreementStatus })}
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488]"
+              >
+                {AGREEMENT_STATUSES.map((status) => (
+                  <option key={status.value} value={status.value}>{status.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="md:col-span-2">
               <label className="mb-2 block text-sm font-semibold text-gray-300">Link to Opportunity</label>
               <select
                 value={form.opportunityId}
-                onChange={(event) => setForm({ ...form, opportunityId: event.target.value })}
+                onChange={(event) => {
+                  const opportunity = opportunities.find((item) => item.id === event.target.value);
+                  setForm({
+                    ...form,
+                    opportunityId: event.target.value,
+                    organizationId: opportunity?.organizationId || form.organizationId,
+                  });
+                }}
                 disabled={!!proposalId || !!opportunityIdParam}
                 className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488] disabled:cursor-not-allowed disabled:opacity-70"
               >
@@ -201,7 +228,7 @@ const CreateAgreementPage: React.FC = () => {
               <select
                 value={form.organizationId}
                 onChange={(event) => setForm({ ...form, organizationId: event.target.value })}
-                disabled={!!form.opportunityId || !!proposalId}
+                disabled={!!proposalId}
                 className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <option value="">Select an organisation</option>
