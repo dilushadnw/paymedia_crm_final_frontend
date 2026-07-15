@@ -45,7 +45,9 @@ const CreatePurchaseOrderPage: React.FC = () => {
   });
 
   useEffect(() => {
-    getOpportunities(0, 200).then((res) => setOpportunities(res.content)).catch(() => undefined);
+    getOpportunities(0, 200)
+      .then((res) => setOpportunities(res.content.filter((opportunity) => opportunity.stage === "CLOSED_WON")))
+      .catch(() => undefined);
     getOrganizations(0, 200).then((res) => setOrganizations(res.content)).catch(() => undefined);
   }, []);
 
@@ -242,11 +244,20 @@ const CreatePurchaseOrderPage: React.FC = () => {
               <select
                 id="select-po-opportunity"
                 value={form.opportunityId}
-                onChange={(e) => setForm({ ...form, opportunityId: e.target.value })}
+                onChange={(e) => {
+                  const opportunity = opportunities.find((item) => item.id === e.target.value);
+                  setForm({
+                    ...form,
+                    opportunityId: e.target.value,
+                    organizationId: opportunity?.organizationId || form.organizationId,
+                  });
+                }}
                 disabled={!!proposalId || !!opportunityIdParam}
                 className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488] disabled:cursor-not-allowed disabled:opacity-70"
               >
-                <option value="">Select an opportunity</option>
+                <option value="">
+                  {opportunities.length === 0 ? "No won opportunities available" : "Select a won opportunity"}
+                </option>
                 {opportunities.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.opportunityName}{o.organizationName ? ` — ${o.organizationName}` : ""}
