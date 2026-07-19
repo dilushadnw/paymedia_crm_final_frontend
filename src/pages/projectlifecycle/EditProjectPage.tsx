@@ -22,7 +22,6 @@ const EditProjectPage: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-
   useEffect(() => {
     if (!id) return;
     Promise.all([
@@ -61,7 +60,6 @@ const EditProjectPage: React.FC = () => {
     if (!form.projectNumber?.trim()) nextErrors.projectNumber = "Project number is required";
     if (!form.projectName?.trim()) nextErrors.projectName = "Project name is required";
     if (!form.organizationId) nextErrors.organizationId = "Organization is required";
-    if (!form.clientOnboardingId) nextErrors.clientOnboardingId = "Client onboarding is required";
     if (!form.agreementId) nextErrors.agreementId = "Agreement is required";
     if (!form.purchaseOrderId) nextErrors.purchaseOrderId = "Purchase order is required";
     if (!form.projectManagerId) nextErrors.projectManagerId = "Project manager is required";
@@ -106,20 +104,105 @@ const EditProjectPage: React.FC = () => {
         <h1 className="text-2xl font-bold text-white">Edit Project</h1>
         <p className="mt-1 text-sm text-gray-400">Update project details and delivery milestones.</p>
         {message && <div className={`mt-4 rounded-xl px-4 py-3 text-sm ${message.type === "success" ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>{message.text}</div>}
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div><input value={form.projectNumber} onChange={(e) => updateField("projectNumber", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" placeholder="Project number" /><div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.projectNumber || ""}</div></div>
-          <div><input value={form.projectName} onChange={(e) => updateField("projectName", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" placeholder="Project name" /><div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.projectName || ""}</div></div>
-          <div><select value={form.organizationId} onChange={(e) => updateField("organizationId", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white"><option value="">Select organization</option>{organizations.map((org) => <option key={org.id} value={org.id}>{org.organizationName}</option>)}</select><div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.organizationId || ""}</div></div>
-          <div><select value={form.clientOnboardingId} onChange={(e) => updateField("clientOnboardingId", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white"><option value="">Select onboarding</option>{onboardings.map((item) => <option key={item.id} value={item.id}>{item.onboardingNumber}</option>)}</select><div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.clientOnboardingId || ""}</div></div>
-          <div><select value={form.agreementId} onChange={(e) => updateField("agreementId", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white"><option value="">Select agreement</option>{agreements.map((agreement) => <option key={agreement.id} value={agreement.id}>{agreement.agreementCode}</option>)}</select><div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.agreementId || ""}</div></div>
-          <div><select value={form.purchaseOrderId} onChange={(e) => updateField("purchaseOrderId", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white"><option value="">Select purchase order</option>{purchaseOrders.map((po) => <option key={po.id} value={po.id}>{po.purchaseOrderNumber}</option>)}</select><div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.purchaseOrderId || ""}</div></div>
-          <div><select value={form.projectManagerId || ""} onChange={(e) => updateField("projectManagerId", e.target.value || undefined)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white"><option value="">Select project manager</option>{users.map((user) => <option key={user.id} value={user.id}>{user.fullName}</option>)}</select><div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.projectManagerId || ""}</div></div>
-          <div><input type="date" value={form.startDate || ""} onChange={(e) => updateField("startDate", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" /><div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.startDate || ""}</div></div>
-          <div><input type="date" value={form.targetCompletionDate || ""} onChange={(e) => updateField("targetCompletionDate", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" /><div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.targetCompletionDate || ""}</div></div>
-          <div><input type="date" value={form.actualCompletionDate || ""} onChange={(e) => updateField("actualCompletionDate", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" /></div>
-          <div><select value={form.status || "PLANNED"} onChange={(e) => updateField("status", e.target.value as any)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white"><option value="PLANNED">Planned</option><option value="ACTIVE">Active</option><option value="ON_HOLD">On Hold</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option></select><div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.status || ""}</div></div>
-          <textarea value={form.description || ""} onChange={(e) => updateField("description", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" rows={4} placeholder="Description" />
-          <div className="flex gap-3"><button type="button" onClick={() => navigate(`/projects/${id}`)} className="rounded-xl border border-white/10 px-4 py-2 text-sm text-gray-300">Cancel</button><button type="submit" disabled={submitting} className="rounded-xl bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">{submitting ? "Saving..." : "Save Changes"}</button></div>
+        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+          <div>
+            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Project Number</label>
+            <input value={form.projectNumber} onChange={(e) => updateField("projectNumber", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" placeholder="Enter project number" />
+            <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.projectNumber || ""}</div>
+          </div>
+          
+          <div>
+            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Project Name</label>
+            <input value={form.projectName} onChange={(e) => updateField("projectName", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" placeholder="Enter project name" />
+            <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.projectName || ""}</div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Organization</label>
+            <select value={form.organizationId} onChange={(e) => updateField("organizationId", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white">
+              <option value="">Select organization</option>
+              {organizations.map((org) => <option key={org.id} value={org.id}>{org.organizationName}</option>)}
+            </select>
+            <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.organizationId || ""}</div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Client Onboarding</label>
+            <select value={form.clientOnboardingId || ""} onChange={(e) => updateField("clientOnboardingId", e.target.value || undefined)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white">
+              <option value="">Select onboarding (Optional)</option>
+              {onboardings.map((item) => <option key={item.id} value={item.id}>{item.onboardingNumber}</option>)}
+            </select>
+            <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.clientOnboardingId || ""}</div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Agreement</label>
+            <select value={form.agreementId} onChange={(e) => updateField("agreementId", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white">
+              <option value="">Select agreement</option>
+              {agreements.map((agreement) => <option key={agreement.id} value={agreement.id}>{agreement.agreementCode}</option>)}
+            </select>
+            <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.agreementId || ""}</div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Purchase Order</label>
+            <select value={form.purchaseOrderId} onChange={(e) => updateField("purchaseOrderId", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white">
+              <option value="">Select purchase order</option>
+              {purchaseOrders.map((po) => <option key={po.id} value={po.id}>{po.purchaseOrderNumber}</option>)}
+            </select>
+            <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.purchaseOrderId || ""}</div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Project Manager</label>
+            <select value={form.projectManagerId || ""} onChange={(e) => updateField("projectManagerId", e.target.value || undefined)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white">
+              <option value="">Select project manager</option>
+              {users.map((user) => <option key={user.id} value={user.id}>{user.fullName}</option>)}
+            </select>
+            <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.projectManagerId || ""}</div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Start Date</label>
+            <input type="date" value={form.startDate || ""} onChange={(e) => updateField("startDate", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" />
+            <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.startDate || ""}</div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Target Completion Date</label>
+            <input type="date" value={form.targetCompletionDate || ""} onChange={(e) => updateField("targetCompletionDate", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" />
+            <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.targetCompletionDate || ""}</div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Actual Completion Date</label>
+            <input type="date" value={form.actualCompletionDate || ""} onChange={(e) => updateField("actualCompletionDate", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" />
+            <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.actualCompletionDate || ""}</div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Status</label>
+            <select value={form.status || "PLANNED"} onChange={(e) => updateField("status", e.target.value as any)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white">
+              <option value="PLANNED">Planned</option>
+              <option value="ACTIVE">Active</option>
+              <option value="ON_HOLD">On Hold</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+            <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.status || ""}</div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Description</label>
+            <textarea value={form.description || ""} onChange={(e) => updateField("description", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" rows={4} placeholder="Enter a brief project description" />
+          </div>
+
+          <div className="flex gap-3 pt-2">
+            <button type="button" onClick={() => navigate(`/projects/${id}`)} className="rounded-xl border border-white/10 px-4 py-2 text-sm text-gray-300">Cancel</button>
+            <button type="submit" disabled={submitting} className="rounded-xl bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">
+              {submitting ? "Saving..." : "Save Changes"}
+            </button>
+          </div>
         </form>
       </div>
     </DashboardLayout>
