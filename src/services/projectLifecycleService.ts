@@ -70,6 +70,7 @@ export interface ProjectDocumentResponse {
   status: DocumentStatus;
   approvalStatus: ApprovalStatus;
   active: boolean;
+  latestFilePath?: string;
 }
 
 export interface ProjectDocumentRequest {
@@ -168,6 +169,43 @@ export const uploadProjectDocumentVersion = async (documentId: string, file: Fil
   const formData = new FormData();
   formData.append("file", file);
   const response = await axiosInstance.post(`/api/projects/documents/${documentId}/upload`, formData, { headers: { "Content-Type": "multipart/form-data" } });
+  return response.data.data;
+};
+
+export const uploadProjectDocument = async (projectId: string, documentType: string, file: File): Promise<ProjectDocumentResponse> => {
+  const formData = new FormData();
+  formData.append("file", file);
+  const response = await axiosInstance.post(`/api/projects/${projectId}/documents/${documentType}/upload`, formData, { headers: { "Content-Type": "multipart/form-data" } });
+  return response.data.data;
+};
+
+export const updateProjectDocument = async (
+  projectId: string,
+  documentId: string,
+  status?: string,
+  file?: File,
+  docType?: string,
+  title?: string
+): Promise<ProjectDocumentResponse> => {
+  // If a file is provided, use multipart PUT (new no-overwrite versioning endpoint)
+  if (file) {
+    const formData = new FormData();
+    if (status) formData.append("status", status);
+    formData.append("file", file);
+    const response = await axiosInstance.put(
+      `/api/projects/${projectId}/documents/${documentId}`,
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
+    return response.data.data;
+  }
+  // Status-only update: use existing JSON endpoint
+  const response = await axiosInstance.put(`/api/projects/documents/${documentId}`, {
+    projectId,
+    documentType: docType,
+    title: title || "Document",
+    status,
+  });
   return response.data.data;
 };
 
