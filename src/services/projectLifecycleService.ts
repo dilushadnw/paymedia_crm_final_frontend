@@ -233,3 +233,32 @@ export const getProjectDocumentComments = async (documentId: string): Promise<Do
   const response = await axiosInstance.get(`/api/projects/documents/${documentId}/comments`);
   return response.data.data;
 };
+
+export const getDocumentByType = async (projectId: string, documentType: string): Promise<ProjectDocumentResponse> => {
+  const response = await axiosInstance.get(`/api/projects/${projectId}/documents/${documentType}`);
+  return response.data.data;
+};
+
+export const uploadNewVersion = async (projectId: string, documentType: string, file: File): Promise<DocumentVersionResponse> => {
+  const formData = new FormData();
+  formData.append("file", file);
+  const response = await axiosInstance.post(`/api/projects/${projectId}/documents/${documentType}/versions`, formData, {
+    headers: { "Content-Type": "multipart/form-data" }
+  });
+  return response.data.data;
+};
+
+export const updateDocumentStatus = async (projectId: string, documentType: string, status: string): Promise<ProjectDocumentResponse> => {
+  const response = await axiosInstance.put(`/api/projects/${projectId}/documents/${documentType}/status`, null, {
+    params: { status }
+  });
+  return response.data.data;
+};
+
+export const getDocumentVersionFileBlobUrl = async (versionId: string): Promise<string> => {
+  const response = await axiosInstance.get(`/api/projects/documents/versions/${versionId}/download`, {
+    responseType: "blob",
+  });
+  const blob = new Blob([response.data], { type: "application/pdf" });
+  return URL.createObjectURL(blob);
+};

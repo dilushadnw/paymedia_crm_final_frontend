@@ -1,24 +1,15 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { CheckCircle2, CloudUpload, Download, FolderOpen, Loader2, X } from "lucide-react";
+import { FolderOpen, Eye, AlertTriangle } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
   archiveProject,
   getProjectById,
   getProjectDocuments,
-  updateProjectDocument,
   type DocumentStatus,
   type ProjectDocumentResponse,
   type ProjectResponse,
 } from "../../services/projectLifecycleService";
-
-const DOC_STATUSES: { value: DocumentStatus; label: string }[] = [
-  { value: "NOT_STARTED", label: "Not Started" },
-  { value: "DRAFT", label: "Draft" },
-  { value: "IN_REVIEW", label: "In Review" },
-  { value: "APPROVED", label: "Approved" },
-  { value: "SUPERSEDED", label: "Superseded" },
-];
 
 const STATUS_COLORS: Record<DocumentStatus, string> = {
   NOT_STARTED: "bg-gray-500/10 text-gray-400 border-gray-500/20",
@@ -28,156 +19,6 @@ const STATUS_COLORS: Record<DocumentStatus, string> = {
   SUPERSEDED: "bg-purple-500/10 text-purple-400 border-purple-500/20",
 };
 
-// ---- Document Management Modal ----
-interface DocModalProps {
-  projectId: string;
-  doc: ProjectDocumentResponse;
-  onClose: () => void;
-  onSaved: (updated: ProjectDocumentResponse) => void;
-}
-
-const DocManageModal: React.FC<DocModalProps> = ({ projectId, doc, onClose, onSaved }) => {
-  const [status, setStatus] = useState<DocumentStatus>(doc.status);
-  const [file, setFile] = useState<File | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleSave = async () => {
-    setSaving(true);
-    setError(null);
-    try {
-      const updated = await updateProjectDocument(
-        projectId,
-        doc.id,
-        status,
-        file ?? undefined,
-        doc.documentType,
-        doc.title
-      );
-      onSaved(updated);
-      onClose();
-    } catch (err: any) {
-      setError(err?.response?.data?.message || "Failed to update document.");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const fileName = doc.latestFilePath ? doc.latestFilePath.split("/").pop() : null;
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div
-        className="relative w-full max-w-lg rounded-2xl border border-white/10 bg-[#15171e] p-6 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="mb-5 flex items-start justify-between">
-          <div>
-            <h2 className="text-lg font-bold text-white">{doc.title}</h2>
-            <p className="mt-0.5 text-xs text-gray-500">{doc.documentType.replace(/_/g, " ")}</p>
-          </div>
-          <button onClick={onClose} className="rounded-lg p-1 text-gray-500 transition hover:bg-white/5 hover:text-white">
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="space-y-5">
-          {/* Current file */}
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-400">CURRENT FILE</label>
-            {fileName ? (
-              <a
-                href={`/uploads/project-documents/${fileName}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-[#0d9488] transition hover:border-[#0d9488]/30"
-              >
-                <Download size={14} />
-                <span className="truncate">{fileName}</span>
-                <span className="ml-auto shrink-0 rounded-full bg-[#0d9488]/10 px-2 py-0.5 text-[10px] font-semibold text-[#0d9488] uppercase">
-                  v{doc.currentVersion}
-                </span>
-              </a>
-            ) : (
-              <div className="rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-gray-500">
-                No file uploaded yet
-              </div>
-            )}
-          </div>
-
-          {/* Upload new version */}
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-400">UPLOAD NEW VERSION (OPTIONAL)</label>
-            <input
-              ref={fileInputRef}
-              type="file"
-              className="hidden"
-              accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.png,.jpg,.zip"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            />
-            {file ? (
-              <div className="flex items-center gap-3 rounded-xl border border-[#0d9488]/30 bg-[#0d9488]/5 px-4 py-3">
-                <CheckCircle2 size={16} className="shrink-0 text-[#0d9488]" />
-                <span className="truncate text-sm text-gray-300">{file.name}</span>
-                <button
-                  onClick={() => setFile(null)}
-                  className="ml-auto shrink-0 text-gray-500 hover:text-rose-400"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                className="flex w-full items-center gap-2 rounded-xl border border-dashed border-white/10 px-4 py-3 text-sm text-gray-500 transition hover:border-[#0d9488]/40 hover:text-gray-300"
-              >
-                <CloudUpload size={16} />
-                Click to select a file (PDF, Word, Excel…)
-              </button>
-            )}
-          </div>
-
-          {/* Status dropdown */}
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-400">DOCUMENT STATUS</label>
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value as DocumentStatus)}
-              className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488]"
-            >
-              {DOC_STATUSES.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {error && <p className="rounded-xl bg-rose-500/10 px-4 py-3 text-sm text-rose-400">{error}</p>}
-
-          {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-1">
-            <button onClick={onClose} className="rounded-xl border border-white/10 px-5 py-2.5 text-sm text-gray-300 transition hover:bg-white/5">
-              Cancel
-            </button>
-            <button
-              onClick={handleSave}
-              disabled={saving}
-              className="flex items-center gap-2 rounded-xl bg-[#0d9488] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0f766e] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {saving ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
-              {saving ? "Saving..." : "Save Changes"}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// ---- Main Page ----
 const ProjectDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -186,7 +27,6 @@ const ProjectDetailsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [modalDoc, setModalDoc] = useState<ProjectDocumentResponse | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -219,16 +59,32 @@ const ProjectDetailsPage: React.FC = () => {
     }
   };
 
-  const handleDocSaved = (updated: ProjectDocumentResponse) => {
-    setDocuments((docs) => docs.map((d) => (d.id === updated.id ? updated : d)));
-  };
-
-  if (!project)
+  if (loading) {
     return (
       <DashboardLayout pageTitle="Project Details">
-        <div className="py-20 text-center text-gray-400">{loading ? "Loading..." : "Project not found."}</div>
+        <div className="flex h-64 items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0d9488] border-t-transparent" />
+        </div>
       </DashboardLayout>
     );
+  }
+
+  if (!project) {
+    return (
+      <DashboardLayout pageTitle="Project Details">
+        <div className="py-20 text-center">
+          <AlertTriangle size={32} className="mx-auto mb-3 text-rose-400" />
+          <p className="text-gray-400">Project not found.</p>
+          <button
+            onClick={() => navigate("/projects")}
+            className="mt-4 text-sm text-[#2dd4bf] hover:underline"
+          >
+            ← Back to Projects
+          </button>
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout pageTitle={project.projectName}>
@@ -303,15 +159,15 @@ const ProjectDetailsPage: React.FC = () => {
                 </div>
 
                 <div className="flex shrink-0 items-center gap-3 ml-4">
-                  <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${STATUS_COLORS[doc.status]}`}>
+                  <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold uppercase tracking-wider ${STATUS_COLORS[doc.status]}`}>
                     {doc.status.replace("_", " ")}
                   </span>
                   <button
-                    onClick={() => setModalDoc(doc)}
+                    onClick={() => navigate(`/projects/${id}/documents/${doc.documentType}`)}
                     className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:border-[#0d9488]/40 hover:bg-[#0d9488]/10 hover:text-[#0d9488]"
                   >
-                    <CloudUpload size={12} />
-                    Manage
+                    <Eye size={12} />
+                    Upload/View
                   </button>
                 </div>
               </div>
@@ -323,16 +179,6 @@ const ProjectDetailsPage: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* Document Management Modal */}
-      {modalDoc && id && (
-        <DocManageModal
-          projectId={id}
-          doc={modalDoc}
-          onClose={() => setModalDoc(null)}
-          onSaved={handleDocSaved}
-        />
-      )}
     </DashboardLayout>
   );
 };

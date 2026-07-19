@@ -56,6 +56,7 @@ const EditProjectPage = lazy(() => import("./pages/projectlifecycle/EditProjectP
 const ProjectDetailsPage = lazy(() => import("./pages/projectlifecycle/ProjectDetailsPage"));
 const ProjectWorkspacePage = lazy(() => import("./pages/projectlifecycle/ProjectWorkspacePage"));
 const ProjectDocumentsPage = lazy(() => import("./pages/projectlifecycle/ProjectDocumentsPage"));
+const ProjectDocumentDetailsPage = lazy(() => import("./pages/projectlifecycle/ProjectDocumentDetailsPage"));
 const UploadDocumentPage = lazy(() => import("./pages/projectlifecycle/UploadDocumentPage"));
 const VersionHistoryPage = lazy(() => import("./pages/projectlifecycle/VersionHistoryPage"));
 const ChangeRequestListPage = lazy(() => import("./pages/changerequests/ChangeRequestListPage"));
@@ -449,6 +450,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <ProjectDocumentsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:id/documents/:docType"
+            element={
+              <ProtectedRoute>
+                <ProjectDocumentDetailsPage />
               </ProtectedRoute>
             }
           />
