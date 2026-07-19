@@ -2,9 +2,9 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AlertCircle, CheckCircle2, CloudUpload, FileText, X } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import { createAgreement, type AgreementCreateRequest, type AgreementStatus, type AgreementType } from "../../services/agreementService";
-import { getOrganizations, type OrganizationResponse } from "../../services/organizationService";
-import { getOpportunities, type OpportunityResponse } from "../../services/opportunityService";
+import { createAgreement, getWonOpportunities, type AgreementCreateRequest, type AgreementStatus, type AgreementType } from "../../services/agreementService";
+
+import { type OpportunityResponse } from "../../services/opportunityService";
 import { getProposalById, type ProposalResponse } from "../../services/proposalService";
 
 const MAX_FILE_SIZE_MB = 25;
@@ -36,7 +36,7 @@ const CreateAgreementPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [proposal, setProposal] = useState<ProposalResponse | null>(null);
   const [opportunities, setOpportunities] = useState<OpportunityResponse[]>([]);
-  const [organizations, setOrganizations] = useState<OrganizationResponse[]>([]);
+
 
   const [form, setForm] = useState({
     agreementTitle: "",
@@ -51,13 +51,13 @@ const CreateAgreementPage: React.FC = () => {
   });
 
   useEffect(() => {
-    getOpportunities(0, 200)
-      .then((res) => setOpportunities(res.content))
-      .catch(() => undefined);
-
-    getOrganizations(0, 200)
-      .then((res) => setOrganizations(res.content))
-      .catch(() => undefined);
+    getWonOpportunities()
+      .then((data) => {
+        if (data && Array.isArray(data)) {
+          setOpportunities(data);
+        }
+      })
+      .catch((err) => console.error("Failed to load won opportunities:", err));
   }, []);
 
   useEffect(() => {
@@ -224,18 +224,17 @@ const CreateAgreementPage: React.FC = () => {
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-2 block text-sm font-semibold text-gray-300">Or Link Directly to Organisation</label>
-              <select
-                value={form.organizationId}
-                onChange={(event) => setForm({ ...form, organizationId: event.target.value })}
-                disabled={!!proposalId}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488] disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                <option value="">Select an organisation</option>
-                {organizations.map((organization) => (
-                  <option key={organization.id} value={organization.id}>{organization.organizationName}</option>
-                ))}
-              </select>
+              <label className="mb-2 block text-sm font-semibold text-gray-300">Organisation</label>
+              <input
+                type="text"
+                readOnly
+                value={
+                  opportunities.find((opp) => opp.id === form.opportunityId)?.organizationName ||
+                  ""
+                }
+                placeholder="Auto-filled from selected opportunity"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-gray-400 outline-none cursor-not-allowed opacity-70"
+              />
             </div>
 
             <div>

@@ -63,6 +63,11 @@ export const getAgreements = async (
   return response.data.data;
 };
 
+export const getWonOpportunities = async (): Promise<any[]> => {
+  const response = await axiosInstance.get("/api/agreements/won-opportunities");
+  return response.data.data;
+};
+
 export const getAgreementById = async (id: string): Promise<AgreementResponse> => {
   const response = await axiosInstance.get(`/api/agreements/${id}`);
   return response.data.data;
