@@ -49,6 +49,8 @@ const CreatePurchaseOrderPage = lazy(() => import("./pages/purchaseorders/Create
 const PurchaseOrderDetails = lazy(() => import("./pages/purchaseorders/PurchaseOrderDetails"));
 const EditPurchaseOrderPage = lazy(() => import("./pages/purchaseorders/EditPurchaseOrderPage"));
 const BillingModulePage = lazy(() => import("./pages/billing/BillingModulePage"));
+const PaymentTrackingDashboard = lazy(() => import("./pages/payment/PaymentTrackingDashboard"));
+const ProjectPaymentDetailPage = lazy(() => import("./pages/payment/ProjectPaymentDetailPage"));
 
 const ProjectListPage = lazy(() => import("./pages/projectlifecycle/ProjectListPage"));
 const CreateProjectPage = lazy(() => import("./pages/projectlifecycle/CreateProjectPage"));
@@ -341,6 +343,24 @@ function App() {
             element={
               <ProtectedRoute>
                 <BillingModulePage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ── Module 11: Payment & Financial Tracking ─────────────────── */}
+          <Route
+            path="/payment-tracking"
+            element={
+              <ProtectedRoute>
+                <PaymentTrackingDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/payment-tracking/:projectId"
+            element={
+              <ProtectedRoute>
+                <ProjectPaymentDetailPage />
               </ProtectedRoute>
             }
           />

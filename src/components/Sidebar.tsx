@@ -19,6 +19,7 @@ import {
   LifeBuoy,
   BarChart3,
   Wallet,
+  LineChart,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -61,9 +62,10 @@ const NAV_GROUPS: NavGroup[] = [
   {
     heading: "Legal & Finance",
     items: [
-      { label: "Agreement & Contract", to: "/agreements",     icon: <FileCheck2 size={17} /> },
+      { label: "Agreement & Contract", to: "/agreements",      icon: <FileCheck2 size={17} /> },
       { label: "Purchase Order",       to: "/purchase-orders", icon: <ClipboardList size={17} /> },
-      { label: "Payment Tracking",     to: "/billing",         icon: <Wallet size={17} /> },
+      { label: "Payment Tracking",     to: "/payment-tracking",icon: <LineChart size={17} /> },
+      { label: "Billing Tracker",      to: "/billing",         icon: <Wallet size={17} /> },
     ],
   },
   {
