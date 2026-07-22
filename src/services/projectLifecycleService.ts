@@ -31,6 +31,7 @@ export interface ProjectResponse {
   agreementCode?: string;
   purchaseOrderId: string;
   purchaseOrderNumber?: string;
+  purchaseOrderAmount?: number;
   projectManagerId?: string;
   projectManagerName?: string;
   startDate?: string;
