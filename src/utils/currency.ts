@@ -1,0 +1,26 @@
+const DEFAULT_CURRENCY = "LKR";
+
+export const normalizeCurrencyCode = (currency?: string) => {
+  const code = (currency || DEFAULT_CURRENCY).trim().toUpperCase();
+  return /^[A-Z]{3}$/.test(code) ? code : DEFAULT_CURRENCY;
+};
+
+export const formatCurrency = (
+  value?: number,
+  currency?: string,
+  options?: Intl.NumberFormatOptions
+) =>
+  new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: normalizeCurrencyCode(currency),
+    maximumFractionDigits: 0,
+    ...options,
+  }).format(value ?? 0);
+
+export const formatCompactCurrency = (value?: number, currency?: string) => {
+  const amount = value ?? 0;
+  const code = normalizeCurrencyCode(currency);
+  if (Math.abs(amount) >= 1_000_000) return `${code} ${(amount / 1_000_000).toFixed(1)}M`;
+  if (Math.abs(amount) >= 1_000) return `${code} ${(amount / 1_000).toFixed(0)}K`;
+  return formatCurrency(amount, code);
+};

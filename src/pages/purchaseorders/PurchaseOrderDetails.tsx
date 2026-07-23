@@ -259,11 +259,6 @@ const PurchaseOrderDetails: React.FC = () => {
 
   // ── Convert to Agreement ─────────────────────────────────────────────────
 
-  const handleCreateBillingRecord = useCallback(async () => {
-    if (!id) return;
-    navigate(`/billing?purchaseOrderId=${id}`);
-  }, [id, navigate]);
-
   // ── Delete ────────────────────────────────────────────────────────────────
 
   const handleDelete = useCallback(async () => {
@@ -399,16 +394,16 @@ const PurchaseOrderDetails: React.FC = () => {
               <StatusMenu current={po.status} onUpdate={handleStatusUpdate} saving={saving} />
             )}
 
-            {/* Create Billing Record */}
+            {/* Open Payment Tracking */}
             {isApproved && !isConverted && (
               <button
-                id="btn-create-billing-record"
-                onClick={handleCreateBillingRecord}
+                id="btn-open-payment-tracking"
+                onClick={() => navigate("/payment-tracking")}
                 disabled={saving}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#0d9488] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#0f766e] disabled:opacity-50 shadow-lg shadow-teal-900/30"
               >
                 <CreditCard size={15} />
-                Create Billing Record
+                Open Payment Tracking
               </button>
             )}
 

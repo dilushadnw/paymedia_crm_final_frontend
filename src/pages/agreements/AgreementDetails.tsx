@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, CalendarClock, CheckCircle2, Download, FileText, GitBranch, Printer, ShieldCheck, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarClock, CheckCircle2, Download, ExternalLink, FileText, GitBranch, Printer, ShieldCheck, XCircle } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
   getAgreementById,
@@ -243,6 +243,22 @@ const AgreementDetails: React.FC = () => {
             <p className="text-xs uppercase tracking-widest text-gray-500">Source Proposal</p>
             <p className="mt-1 font-semibold text-white">{agreement.proposalCode || "-"}</p>
           </div>
+        </div>
+
+        <div className="rounded-2xl border border-white/5 bg-[#15171e] p-4">
+          <p className="text-xs uppercase tracking-widest text-gray-500">Associated Opportunity</p>
+          {agreement.opportunityId ? (
+            <button
+              type="button"
+              onClick={() => navigate(`/opportunities/${agreement.opportunityId}`)}
+              className="mt-2 inline-flex items-center gap-2 rounded-lg border border-teal-500/30 bg-teal-500/10 px-3 py-2 text-sm font-semibold text-teal-200 transition hover:bg-teal-500/15"
+            >
+              {agreement.opportunityName || "View Opportunity"}
+              <ExternalLink size={14} />
+            </button>
+          ) : (
+            <p className="mt-2 text-sm text-gray-400">No opportunity is linked to this agreement.</p>
+          )}
         </div>
 
         <div className="overflow-hidden rounded-2xl border border-white/5 bg-[#15171e]">

@@ -79,7 +79,7 @@ const routeForNotification = (notification: NotificationItem) => {
       return `/leads/${id}`;
     case "INVOICE":
     case "PAYMENT":
-      return "/billing";
+      return "/payment-tracking";
     default:
       return "";
   }

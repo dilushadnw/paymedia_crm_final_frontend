@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { createProject, type ProjectRequest } from "../../services/projectLifecycleService";
@@ -21,9 +21,43 @@ const CreateProjectPage: React.FC = () => {
   useEffect(() => {
     getOrganizations(0, 200).then((res) => setOrganizations(res.content)).catch(() => undefined);
     getAgreements(0, 200).then((res) => setAgreements(res.content)).catch(() => undefined);
-    getPurchaseOrders(0, 200).then((res) => setPurchaseOrders(res.content)).catch(() => undefined);
     getUsers(0, 200).then((res) => setUsers(res.content)).catch(() => undefined);
   }, []);
+
+  const selectedAgreement = useMemo(
+    () => agreements.find((agreement) => agreement.id === form.agreementId),
+    [agreements, form.agreementId]
+  );
+
+  useEffect(() => {
+    const agreement = agreements.find((item) => item.id === form.agreementId);
+    if (!agreement) {
+      setPurchaseOrders([]);
+      return;
+    }
+
+    setForm((current) => ({
+      ...current,
+      organizationId: agreement.organizationId || current.organizationId,
+      purchaseOrderId: "",
+    }));
+
+    if (!agreement.organizationId && !agreement.opportunityId) {
+      setPurchaseOrders([]);
+      return;
+    }
+
+    getPurchaseOrders(
+      0,
+      200,
+      undefined,
+      undefined,
+      agreement.organizationId,
+      agreement.opportunityId
+    )
+      .then((res) => setPurchaseOrders(res.content))
+      .catch(() => setPurchaseOrders([]));
+  }, [agreements, form.agreementId]);
 
   const validate = () => {
     const nextErrors: Record<string, string> = {};
@@ -63,11 +97,22 @@ const CreateProjectPage: React.FC = () => {
     setErrors((current) => ({ ...current, [field]: "" }));
   };
 
+  const handleAgreementChange = (agreementId: string) => {
+    const agreement = agreements.find((item) => item.id === agreementId);
+    setForm((current) => ({
+      ...current,
+      agreementId,
+      organizationId: agreement?.organizationId || "",
+      purchaseOrderId: "",
+    }));
+    setErrors((current) => ({ ...current, agreementId: "", organizationId: "", purchaseOrderId: "" }));
+  };
+
   return (
     <DashboardLayout pageTitle="Create Project">
       <div className="mx-auto max-w-3xl rounded-2xl border border-white/5 bg-[#15171e] p-6">
         <h1 className="text-2xl font-bold text-white">Create Project</h1>
-        <p className="mt-1 text-sm text-gray-400">Create a project workspace from the accepted agreement and purchase order.</p>
+        <p className="mt-1 text-sm text-gray-400">Choose an agreement first; related organization and purchase orders will be matched automatically.</p>
         {message && <div className={`mt-4 rounded-xl px-4 py-3 text-sm ${message.type === "success" ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>{message.text}</div>}
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           <div>
@@ -83,29 +128,41 @@ const CreateProjectPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Organization</label>
-            <select value={form.organizationId} onChange={(e) => updateField("organizationId", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white">
-              <option value="">Select organization</option>
-              {organizations.map((org) => <option key={org.id} value={org.id}>{org.organizationName}</option>)}
-            </select>
-            <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.organizationId || ""}</div>
-          </div>
-
-          <div>
             <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Agreement</label>
-            <select value={form.agreementId} onChange={(e) => updateField("agreementId", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white">
+            <select value={form.agreementId} onChange={(e) => handleAgreementChange(e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white">
               <option value="">Select agreement</option>
-              {agreements.map((agreement) => <option key={agreement.id} value={agreement.id}>{agreement.agreementCode}</option>)}
+              {agreements.map((agreement) => (
+                <option key={agreement.id} value={agreement.id}>
+                  {agreement.agreementCode} - {agreement.agreementTitle}
+                  {agreement.opportunityName ? ` (${agreement.opportunityName})` : ""}
+                </option>
+              ))}
             </select>
             <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.agreementId || ""}</div>
           </div>
 
           <div>
+            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Organization</label>
+            <select value={form.organizationId} onChange={(e) => updateField("organizationId", e.target.value)} disabled={!!selectedAgreement?.organizationId} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white disabled:cursor-not-allowed disabled:opacity-70">
+              <option value="">Select organization</option>
+              {organizations.map((org) => <option key={org.id} value={org.id}>{org.organizationName}</option>)}
+            </select>
+            {selectedAgreement?.opportunityName && <p className="mt-1 text-xs text-teal-300">Matched from opportunity: {selectedAgreement.opportunityName}</p>}
+            <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.organizationId || ""}</div>
+          </div>
+
+          <div>
             <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Purchase Order</label>
             <select value={form.purchaseOrderId} onChange={(e) => updateField("purchaseOrderId", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white">
-              <option value="">Select purchase order</option>
-              {purchaseOrders.map((po) => <option key={po.id} value={po.id}>{po.purchaseOrderNumber}</option>)}
+              <option value="">{form.agreementId ? "Select matched purchase order" : "Select agreement first"}</option>
+              {purchaseOrders.map((po) => (
+                <option key={po.id} value={po.id}>
+                  {po.purchaseOrderNumber} - {po.title}
+                  {po.amount ? ` (${po.currency} ${po.amount.toLocaleString()})` : ""}
+                </option>
+              ))}
             </select>
+            {form.agreementId && purchaseOrders.length === 0 && <p className="mt-1 text-xs text-amber-300">No purchase orders matched this agreement's opportunity or organization.</p>}
             <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.purchaseOrderId || ""}</div>
           </div>
 
