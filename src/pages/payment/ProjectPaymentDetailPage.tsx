@@ -27,6 +27,7 @@ import {
   type MilestonePaymentStatus,
 } from "../../services/paymentMilestoneService";
 import { getProjectById, type ProjectResponse } from "../../services/projectLifecycleService";
+import { formatCurrency, normalizeCurrencyCode } from "../../utils/currency";
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 
@@ -85,12 +86,7 @@ const DELIVERABLE_OPTIONS = [
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
-const fmt = (val?: number, cur = "LKR") =>
-  new Intl.NumberFormat("en-LK", {
-    style: "currency",
-    currency: cur,
-    maximumFractionDigits: 0,
-  }).format(val ?? 0);
+const fmt = (val?: number, cur?: string) => formatCurrency(val, cur);
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -98,11 +94,12 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 interface InvoiceModalProps {
   milestone: PaymentMilestone;
+  currency: string;
   onClose: () => void;
   onUploaded: (updated: PaymentMilestone) => void;
 }
 
-const InvoiceModal: React.FC<InvoiceModalProps> = ({ milestone, onClose, onUploaded }) => {
+const InvoiceModal: React.FC<InvoiceModalProps> = ({ milestone, currency, onClose, onUploaded }) => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({
     invoiceNumber: milestone.invoiceNumber ?? "",
@@ -171,7 +168,7 @@ const InvoiceModal: React.FC<InvoiceModalProps> = ({ milestone, onClose, onUploa
 
           {/* Amount */}
           <div>
-            <label className="block text-xs font-medium text-gray-400 mb-1">Invoice Amount (LKR) *</label>
+            <label className="block text-xs font-medium text-gray-400 mb-1">Invoice Amount ({currency}) *</label>
             <input
               type="number"
               min={0}
@@ -244,11 +241,12 @@ const InvoiceModal: React.FC<InvoiceModalProps> = ({ milestone, onClose, onUploa
 
 interface AddMilestoneModalProps {
   projectId: string;
+  currency: string;
   onClose: () => void;
   onCreated: (m: PaymentMilestone) => void;
 }
 
-const AddMilestoneModal: React.FC<AddMilestoneModalProps> = ({ projectId, onClose, onCreated }) => {
+const AddMilestoneModal: React.FC<AddMilestoneModalProps> = ({ projectId, currency, onClose, onCreated }) => {
   const [form, setForm] = useState<Omit<PaymentMilestoneRequest, "projectId">>({
     milestoneName: "",
     deliverableName: "",
@@ -338,7 +336,7 @@ const AddMilestoneModal: React.FC<AddMilestoneModalProps> = ({ projectId, onClos
           {/* Amount + Due Date */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-gray-400 mb-1">Amount (LKR) *</label>
+              <label className="block text-xs font-medium text-gray-400 mb-1">Amount ({currency}) *</label>
               <input
                 type="number"
                 min={0}
@@ -544,6 +542,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
   const totalValue = project?.purchaseOrderAmount ?? milestones.reduce((sum, m) => sum + m.amount, 0);
   const totalInvoiced = milestones.reduce((sum, m) => sum + (m.invoiceAmount ?? 0), 0);
   const overdueMs = milestones.filter((m) => m.overdue || m.paymentStatus === "OVERDUE");
+  const projectCurrency = normalizeCurrencyCode(project?.purchaseOrderCurrency);
 
   // ── Loading skeleton ────────────────────────────────────────────────────────
   if (loading) {
@@ -659,11 +658,11 @@ const ProjectPaymentDetailPage: React.FC = () => {
           <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl bg-[#0f1117] p-4">
             <div className="text-center">
               <p className="text-xs text-gray-500">Total Value</p>
-              <p className="text-lg font-bold text-white mt-0.5">{fmt(totalValue)}</p>
+              <p className="text-lg font-bold text-white mt-0.5">{fmt(totalValue, projectCurrency)}</p>
             </div>
             <div className="text-center border-x border-white/5">
               <p className="text-xs text-gray-500">Total Invoiced</p>
-              <p className="text-lg font-bold text-teal-300 mt-0.5">{fmt(totalInvoiced)}</p>
+              <p className="text-lg font-bold text-teal-300 mt-0.5">{fmt(totalInvoiced, projectCurrency)}</p>
             </div>
             <div className="text-center">
               <p className="text-xs text-gray-500">Overdue Items</p>
@@ -744,7 +743,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
 
                       {/* Amount */}
                       <td className="px-5 py-4 text-right font-medium text-white">
-                        {fmt(m.amount)}
+                        {fmt(m.amount, projectCurrency)}
                       </td>
 
                       {/* Due date */}
@@ -780,7 +779,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
                                     year: "numeric",
                                   })
                                 : ""}{" "}
-                              · {fmt(m.invoiceAmount)}
+                              · {fmt(m.invoiceAmount, projectCurrency)}
                             </p>
                             {m.invoiceFileName && (
                               <button
@@ -851,10 +850,10 @@ const ProjectPaymentDetailPage: React.FC = () => {
                     <td colSpan={2} className="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                       Totals
                     </td>
-                    <td className="px-5 py-3 text-right font-bold text-white">{fmt(totalValue)}</td>
+                    <td className="px-5 py-3 text-right font-bold text-white">{fmt(totalValue, projectCurrency)}</td>
                     <td colSpan={2} />
                     <td className="px-5 py-3 text-xs text-teal-300 font-semibold">
-                      Invoiced: {fmt(totalInvoiced)}
+                      Invoiced: {fmt(totalInvoiced, projectCurrency)}
                     </td>
                     <td />
                   </tr>
@@ -869,6 +868,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
       {showAddModal && projectId && (
         <AddMilestoneModal
           projectId={projectId}
+          currency={projectCurrency}
           onClose={() => setShowAddModal(false)}
           onCreated={handleMilestoneCreated}
         />
@@ -877,6 +877,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
       {invoiceTarget && (
         <InvoiceModal
           milestone={invoiceTarget}
+          currency={projectCurrency}
           onClose={() => setInvoiceTarget(null)}
           onUploaded={handleInvoiceUploaded}
         />

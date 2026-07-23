@@ -32,6 +32,7 @@ export interface ProjectResponse {
   purchaseOrderId: string;
   purchaseOrderNumber?: string;
   purchaseOrderAmount?: number;
+  purchaseOrderCurrency?: string;
   projectManagerId?: string;
   projectManagerName?: string;
   startDate?: string;

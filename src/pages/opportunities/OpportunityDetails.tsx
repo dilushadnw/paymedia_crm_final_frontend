@@ -28,6 +28,7 @@ import {
   type ProposalResponse,
   type ProposalStatus
 } from "../../services/proposalService";
+import { formatCompactCurrency } from "../../utils/currency";
 
 // ── Proposal Status Badge Config ──────────────────────────────────────────────
 const PROPOSAL_STATUS_CONFIG: Record<ProposalStatus, { label: string; dot: string; bg: string; border: string }> = {
@@ -71,11 +72,9 @@ const STAGE_ORDER: Record<OpportunityStage, number> = {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const formatValue = (val?: number) => {
+const formatValue = (val?: number, currency?: string) => {
   if (val == null) return "—";
-  if (val >= 1_000_000) return `$${(val / 1_000_000).toFixed(1)}M`;
-  if (val >= 1_000)     return `$${(val / 1_000).toFixed(0)}K`;
-  return `$${val.toLocaleString()}`;
+  return formatCompactCurrency(val, currency);
 };
 
 const daysUntil = (dateStr?: string): number | null => {
@@ -306,7 +305,7 @@ const OpportunityDetails: React.FC = () => {
               Target Value
             </p>
             <p className="text-5xl font-extrabold text-teal-700 leading-none mb-2">
-              {formatValue(opp.targetValue)}
+              {formatValue(opp.targetValue, opp.currency)}
             </p>
             <div className="h-1 w-16 bg-teal-600 rounded-full mt-4" />
           </div>
@@ -441,7 +440,7 @@ const OpportunityDetails: React.FC = () => {
                         <ProposalStatusBadge status={p.status} />
                       </td>
                       <td className="px-5 py-4 text-sm font-bold text-gray-200 text-right">
-                        {formatValue(p.totalValue)}
+                        {formatValue(p.totalValue, p.currency)}
                       </td>
                     </tr>
                   ))

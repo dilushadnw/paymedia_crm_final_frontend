@@ -1,9 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Send } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { getChangeRequest, type ChangeRequest } from "../../services/changeRequestService";
-import { dispatchInvoice } from "../../services/billingService";
 
 const currency = (value?: number) => new Intl.NumberFormat("en-LK", { style: "currency", currency: "LKR", maximumFractionDigits: 2 }).format(value ?? 0);
 
@@ -24,19 +22,6 @@ const ChangeRequestInvoicePreviewPage: React.FC = () => {
     const tax = Math.max(0, subtotal) * 0.15;
     return { subtotal, tax, nbt: Math.max(0, subtotal) * 0.02, total: subtotal + tax + Math.max(0, subtotal) * 0.02 };
   }, [subtotal]);
-
-  const dispatch = async () => {
-    if (!revision?.revisedInvoiceId) {
-      setToast("Approve the change request first to generate a revised invoice.");
-      return;
-    }
-    try {
-      await dispatchInvoice(revision.revisedInvoiceId);
-      setToast("Revised invoice dispatched to the client portal.");
-    } catch (error: any) {
-      setToast(error?.response?.data?.message ?? "Failed to dispatch revised invoice.");
-    }
-  };
 
   return (
     <DashboardLayout pageTitle="Updated Invoice Preview">
@@ -69,13 +54,13 @@ const ChangeRequestInvoicePreviewPage: React.FC = () => {
           </div>
         </div>
         <div className="rounded-xl border border-white/10 bg-[#15171e] p-5">
-          <h2 className="text-lg font-bold text-white">Billing Workbench</h2>
+          <h2 className="text-lg font-bold text-white">Invoice Notes</h2>
           <p className="mt-1 text-sm text-gray-400">Verify revised invoice metadata before dispatching to the client portal.</p>
           <Field label="Billing Cycle Start"><input className="input" type="date" /></Field>
           <Field label="Billing Cycle End"><input className="input" type="date" /></Field>
           <Field label="Payment Due Date"><input className="input" type="date" /></Field>
           <Field label="Internal Memo"><textarea className="input min-h-28 resize-none" value={memo} onChange={(e) => setMemo(e.target.value)} /></Field>
-          <div className="mt-8 flex justify-end border-t border-white/10 pt-4"><button onClick={dispatch} className="btn-primary">Approve & Dispatch Invoice <Send size={15} /></button></div>
+          <p className="mt-8 border-t border-white/10 pt-4 text-sm text-gray-400">Dispatch is handled outside the removed billing tracker workflow.</p>
         </div>
       </div>
       {toast && <div className="fixed bottom-6 right-6 rounded-lg border border-teal-500/30 bg-teal-500/10 px-4 py-3 text-sm font-semibold text-teal-200">{toast}</div>}

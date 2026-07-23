@@ -46,7 +46,7 @@ const routeForNotification = (notification: NotificationItem) => {
     case "INVOICE":
     case "PAYMENT":
     case "BILLING":
-      return "/billing";
+      return "/payment-tracking";
     case "TICKET":
     case "SUPPORT_TICKET":
       return `/support-tickets/${id}`;

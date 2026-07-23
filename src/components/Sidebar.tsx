@@ -18,7 +18,6 @@ import {
   Rocket,
   LifeBuoy,
   BarChart3,
-  Wallet,
   LineChart,
 } from "lucide-react";
 
@@ -65,7 +64,6 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Agreement & Contract", to: "/agreements",      icon: <FileCheck2 size={17} /> },
       { label: "Purchase Order",       to: "/purchase-orders", icon: <ClipboardList size={17} /> },
       { label: "Payment Tracking",     to: "/payment-tracking",icon: <LineChart size={17} /> },
-      { label: "Billing Tracker",      to: "/billing",         icon: <Wallet size={17} /> },
     ],
   },
   {
