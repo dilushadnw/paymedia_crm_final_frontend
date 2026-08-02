@@ -81,6 +81,10 @@ const ReportsPage = lazy(() => import("./pages/reports/ReportsPage"));
 const ResourceManagementPage = lazy(() => import("./pages/resource/ResourceManagementPage"));
 const CreateResourcePage = lazy(() => import("./pages/resource/CreateResourcePage"));
 
+const RiskManagementPage = lazy(() => import("./pages/risk/RiskManagementPage"));
+const CreateRiskPage = lazy(() => import("./pages/risk/CreateRiskPage"));
+const RiskDetailsPage = lazy(() => import("./pages/risk/RiskDetailsPage"));
+
 function App() {
   return (
     <AuthProvider>
@@ -605,6 +609,32 @@ function App() {
             element={
               <ProtectedRoute>
                 <CreateResourcePage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ── Risk Management routes ──────────────────────────────── */}
+          <Route
+            path="/risk-management"
+            element={
+              <ProtectedRoute>
+                <RiskManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/risks/new"
+            element={
+              <ProtectedRoute>
+                <CreateRiskPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/risks/:id"
+            element={
+              <ProtectedRoute>
+                <RiskDetailsPage />
               </ProtectedRoute>
             }
           />

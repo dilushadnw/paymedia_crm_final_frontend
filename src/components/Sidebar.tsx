@@ -20,6 +20,7 @@ import {
   BarChart3,
   LineChart,
   UserCheck,
+  ShieldAlert,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -73,6 +74,7 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Project Lifecycle",   to: "/projects",            icon: <Rocket size={17} /> },
       { label: "Change Requests",     to: "/change-requests",     icon: <GitPullRequestArrow size={17} /> },
       { label: "Resource Management", to: "/resource-management", icon: <UserCheck size={17} /> },
+      { label: "Risk Management",     to: "/risk-management",     icon: <ShieldAlert size={17} /> },
     ],
   },
   {

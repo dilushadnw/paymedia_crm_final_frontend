@@ -53,6 +53,7 @@ export const MODULE_VIEW: Record<string, Permission[]> = {
   projects: [PERMISSIONS.PROJECT_VIEW, PERMISSIONS.MANAGE_PROJECTS],
   changeRequests: [PERMISSIONS.PROJECT_VIEW, PERMISSIONS.MANAGE_PROJECTS, PERMISSIONS.BILLING_VIEW],
   resources: [PERMISSIONS.RESOURCE_VIEW, PERMISSIONS.MANAGE_RESOURCES],
+  risks: [PERMISSIONS.RESOURCE_VIEW, PERMISSIONS.MANAGE_RESOURCES],
   users: [PERMISSIONS.MANAGE_USERS],
   roles: [PERMISSIONS.MANAGE_ROLES],
 };
@@ -68,6 +69,7 @@ export const MODULE_CREATE: Record<string, Permission[]> = {
   projects: [PERMISSIONS.PROJECT_CREATE, PERMISSIONS.MANAGE_PROJECTS],
   changeRequests: [PERMISSIONS.PROJECT_CREATE, PERMISSIONS.MANAGE_PROJECTS],
   resources: [PERMISSIONS.RESOURCE_CREATE, PERMISSIONS.MANAGE_RESOURCES],
+  risks: [PERMISSIONS.RESOURCE_CREATE, PERMISSIONS.MANAGE_RESOURCES],
 };
 
 /** Route path prefix → view permissions (any one grants access). */
@@ -84,6 +86,7 @@ export const ROUTE_VIEW_PERMISSIONS: Record<string, Permission[]> = {
   "/projects": MODULE_VIEW.projects,
   "/change-requests": MODULE_VIEW.changeRequests,
   "/resource-management": MODULE_VIEW.resources,
+  "/risk-management": MODULE_VIEW.risks,
   "/users": MODULE_VIEW.users,
   "/roles": MODULE_VIEW.roles,
 };
@@ -101,6 +104,7 @@ export const NAV_ITEM_PERMISSIONS: Record<string, Permission[]> = {
   "/projects": MODULE_VIEW.projects,
   "/change-requests": MODULE_VIEW.changeRequests,
   "/resource-management": MODULE_VIEW.resources,
+  "/risk-management": MODULE_VIEW.risks,
   "/agreements": MODULE_VIEW.agreements,
   "/users": MODULE_VIEW.users,
   "/roles": MODULE_VIEW.roles,
