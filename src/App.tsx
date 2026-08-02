@@ -78,6 +78,9 @@ const NotificationInboxPage = lazy(() => import("./pages/notifications/Notificat
 const NotificationSettingsPage = lazy(() => import("./pages/notifications/NotificationSettingsPage"));
 const ReportsPage = lazy(() => import("./pages/reports/ReportsPage"));
 
+const ResourceManagementPage = lazy(() => import("./pages/resource/ResourceManagementPage"));
+const CreateResourcePage = lazy(() => import("./pages/resource/CreateResourcePage"));
+
 function App() {
   return (
     <AuthProvider>
@@ -584,6 +587,24 @@ function App() {
             element={
               <ProtectedRoute>
                 <ReportsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ── Resource Management route ──────────────────────────────── */}
+          <Route
+            path="/resource-management"
+            element={
+              <ProtectedRoute>
+                <ResourceManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/resources/new"
+            element={
+              <ProtectedRoute>
+                <CreateResourcePage />
               </ProtectedRoute>
             }
           />

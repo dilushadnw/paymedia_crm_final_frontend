@@ -19,6 +19,7 @@ import {
   LifeBuoy,
   BarChart3,
   LineChart,
+  UserCheck,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -69,8 +70,9 @@ const NAV_GROUPS: NavGroup[] = [
   {
     heading: "Project Delivery",
     items: [
-      { label: "Project Lifecycle", to: "/projects",        icon: <Rocket size={17} /> },
-      { label: "Change Requests",   to: "/change-requests", icon: <GitPullRequestArrow size={17} /> },
+      { label: "Project Lifecycle",   to: "/projects",            icon: <Rocket size={17} /> },
+      { label: "Change Requests",     to: "/change-requests",     icon: <GitPullRequestArrow size={17} /> },
+      { label: "Resource Management", to: "/resource-management", icon: <UserCheck size={17} /> },
     ],
   },
   {

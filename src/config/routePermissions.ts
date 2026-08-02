@@ -16,6 +16,7 @@ export const PERMISSIONS = {
   MANAGE_BILLING: "MANAGE_BILLING",
   MANAGE_PROJECTS: "MANAGE_PROJECTS",
   MANAGE_CLIENT_ONBOARDINGS: "MANAGE_CLIENT_ONBOARDINGS",
+  MANAGE_RESOURCES: "MANAGE_RESOURCES",
   VIEW_ANALYTICS: "VIEW_ANALYTICS",
   PROJECT_VIEW: "PROJECT_VIEW",
   PROJECT_CREATE: "PROJECT_CREATE",
@@ -29,6 +30,11 @@ export const PERMISSIONS = {
   BILLING_VIEW: "BILLING_VIEW",
   BILLING_CREATE: "BILLING_CREATE",
   BILLING_UPDATE: "BILLING_UPDATE",
+  RESOURCE_VIEW: "RESOURCE_VIEW",
+  RESOURCE_CREATE: "RESOURCE_CREATE",
+  RESOURCE_UPDATE: "RESOURCE_UPDATE",
+  RESOURCE_ALLOCATE: "RESOURCE_ALLOCATE",
+  RESOURCE_APPROVE: "RESOURCE_APPROVE",
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -46,6 +52,7 @@ export const MODULE_VIEW: Record<string, Permission[]> = {
   clientOnboarding: [PERMISSIONS.CLIENT_ONBOARDING_VIEW, PERMISSIONS.MANAGE_CLIENT_ONBOARDINGS],
   projects: [PERMISSIONS.PROJECT_VIEW, PERMISSIONS.MANAGE_PROJECTS],
   changeRequests: [PERMISSIONS.PROJECT_VIEW, PERMISSIONS.MANAGE_PROJECTS, PERMISSIONS.BILLING_VIEW],
+  resources: [PERMISSIONS.RESOURCE_VIEW, PERMISSIONS.MANAGE_RESOURCES],
   users: [PERMISSIONS.MANAGE_USERS],
   roles: [PERMISSIONS.MANAGE_ROLES],
 };
@@ -60,6 +67,7 @@ export const MODULE_CREATE: Record<string, Permission[]> = {
   clientOnboarding: [PERMISSIONS.CLIENT_ONBOARDING_CREATE, PERMISSIONS.MANAGE_CLIENT_ONBOARDINGS],
   projects: [PERMISSIONS.PROJECT_CREATE, PERMISSIONS.MANAGE_PROJECTS],
   changeRequests: [PERMISSIONS.PROJECT_CREATE, PERMISSIONS.MANAGE_PROJECTS],
+  resources: [PERMISSIONS.RESOURCE_CREATE, PERMISSIONS.MANAGE_RESOURCES],
 };
 
 /** Route path prefix → view permissions (any one grants access). */
@@ -75,6 +83,7 @@ export const ROUTE_VIEW_PERMISSIONS: Record<string, Permission[]> = {
   "/client-onboardings": MODULE_VIEW.clientOnboarding,
   "/projects": MODULE_VIEW.projects,
   "/change-requests": MODULE_VIEW.changeRequests,
+  "/resource-management": MODULE_VIEW.resources,
   "/users": MODULE_VIEW.users,
   "/roles": MODULE_VIEW.roles,
 };
@@ -91,6 +100,7 @@ export const NAV_ITEM_PERMISSIONS: Record<string, Permission[]> = {
   "/client-onboardings": MODULE_VIEW.clientOnboarding,
   "/projects": MODULE_VIEW.projects,
   "/change-requests": MODULE_VIEW.changeRequests,
+  "/resource-management": MODULE_VIEW.resources,
   "/agreements": MODULE_VIEW.agreements,
   "/users": MODULE_VIEW.users,
   "/roles": MODULE_VIEW.roles,
@@ -108,6 +118,7 @@ export const LANDING_ROUTES: { path: string; permissions: Permission[] }[] = [
   { path: "/client-onboardings", permissions: MODULE_VIEW.clientOnboarding },
   { path: "/projects", permissions: MODULE_VIEW.projects },
   { path: "/change-requests", permissions: MODULE_VIEW.changeRequests },
+  { path: "/resource-management", permissions: MODULE_VIEW.resources },
   { path: "/agreements", permissions: MODULE_VIEW.agreements },
   { path: "/users", permissions: MODULE_VIEW.users },
   { path: "/roles", permissions: MODULE_VIEW.roles },
@@ -127,6 +138,7 @@ export const MODULE_UPDATE: Record<string, Permission[]> = {
   purchaseOrders: [PERMISSIONS.PURCHASE_ORDER_UPDATE, PERMISSIONS.MANAGE_PURCHASE_ORDERS],
   clientOnboarding: [PERMISSIONS.CLIENT_ONBOARDING_UPDATE, PERMISSIONS.MANAGE_CLIENT_ONBOARDINGS],
   projects: [PERMISSIONS.PROJECT_UPDATE, PERMISSIONS.MANAGE_PROJECTS],
+  resources: [PERMISSIONS.RESOURCE_UPDATE, PERMISSIONS.MANAGE_RESOURCES],
 };
 
 /** Exact or prefix paths that require create/update permissions instead of view. */
@@ -139,6 +151,7 @@ export const ROUTE_MUTATION_PERMISSIONS: Record<string, Permission[]> = {
   "/client-onboardings/new": MODULE_CREATE.clientOnboarding,
   "/projects/new": MODULE_CREATE.projects,
   "/change-requests/new": MODULE_CREATE.changeRequests,
+  "/resources/new": MODULE_CREATE.resources,
 };
 
 /** Resolve permissions for a route path (supports nested paths and mutation routes). */
@@ -159,9 +172,6 @@ export const getRoutePermissions = (pathname: string): Permission[] | undefined 
     return MODULE_UPDATE.clientOnboarding;
   }
   if (/^\/projects\/[^/]+\/edit$/.test(pathname)) {
-    return MODULE_UPDATE.projects;
-  }
-  if (/^\/projects\/[^/]+\/upload$/.test(pathname)) {
     return MODULE_UPDATE.projects;
   }
 
