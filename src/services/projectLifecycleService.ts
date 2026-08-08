@@ -10,6 +10,7 @@ export interface ProjectSummaryResponse {
   projectNumber: string;
   projectName: string;
   organizationName?: string;
+  organizationId?: string;
   clientOnboardingNumber?: string;
   purchaseOrderNumber?: string;
   projectManagerName?: string;
@@ -25,11 +26,14 @@ export interface ProjectResponse {
   projectName: string;
   organizationId: string;
   organizationName?: string;
+  opportunityId?: string;
+  opportunityName?: string;
+  proposalId?: string;
   clientOnboardingId?: string;
   clientOnboardingNumber?: string;
-  agreementId: string;
+  agreementId?: string;
   agreementCode?: string;
-  purchaseOrderId: string;
+  purchaseOrderId?: string;
   purchaseOrderNumber?: string;
   purchaseOrderAmount?: number;
   purchaseOrderCurrency?: string;
@@ -49,9 +53,11 @@ export interface ProjectRequest {
   projectNumber: string;
   projectName: string;
   organizationId: string;
+  opportunityId: string;
+  proposalId?: string;           // set when created from a Won proposal
   clientOnboardingId?: string;
-  agreementId: string;
-  purchaseOrderId: string;
+  agreementId?: string;
+  purchaseOrderId?: string;
   projectManagerId?: string;
   startDate?: string;
   targetCompletionDate?: string;
@@ -140,6 +146,16 @@ export const updateProject = async (id: string, data: ProjectRequest): Promise<P
 
 export const archiveProject = async (id: string): Promise<ProjectResponse> => {
   const response = await axiosInstance.patch(`/api/projects/${id}/archive`);
+  return response.data.data;
+};
+
+/** Attach (or replace) an Agreement and/or Purchase Order on an existing project.
+ *  Sends a partial PUT – only the provided fields are updated. */
+export const attachLegalDocuments = async (
+  id: string,
+  data: { agreementId?: string; purchaseOrderId?: string }
+): Promise<ProjectResponse> => {
+  const response = await axiosInstance.put(`/api/projects/${id}`, data);
   return response.data.data;
 };
 

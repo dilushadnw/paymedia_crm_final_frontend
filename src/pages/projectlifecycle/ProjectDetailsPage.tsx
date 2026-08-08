@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { FolderOpen, Eye, AlertTriangle } from "lucide-react";
+import { FolderOpen, Eye, AlertTriangle, Link2, CheckCircle, FileText, Plus } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
   archiveProject,
@@ -95,7 +95,53 @@ const ProjectDetailsPage: React.FC = () => {
             <h1 className="text-2xl font-bold text-white">{project.projectName}</h1>
             <p className="text-sm text-gray-400">{project.projectNumber}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Agreement section */}
+            {project.agreementId ? (
+              <button
+                onClick={() => navigate(`/agreements/${project.agreementId}`)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-2 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/10"
+              >
+                <CheckCircle size={14} className="text-emerald-400" />
+                Agreement: {project.agreementCode || "View"}
+              </button>
+            ) : (
+              <button
+                onClick={() =>
+                  navigate("/agreements/new", {
+                    state: { projectId: project.id, organizationId: project.organizationId },
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0f766e]"
+              >
+                <Plus size={14} />
+                Create Agreement
+              </button>
+            )}
+
+            {/* PO section */}
+            {project.purchaseOrderId ? (
+              <button
+                onClick={() => navigate(`/purchase-orders/${project.purchaseOrderId}`)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-2 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/10"
+              >
+                <CheckCircle size={14} className="text-emerald-400" />
+                PO: {project.purchaseOrderNumber || "View"}
+              </button>
+            ) : (
+              <button
+                onClick={() =>
+                  navigate("/purchase-orders/new", {
+                    state: { projectId: project.id, organizationId: project.organizationId },
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0f766e]"
+              >
+                <Plus size={14} />
+                Create Purchase Order
+              </button>
+            )}
+
             <button
               onClick={() => navigate(`/projects/${project.id}/edit`)}
               className="rounded-xl border border-white/10 px-4 py-2 text-sm text-white transition hover:bg-white/5"
@@ -126,8 +172,34 @@ const ProjectDetailsPage: React.FC = () => {
 
         {/* Project info */}
         <div className="rounded-2xl border border-white/5 bg-[#15171e] p-6">
-          <p className="text-sm text-gray-400">Status: <span className="text-white font-medium">{project.status}</span></p>
+          <p className="text-sm text-gray-400">
+            Status: <span className="text-white font-medium">{project.status}</span>
+          </p>
           <p className="mt-2 text-sm text-gray-300">{project.description || "No description provided."}</p>
+
+          {/* Current legal doc status */}
+          <div className="mt-4 flex flex-wrap gap-4">
+            <div className="flex items-center gap-2 text-xs">
+              {project.agreementId ? (
+                <CheckCircle size={14} className="text-emerald-400" />
+              ) : (
+                <Link2 size={14} className="text-amber-400" />
+              )}
+              <span className={project.agreementId ? "text-emerald-300" : "text-amber-300"}>
+                Agreement: {project.agreementCode || (project.agreementId ? project.agreementId : "Not linked")}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-xs">
+              {project.purchaseOrderId ? (
+                <CheckCircle size={14} className="text-emerald-400" />
+              ) : (
+                <Link2 size={14} className="text-amber-400" />
+              )}
+              <span className={project.purchaseOrderId ? "text-emerald-300" : "text-amber-300"}>
+                Purchase Order: {project.purchaseOrderNumber || (project.purchaseOrderId ? project.purchaseOrderId : "Not linked")}
+              </span>
+            </div>
+          </div>
         </div>
 
         {/* Documents */}

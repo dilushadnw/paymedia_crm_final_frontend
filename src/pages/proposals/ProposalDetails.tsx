@@ -8,6 +8,7 @@ import {
   Trophy,
   XCircle,
   GitBranch,
+  FolderPlus,
   FileText,
   AlertTriangle,
   Check,
@@ -200,13 +201,33 @@ const ProposalDetails: React.FC = () => {
             )}
             
             {proposal.status === 'WON' && (
-              <button
-                onClick={() => navigate(`/agreements/new?proposalId=${proposal.id}&opportunityId=${proposal.opportunityId}`)}
-                className="flex items-center gap-2 px-4 py-2.5 bg-[#0d9488] hover:bg-[#0f766e] text-white rounded-xl text-sm font-semibold transition shadow-lg shadow-teal-900/20"
-              >
-                <GitBranch size={16} />
-                Convert to Agreement
-              </button>
+              <>
+                <button
+                  onClick={() => navigate(`/agreements/new?proposalId=${proposal.id}&opportunityId=${proposal.opportunityId}`)}
+                  className="flex items-center gap-2 px-4 py-2.5 bg-[#0d9488] hover:bg-[#0f766e] text-white rounded-xl text-sm font-semibold transition shadow-lg shadow-teal-900/20"
+                >
+                  <GitBranch size={16} />
+                  Convert to Agreement
+                </button>
+
+                <button
+                  onClick={() =>
+                    navigate("/projects/new", {
+                      state: {
+                        opportunityId: proposal.opportunityId,
+                        organizationId: proposal.organizationId ?? "",
+                        proposalId: proposal.id,
+                        opportunityName: proposal.opportunityName ?? "",
+                        organizationName: proposal.organizationName ?? "",
+                      },
+                    })
+                  }
+                  className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition shadow-lg shadow-emerald-900/20"
+                >
+                  <FolderPlus size={16} />
+                  Create Project
+                </button>
+              </>
             )}
           </div>
         </div>

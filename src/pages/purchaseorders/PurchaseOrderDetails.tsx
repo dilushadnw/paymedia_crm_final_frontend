@@ -342,7 +342,7 @@ const PurchaseOrderDetails: React.FC = () => {
               <p className="mt-1 text-sm text-gray-300 font-medium">{po.title}</p>
               <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-400">
                 {po.organizationName && <span>🏢 {po.organizationName}</span>}
-                {po.opportunityName && <span>🎯 {po.opportunityName}</span>}
+                {po.projectName ? <span>📁 {po.projectName}</span> : po.opportunityName ? <span>🎯 {po.opportunityName}</span> : null}
                 {remainingDays !== null && po.status !== "CONVERTED" && po.status !== "EXPIRED" && (
                   <span className={`inline-flex items-center gap-1 ${remainingDays < 7 ? "text-rose-400" : remainingDays < 30 ? "text-amber-400" : ""}`}>
                     <CalendarClock size={13} />
@@ -446,7 +446,11 @@ const PurchaseOrderDetails: React.FC = () => {
           <MetaField label="Expiry Date" value={formatDate(po.expiryDate)} />
           <MetaField label="Received Date" value={formatDate(po.receivedDate)} />
           <MetaField label="Organization" value={po.organizationName ?? "—"} />
-          <MetaField label="Opportunity" value={po.opportunityName ?? "—"} />
+          {po.projectId ? (
+            <MetaField label="Project" value={po.projectName ?? "—"} />
+          ) : (
+            <MetaField label="Opportunity" value={po.opportunityName ?? "—"} />
+          )}
           <MetaField label="Source Proposal" value={po.proposalCode ?? "—"} />
           {po.approvedByName && <MetaField label="Approved By" value={po.approvedByName} />}
           {po.approvedDate && <MetaField label="Approved Date" value={formatDate(po.approvedDate)} />}
