@@ -246,18 +246,35 @@ const AgreementDetails: React.FC = () => {
         </div>
 
         <div className="rounded-2xl border border-white/5 bg-[#15171e] p-4">
-          <p className="text-xs uppercase tracking-widest text-gray-500">Associated Opportunity</p>
-          {agreement.opportunityId ? (
-            <button
-              type="button"
-              onClick={() => navigate(`/opportunities/${agreement.opportunityId}`)}
-              className="mt-2 inline-flex items-center gap-2 rounded-lg border border-teal-500/30 bg-teal-500/10 px-3 py-2 text-sm font-semibold text-teal-200 transition hover:bg-teal-500/15"
-            >
-              {agreement.opportunityName || "View Opportunity"}
-              <ExternalLink size={14} />
-            </button>
+          {agreement.projectId ? (
+            <>
+              <p className="text-xs uppercase tracking-widest text-gray-500">Associated Project</p>
+              <button
+                type="button"
+                onClick={() => navigate(`/projects/${agreement.projectId}`)}
+                className="mt-2 inline-flex items-center gap-2 rounded-lg border border-teal-500/30 bg-teal-500/10 px-3 py-2 text-sm font-semibold text-teal-200 transition hover:bg-teal-500/15"
+              >
+                {agreement.projectName || "View Project"}
+                <ExternalLink size={14} />
+              </button>
+            </>
+          ) : agreement.opportunityId ? (
+            <>
+              <p className="text-xs uppercase tracking-widest text-gray-500">Associated Opportunity</p>
+              <button
+                type="button"
+                onClick={() => navigate(`/opportunities/${agreement.opportunityId}`)}
+                className="mt-2 inline-flex items-center gap-2 rounded-lg border border-teal-500/30 bg-teal-500/10 px-3 py-2 text-sm font-semibold text-teal-200 transition hover:bg-teal-500/15"
+              >
+                {agreement.opportunityName || "View Opportunity"}
+                <ExternalLink size={14} />
+              </button>
+            </>
           ) : (
-            <p className="mt-2 text-sm text-gray-400">No opportunity is linked to this agreement.</p>
+            <>
+              <p className="text-xs uppercase tracking-widest text-gray-500">Associated Project / Opportunity</p>
+              <p className="mt-2 text-sm text-gray-400">No project or opportunity is linked to this agreement.</p>
+            </>
           )}
         </div>
 

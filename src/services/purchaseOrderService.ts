@@ -15,6 +15,8 @@ export interface PurchaseOrderSummaryResponse {
   title: string;
   organizationName?: string;
   opportunityName?: string;
+  projectId?: string;
+  projectName?: string;
   amount: number;
   currency: string;
   issueDate?: string;
@@ -31,6 +33,8 @@ export interface PurchaseOrderResponse {
   opportunityName?: string;
   organizationId?: string;
   organizationName?: string;
+  projectId?: string;
+  projectName?: string;
   title: string;
   description?: string;
   amount: number;
@@ -72,6 +76,7 @@ export interface PurchaseOrderCreateRequest {
   proposalId?: string;
   opportunityId?: string;
   organizationId?: string;
+  projectId?: string;
   customerRemarks?: string;
   internalRemarks?: string;
 }

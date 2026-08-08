@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { AlertCircle, CloudUpload, FileText, X } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
@@ -8,16 +8,19 @@ import {
   type PurchaseOrderCreateRequest,
 } from "../../services/purchaseOrderService";
 import { getOrganizations, type OrganizationResponse } from "../../services/organizationService";
-import { getOpportunities, type OpportunityResponse } from "../../services/opportunityService";
+import { getProjects, type ProjectSummaryResponse } from "../../services/projectLifecycleService";
 import { getProposalById, type ProposalResponse } from "../../services/proposalService";
 
 const MAX_FILE_SIZE_MB = 25;
 
 const CreatePurchaseOrderPage: React.FC = () => {
   const navigate    = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const proposalId        = searchParams.get("proposalId") || "";
-  const opportunityIdParam = searchParams.get("opportunityId") || "";
+  const searchProjectId = searchParams.get("projectId") || "";
+  const stateProjectId = location.state?.projectId || "";
+  const initialProjectId = stateProjectId || searchProjectId;
   const organizationIdParam = searchParams.get("organizationId") || "";
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -27,7 +30,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
   const [error, setError]       = useState<string | null>(null);
 
   const [proposal, setProposal]           = useState<ProposalResponse | null>(null);
-  const [opportunities, setOpportunities] = useState<OpportunityResponse[]>([]);
+  const [projects, setProjects]           = useState<ProjectSummaryResponse[]>([]);
   const [organizations, setOrganizations] = useState<OrganizationResponse[]>([]);
 
   const [form, setForm] = useState({
@@ -38,18 +41,31 @@ const CreatePurchaseOrderPage: React.FC = () => {
     issueDate: "",
     expiryDate: "",
     receivedDate: "",
-    opportunityId: opportunityIdParam,
+    projectId: initialProjectId,
     organizationId: organizationIdParam,
     customerRemarks: "",
     internalRemarks: "",
   });
 
   useEffect(() => {
-    getOpportunities(0, 200)
-      .then((res) => setOpportunities(res.content.filter((opportunity) => opportunity.stage === "CLOSED_WON")))
+    getProjects(0, 200, undefined, undefined, undefined, undefined, true)
+      .then((res) => {
+        if (res && Array.isArray(res.content)) {
+          setProjects(res.content);
+          if (initialProjectId) {
+            const matchedProj = res.content.find((p) => p.id === initialProjectId);
+            if (matchedProj) {
+              setForm((current) => ({
+                ...current,
+                organizationId: matchedProj.organizationId || current.organizationId,
+              }));
+            }
+          }
+        }
+      })
       .catch(() => undefined);
     getOrganizations(0, 200).then((res) => setOrganizations(res.content)).catch(() => undefined);
-  }, []);
+  }, [initialProjectId]);
 
   useEffect(() => {
     if (!proposalId) return;
@@ -59,7 +75,6 @@ const CreatePurchaseOrderPage: React.FC = () => {
         setForm((f) => ({
           ...f,
           title: f.title || `PO for ${data.proposalName}`,
-          opportunityId: data.opportunityId || f.opportunityId,
         }));
       })
       .catch(() => setError("Failed to load linked proposal details."));
@@ -114,7 +129,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
         expiryDate:       form.expiryDate || undefined,
         receivedDate:     form.receivedDate || undefined,
         proposalId:       proposalId || undefined,
-        opportunityId:    form.opportunityId || undefined,
+        projectId:        form.projectId || undefined,
         organizationId:   form.organizationId || undefined,
         customerRemarks:  form.customerRemarks.trim() || undefined,
         internalRemarks:  form.internalRemarks.trim() || undefined,
@@ -238,29 +253,29 @@ const CreatePurchaseOrderPage: React.FC = () => {
               />
             </div>
 
-            {/* Opportunity */}
+            {/* Project */}
             <div className="md:col-span-2">
-              <label className="mb-2 block text-sm font-semibold text-gray-300">Link to Opportunity</label>
+              <label className="mb-2 block text-sm font-semibold text-gray-300">Link to Project</label>
               <select
-                id="select-po-opportunity"
-                value={form.opportunityId}
+                id="select-po-project"
+                value={form.projectId}
                 onChange={(e) => {
-                  const opportunity = opportunities.find((item) => item.id === e.target.value);
+                  const project = projects.find((item) => item.id === e.target.value);
                   setForm({
                     ...form,
-                    opportunityId: e.target.value,
-                    organizationId: opportunity?.organizationId || form.organizationId,
+                    projectId: e.target.value,
+                    organizationId: project?.organizationId || form.organizationId,
                   });
                 }}
-                disabled={!!proposalId || !!opportunityIdParam}
+                disabled={!!proposalId || !!initialProjectId}
                 className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <option value="">
-                  {opportunities.length === 0 ? "No won opportunities available" : "Select a won opportunity"}
+                  {projects.length === 0 ? "No active projects available" : "Select a project"}
                 </option>
-                {opportunities.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.opportunityName}{o.organizationName ? ` — ${o.organizationName}` : ""}
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.projectName}{p.projectNumber ? ` (${p.projectNumber})` : ""}
                   </option>
                 ))}
               </select>

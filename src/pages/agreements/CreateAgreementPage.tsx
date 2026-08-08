@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { AlertCircle, CheckCircle2, CloudUpload, FileText, X } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import { createAgreement, getWonOpportunities, type AgreementCreateRequest, type AgreementStatus, type AgreementType } from "../../services/agreementService";
+import { createAgreement, type AgreementCreateRequest, type AgreementStatus, type AgreementType } from "../../services/agreementService";
 
-import { type OpportunityResponse } from "../../services/opportunityService";
+import { getProjects, type ProjectSummaryResponse } from "../../services/projectLifecycleService";
 import { getProposalById, type ProposalResponse } from "../../services/proposalService";
 
 const MAX_FILE_SIZE_MB = 25;
@@ -25,9 +25,12 @@ const AGREEMENT_STATUSES: Array<{ value: AgreementStatus; label: string }> = [
 
 const CreateAgreementPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const proposalId = searchParams.get("proposalId") || "";
-  const opportunityIdParam = searchParams.get("opportunityId") || "";
+  const searchProjectId = searchParams.get("projectId") || "";
+  const stateProjectId = location.state?.projectId || "";
+  const initialProjectId = stateProjectId || searchProjectId;
 
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -35,14 +38,13 @@ const CreateAgreementPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [proposal, setProposal] = useState<ProposalResponse | null>(null);
-  const [opportunities, setOpportunities] = useState<OpportunityResponse[]>([]);
-
+  const [projects, setProjects] = useState<ProjectSummaryResponse[]>([]);
 
   const [form, setForm] = useState({
     agreementTitle: "",
     agreementType: "MSA" as AgreementType,
     status: "DRAFT" as AgreementStatus,
-    opportunityId: opportunityIdParam,
+    projectId: initialProjectId,
     organizationId: "",
     effectiveDate: "",
     expirationDate: "",
@@ -51,14 +53,23 @@ const CreateAgreementPage: React.FC = () => {
   });
 
   useEffect(() => {
-    getWonOpportunities()
-      .then((data) => {
-        if (data && Array.isArray(data)) {
-          setOpportunities(data);
+    getProjects(0, 200, undefined, undefined, undefined, undefined, true)
+      .then((res) => {
+        if (res && Array.isArray(res.content)) {
+          setProjects(res.content);
+          if (initialProjectId) {
+            const matchedProj = res.content.find((p) => p.id === initialProjectId);
+            if (matchedProj) {
+              setForm((current) => ({
+                ...current,
+                organizationId: matchedProj.organizationId || "",
+              }));
+            }
+          }
         }
       })
-      .catch((err) => console.error("Failed to load won opportunities:", err));
-  }, []);
+      .catch((err) => console.error("Failed to load active projects:", err));
+  }, [initialProjectId]);
 
   useEffect(() => {
     if (!proposalId) return;
@@ -69,7 +80,6 @@ const CreateAgreementPage: React.FC = () => {
         setForm((current) => ({
           ...current,
           agreementTitle: current.agreementTitle || `${data.proposalName} Agreement`,
-          opportunityId: data.opportunityId || current.opportunityId,
         }));
       })
       .catch(() => setError("Failed to load proposal details for conversion."));
@@ -106,8 +116,8 @@ const CreateAgreementPage: React.FC = () => {
       setError("Effective date is required.");
       return;
     }
-    if (!form.opportunityId && !form.organizationId && !proposalId) {
-      setError("Link the agreement to an opportunity, organization, or won proposal.");
+    if (!form.projectId && !form.organizationId && !proposalId) {
+      setError("Link the agreement to a project, organization, or won proposal.");
       return;
     }
 
@@ -118,7 +128,7 @@ const CreateAgreementPage: React.FC = () => {
       const payload: AgreementCreateRequest = {
         agreementTitle: form.agreementTitle.trim(),
         agreementType: form.agreementType,
-        opportunityId: form.opportunityId || undefined,
+        projectId: form.projectId || undefined,
         organizationId: form.organizationId || undefined,
         proposalId: proposalId || undefined,
         effectiveDate: form.effectiveDate,
@@ -199,25 +209,25 @@ const CreateAgreementPage: React.FC = () => {
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-2 block text-sm font-semibold text-gray-300">Link to Opportunity</label>
+              <label className="mb-2 block text-sm font-semibold text-gray-300">Link to Project</label>
               <select
-                value={form.opportunityId}
+                value={form.projectId}
                 onChange={(event) => {
-                  const opportunity = opportunities.find((item) => item.id === event.target.value);
+                  const proj = projects.find((item) => item.id === event.target.value);
                   setForm({
                     ...form,
-                    opportunityId: event.target.value,
-                    organizationId: opportunity?.organizationId || form.organizationId,
+                    projectId: event.target.value,
+                    organizationId: proj?.organizationId || form.organizationId,
                   });
                 }}
-                disabled={!!proposalId || !!opportunityIdParam}
+                disabled={!!proposalId || !!initialProjectId}
                 className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488] disabled:cursor-not-allowed disabled:opacity-70"
               >
-                <option value="">Select an opportunity</option>
-                {opportunities.map((opportunity) => (
-                  <option key={opportunity.id} value={opportunity.id}>
-                    {opportunity.opportunityName}
-                    {opportunity.organizationName ? ` - ${opportunity.organizationName}` : ""}
+                <option value="">Select a project</option>
+                {projects.map((project) => (
+                  <option key={project.id} value={project.id}>
+                    {project.projectName}
+                    {project.projectNumber ? ` (${project.projectNumber})` : ""}
                   </option>
                 ))}
               </select>
@@ -229,10 +239,10 @@ const CreateAgreementPage: React.FC = () => {
                 type="text"
                 readOnly
                 value={
-                  opportunities.find((opp) => opp.id === form.opportunityId)?.organizationName ||
+                  projects.find((p) => p.id === form.projectId)?.organizationName ||
                   ""
                 }
-                placeholder="Auto-filled from selected opportunity"
+                placeholder="Auto-filled from selected project"
                 className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-gray-400 outline-none cursor-not-allowed opacity-70"
               />
             </div>

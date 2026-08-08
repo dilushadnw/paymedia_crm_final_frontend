@@ -14,6 +14,8 @@ export interface AgreementResponse {
   organizationName?: string;
   proposalId?: string;
   proposalCode?: string;
+  projectId?: string;
+  projectName?: string;
   effectiveDate: string;
   expirationDate?: string;
   autoRenewal: boolean;
@@ -40,6 +42,7 @@ export interface AgreementCreateRequest {
   opportunityId?: string;
   organizationId?: string;
   proposalId?: string;
+  projectId?: string;
   effectiveDate: string;
   expirationDate?: string;
   autoRenewal: boolean;

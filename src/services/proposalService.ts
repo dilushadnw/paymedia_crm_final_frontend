@@ -17,6 +17,7 @@ export interface ProposalResponse {
   proposalName: string;
   opportunityId: string;
   opportunityName?: string;
+  organizationId?: string;       // resolved through opportunity → organization
   organizationName?: string;
   filePath?: string;
   fileName?: string;
