@@ -110,6 +110,14 @@ export interface DocumentCommentResponse {
   createdAt: string;
 }
 
+export interface ProjectPageResponse {
+  content: ProjectSummaryResponse[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
+}
+
 export const getProjects = async (
   page = 0,
   size = 10,
@@ -118,7 +126,7 @@ export const getProjects = async (
   organizationId?: string,
   projectManagerId?: string,
   active?: boolean
-) => {
+): Promise<ProjectPageResponse> => {
   const params: Record<string, string | number | boolean> = { page, size };
   if (search) params.search = search;
   if (status) params.status = status;

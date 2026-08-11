@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { getProjectById, updateProject, type ProjectRequest } from "../../services/projectLifecycleService";
 import { getOrganizations, type OrganizationResponse } from "../../services/organizationService";
+import { getOpportunities, type OpportunityResponse } from "../../services/opportunityService";
 import { getClientOnboardings, type ClientOnboardingSummaryResponse } from "../../services/clientOnboardingService";
 import { getAgreements, type AgreementResponse } from "../../services/agreementService";
 import { getPurchaseOrders, type PurchaseOrderSummaryResponse } from "../../services/purchaseOrderService";
@@ -12,13 +13,24 @@ const EditProjectPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [organizations, setOrganizations] = useState<OrganizationResponse[]>([]);
+  const [opportunities, setOpportunities] = useState<OpportunityResponse[]>([]);
   const [onboardings, setOnboardings] = useState<ClientOnboardingSummaryResponse[]>([]);
   const [agreements, setAgreements] = useState<AgreementResponse[]>([]);
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrderSummaryResponse[]>([]);
   const [users, setUsers] = useState<UserResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [form, setForm] = useState<ProjectRequest>({ projectNumber: "", projectName: "", organizationId: "", clientOnboardingId: "", agreementId: "", purchaseOrderId: "", status: "PLANNED", active: true });
+  const [form, setForm] = useState<ProjectRequest>({
+    projectNumber: "",
+    projectName: "",
+    organizationId: "",
+    opportunityId: "",
+    clientOnboardingId: "",
+    agreementId: "",
+    purchaseOrderId: "",
+    status: "PLANNED",
+    active: true,
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -26,13 +38,15 @@ const EditProjectPage: React.FC = () => {
     if (!id) return;
     Promise.all([
       getOrganizations(0, 200),
+      getOpportunities(0, 200),
       getClientOnboardings(0, 200),
       getAgreements(0, 200),
       getPurchaseOrders(0, 200),
       getUsers(0, 200),
       getProjectById(id),
-    ]).then(([orgRes, onboardingRes, agreementRes, poRes, userRes, project]) => {
+    ]).then(([orgRes, oppRes, onboardingRes, agreementRes, poRes, userRes, project]) => {
       setOrganizations(orgRes.content);
+      setOpportunities(oppRes.content);
       setOnboardings(onboardingRes.content);
       setAgreements(agreementRes.content);
       setPurchaseOrders(poRes.content);
@@ -41,6 +55,7 @@ const EditProjectPage: React.FC = () => {
         projectNumber: project.projectNumber,
         projectName: project.projectName,
         organizationId: project.organizationId,
+        opportunityId: project.opportunityId ?? "",
         clientOnboardingId: project.clientOnboardingId,
         agreementId: project.agreementId,
         purchaseOrderId: project.purchaseOrderId,
@@ -60,6 +75,7 @@ const EditProjectPage: React.FC = () => {
     if (!form.projectNumber?.trim()) nextErrors.projectNumber = "Project number is required";
     if (!form.projectName?.trim()) nextErrors.projectName = "Project name is required";
     if (!form.organizationId) nextErrors.organizationId = "Organization is required";
+    if (!form.opportunityId) nextErrors.opportunityId = "Opportunity is required";
     if (!form.agreementId) nextErrors.agreementId = "Agreement is required";
     if (!form.purchaseOrderId) nextErrors.purchaseOrderId = "Purchase order is required";
     if (!form.projectManagerId) nextErrors.projectManagerId = "Project manager is required";
@@ -115,6 +131,30 @@ const EditProjectPage: React.FC = () => {
             <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Project Name</label>
             <input value={form.projectName} onChange={(e) => updateField("projectName", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" placeholder="Enter project name" />
             <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.projectName || ""}</div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Opportunity</label>
+            <select
+              value={form.opportunityId}
+              onChange={(e) => {
+                const oppId = e.target.value;
+                const opp = opportunities.find((o) => o.id === oppId);
+                updateField("opportunityId", oppId);
+                if (opp?.organizationId && !form.organizationId) {
+                  updateField("organizationId", opp.organizationId);
+                }
+              }}
+              className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white"
+            >
+              <option value="">Select opportunity</option>
+              {opportunities.map((opp) => (
+                <option key={opp.id} value={opp.id}>
+                  {opp.opportunityName}
+                </option>
+              ))}
+            </select>
+            <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.opportunityId || ""}</div>
           </div>
 
           <div>

@@ -53,7 +53,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
         if (res && Array.isArray(res.content)) {
           setProjects(res.content);
           if (initialProjectId) {
-            const matchedProj = res.content.find((p) => p.id === initialProjectId);
+            const matchedProj = res.content.find((p: ProjectSummaryResponse) => p.id === initialProjectId);
             if (matchedProj) {
               setForm((current) => ({
                 ...current,

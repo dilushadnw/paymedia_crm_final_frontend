@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { FolderOpen, Eye, AlertTriangle, Link2, CheckCircle, FileText, Plus } from "lucide-react";
+import { FolderOpen, Eye, AlertTriangle, Link2, CheckCircle, Plus } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
   archiveProject,
