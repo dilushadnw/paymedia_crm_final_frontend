@@ -73,3 +73,25 @@ export const updateUserStatus = async (id: string, status: string): Promise<void
 export const resetUserPassword = async (id: string): Promise<void> => {
   await axiosInstance.post(`/api/users/${id}/reset-password`);
 };
+
+// ---------------------------------------------------------------------------
+// @Mention support
+// ---------------------------------------------------------------------------
+
+/**
+ * Lightweight user projection for the @mention dropdown.
+ * Only contains id + fullName to avoid leaking sensitive data.
+ */
+export interface ActiveUser {
+  id: string;
+  fullName: string;
+}
+
+/**
+ * Fetches all ACTIVE users for the @mention dropdown.
+ * Any authenticated user may call this endpoint.
+ */
+export const getActiveUsers = async (): Promise<ActiveUser[]> => {
+  const response = await axiosInstance.get("/api/users/active");
+  return response.data;
+};

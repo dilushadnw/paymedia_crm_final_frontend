@@ -21,6 +21,7 @@ import {
   LineChart,
   UserCheck,
   ShieldAlert,
+  MessageSquare,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -81,6 +82,7 @@ const NAV_GROUPS: NavGroup[] = [
     heading: "Support & Relations",
     items: [
       { label: "Post-Go-Live & Tickets", to: "/support-tickets", icon: <LifeBuoy size={17} /> },
+      { label: "Communication",         to: "/communication",    icon: <MessageSquare size={17} /> },
     ],
   },
   {
@@ -94,6 +96,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Users",                  to: "/users",                 icon: <Users size={17} /> },
       { label: "Roles",                  to: "/roles",                 icon: <Layers size={17} /> },
+      { label: "Audit Logs",             to: "/audit-logs",            icon: <ShieldAlert size={17} /> },
     ],
   },
 ];

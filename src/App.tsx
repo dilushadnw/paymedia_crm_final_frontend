@@ -80,6 +80,9 @@ const ReportsPage = lazy(() => import("./pages/reports/ReportsPage"));
 
 const ResourceManagementPage = lazy(() => import("./pages/resource/ResourceManagementPage"));
 const CreateResourcePage = lazy(() => import("./pages/resource/CreateResourcePage"));
+const CommunicationPage = lazy(() => import("./pages/communication/CommunicationPage"));
+
+const AuditLogsPage = lazy(() => import("./pages/system/AuditLogsPage"));
 
 const RiskManagementPage = lazy(() => import("./pages/risk/RiskManagementPage"));
 const CreateRiskPage = lazy(() => import("./pages/risk/CreateRiskPage"));
@@ -420,6 +423,14 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/communication"
+            element={
+              <ProtectedRoute>
+                <CommunicationPage />
+              </ProtectedRoute>
+            }
+          />
 
           {/* ── Project Lifecycle routes ───────────────────────────── */}
           <Route
@@ -591,6 +602,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <ReportsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/audit-logs"
+            element={
+              <ProtectedRoute>
+                <AuditLogsPage />
               </ProtectedRoute>
             }
           />

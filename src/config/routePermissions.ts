@@ -89,6 +89,7 @@ export const ROUTE_VIEW_PERMISSIONS: Record<string, Permission[]> = {
   "/risk-management": MODULE_VIEW.risks,
   "/users": MODULE_VIEW.users,
   "/roles": MODULE_VIEW.roles,
+  "/communication": [],
 };
 
 /** Nav item path → view permissions. */
@@ -108,6 +109,7 @@ export const NAV_ITEM_PERMISSIONS: Record<string, Permission[]> = {
   "/agreements": MODULE_VIEW.agreements,
   "/users": MODULE_VIEW.users,
   "/roles": MODULE_VIEW.roles,
+  "/communication": [],
 };
 
 /** Ordered landing routes after login (first match wins). */
