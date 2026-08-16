@@ -1,291 +1,150 @@
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
-  BarChart3,
   TrendingUp,
-  Target,
-  Building2,
-  Users,
-  Briefcase,
   DollarSign,
-  Percent,
-  ArrowUpRight,
   RefreshCw,
   AlertCircle,
+  Download,
+  ShieldCheck,
+  FileText,
+  Briefcase,
   Calendar,
+  Users,
+  Headphones,
+  PieChart,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import { getDashboardStats, type DashboardStatsResponse } from "../../services/dashboardService";
-import { getLeads, type LeadResponse } from "../../services/leadService";
-import { getOpportunities, type OpportunityResponse } from "../../services/opportunityService";
+import {
+  getDashboardStats,
+  getSalesAnalytics,
+  getFinanceAnalytics,
+  getProjectAnalytics,
+  getContractAnalytics,
+  getAuditAnalytics,
+  getSupportAnalytics,
+  getCustomerHealthAnalytics,
+  downloadReportExcel,
+  type DashboardStatsResponse,
+  type SalesAnalyticsResponse,
+  type FinanceAnalyticsResponse,
+  type ProjectAnalyticsResponse,
+  type ContractAnalyticsResponse,
+  type AuditAnalyticsResponse,
+  type SupportAnalyticsResponse,
+  type CustomerHealthAnalyticsResponse,
+} from "../../services/dashboardService";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+type ReportTab = "executive" | "sales" | "finance" | "projects" | "contract" | "customer-health" | "support" | "audit";
+type DateRangePreset = "7d" | "30d" | "90d" | "180d" | "1y" | "all";
 
-type PeriodKey = "7d" | "30d" | "90d" | "180d" | "1y" | "all" | "custom";
+const fmt = (n?: number | null) => (n == null ? "0" : new Intl.NumberFormat("en-US").format(n));
+const fmtCurrency = (n?: number | null) =>
+  n == null
+    ? "$0"
+    : new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      }).format(n);
 
-interface Period {
-  key: PeriodKey;
-  label: string;
-  days: number | null;   // null = all time / custom
-}
-
-const PERIODS: Period[] = [
-  { key: "7d",   label: "Last 7 Days",   days: 7   },
-  { key: "30d",  label: "Last 30 Days",  days: 30  },
-  { key: "90d",  label: "Last 3 Months", days: 90  },
-  { key: "180d", label: "Last 6 Months", days: 180 },
-  { key: "1y",   label: "This Year",     days: 365 },
-  { key: "all",  label: "All Time",      days: null },
-];
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
-const fmtCurrency = (n: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency", currency: "USD", maximumFractionDigits: 0,
-  }).format(n);
 const humanize = (s: string) =>
   s.split("_").map((p) => p.charAt(0) + p.slice(1).toLowerCase()).join(" ");
 
-const cutoffDate = (days: number | null): Date | null => {
-  if (days === null) return null;
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  d.setHours(0, 0, 0, 0);
-  return d;
+const getDateRange = (preset: DateRangePreset): { startDate?: string; endDate?: string } => {
+  if (preset === "all") return {};
+  const end = new Date();
+  const start = new Date();
+  if (preset === "7d") start.setDate(end.getDate() - 7);
+  else if (preset === "30d") start.setDate(end.getDate() - 30);
+  else if (preset === "90d") start.setDate(end.getDate() - 90);
+  else if (preset === "180d") start.setDate(end.getDate() - 180);
+  else if (preset === "1y") start.setFullYear(end.getFullYear() - 1);
+
+  const formatDate = (d: Date) => d.toISOString().split("T")[0];
+  return {
+    startDate: formatDate(start),
+    endDate: formatDate(end),
+  };
 };
-
-const inPeriod = (
-  isoDate: string,
-  cutoff: Date | null,
-  customStart?: Date | null,
-  customEnd?: Date | null
-) => {
-  const d = new Date(isoDate);
-  if (customStart && customEnd) {
-    return d >= customStart && d <= customEnd;
-  }
-  if (!cutoff) return true;
-  return d >= cutoff;
-};
-
-// ─── Lead / Opp computed stats ────────────────────────────────────────────────
-
-interface ComputedLeadStats {
-  total: number;
-  won: number;
-  lost: number;
-  hot: number;
-  warm: number;
-  cold: number;
-  newLeads: number;
-  byStage: Record<string, number>;
-}
-
-interface ComputedOppStats {
-  total: number;
-  active: number;
-  pipelineValue: number;
-  closedWon: number;
-  closedLost: number;
-  byStage: Record<string, number>;
-}
-
-function computeLeadStats(leads: LeadResponse[]): ComputedLeadStats {
-  const byStage: Record<string, number> = {};
-  let won = 0, lost = 0, hot = 0, warm = 0, cold = 0, newLeads = 0;
-  for (const l of leads) {
-    byStage[l.leadStage] = (byStage[l.leadStage] ?? 0) + 1;
-    if (l.leadStage === "WON")  won++;
-    if (l.leadStage === "LOST") lost++;
-    if (l.leadStage === "NEW")  newLeads++;
-    if (l.score === "HOT")  hot++;
-    if (l.score === "WARM") warm++;
-    if (l.score === "COLD") cold++;
-  }
-  return { total: leads.length, won, lost, hot, warm, cold, newLeads, byStage };
-}
-
-function computeOppStats(opps: OpportunityResponse[]): ComputedOppStats {
-  const CLOSED = ["CLOSED_WON", "CLOSED_LOST"];
-  const byStage: Record<string, number> = {};
-  let active = 0, pipelineValue = 0, closedWon = 0, closedLost = 0;
-  for (const o of opps) {
-    byStage[o.stage] = (byStage[o.stage] ?? 0) + 1;
-    if (!CLOSED.includes(o.stage)) {
-      active++;
-      pipelineValue += Number(o.targetValue ?? 0);
-    }
-    if (o.stage === "CLOSED_WON")  closedWon++;
-    if (o.stage === "CLOSED_LOST") closedLost++;
-  }
-  return { total: opps.length, active, pipelineValue, closedWon, closedLost, byStage };
-}
-
-// ─── Sub-components ───────────────────────────────────────────────────────────
-
-interface KpiCardProps {
-  label: string;
-  value: string;
-  sub?: string;
-  icon: React.ReactNode;
-  accent?: boolean;
-}
-const KpiCard = ({ label, value, sub, icon, accent }: KpiCardProps) => (
-  <div className={`rounded-2xl p-5 border flex flex-col gap-3 ${
-    accent ? "bg-teal-500/10 border-teal-500/20" : "bg-[#15171e] border-white/5"
-  }`}>
-    <div className="flex items-center justify-between">
-      <p className={`text-xs font-semibold uppercase tracking-widest ${accent ? "text-teal-400" : "text-gray-500"}`}>
-        {label}
-      </p>
-      <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-        accent ? "bg-teal-500/20 text-teal-300" : "bg-white/5 text-gray-400"
-      }`}>
-        {icon}
-      </span>
-    </div>
-    <p className={`text-3xl font-bold ${accent ? "text-teal-100" : "text-white"}`}>{value}</p>
-    {sub && <p className={`text-xs ${accent ? "text-teal-300/70" : "text-gray-500"}`}>{sub}</p>}
-  </div>
-);
-
-interface FunnelBarProps { label: string; count: number; total: number; rank: number; }
-const FunnelBar = ({ label, count, total, rank }: FunnelBarProps) => {
-  const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-  const bar = rank === 0 ? "bg-teal-500" : rank === 1 ? "bg-teal-400" : rank === 2 ? "bg-teal-300/70" : "bg-white/25";
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-1.5">
-        <span className="text-gray-300 text-sm">{label}</span>
-        <div className="flex items-center gap-4">
-          <span className="text-gray-500 text-xs">{fmt(count)} records</span>
-          <span className="text-white text-sm font-semibold w-12 text-right">{pct}%</span>
-        </div>
-      </div>
-      <div className="h-2 bg-white/5 rounded-full overflow-hidden">
-        <div className={`h-full ${bar} rounded-full transition-all duration-700`} style={{ width: `${pct}%` }} />
-      </div>
-    </div>
-  );
-};
-
-interface ScoreBarProps { label: string; count: number; total: number; }
-const ScoreBar = ({ label, count, total }: ScoreBarProps) => {
-  const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-  return (
-    <div className="flex items-center gap-4">
-      <span className="text-gray-400 text-sm w-12 shrink-0">{label}</span>
-      <div className="flex-1 h-3 bg-white/5 rounded-full overflow-hidden">
-        <div className="h-full bg-teal-500 rounded-full transition-all duration-700" style={{ width: `${pct}%` }} />
-      </div>
-      <span className="text-white text-sm font-semibold w-12 text-right">{fmt(count)}</span>
-    </div>
-  );
-};
-
-// ─── Skeleton ────────────────────────────────────────────────────────────────
-
-const Skeleton = () => (
-  <div className="space-y-6 animate-pulse">
-    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="bg-[#15171e] border border-white/5 rounded-2xl h-28" />
-      ))}
-    </div>
-    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-      <div className="bg-[#15171e] border border-white/5 rounded-2xl h-64" />
-      <div className="bg-[#15171e] border border-white/5 rounded-2xl h-64" />
-    </div>
-  </div>
-);
-
-// ─── Stage Orders ─────────────────────────────────────────────────────────────
-
-const LEAD_STAGE_ORDER  = ["NEW","QUALIFIED","IN_DISCUSSION","PROPOSAL_SENT","WON","LOST","DORMANT"];
-const OPP_STAGE_ORDER   = ["QUALIFICATION","PROPOSAL_IN_PROGRESS","CLOSED_WON","CLOSED_LOST"];
-
-// ─── Main Page ────────────────────────────────────────────────────────────────
 
 const ReportsPage = () => {
-  const [period, setPeriod]         = useState<PeriodKey>("all");
-  const [customStart, setCustomStart] = useState("");   // "YYYY-MM-DD"
-  const [customEnd, setCustomEnd]     = useState("");   // "YYYY-MM-DD"
-  const [appliedStart, setAppliedStart] = useState<Date | null>(null);
-  const [appliedEnd, setAppliedEnd]     = useState<Date | null>(null);
-  const [allLeads, setAllLeads]   = useState<LeadResponse[]>([]);
-  const [allOpps, setAllOpps]     = useState<OpportunityResponse[]>([]);
-  const [globalStats, setGlobal]  = useState<DashboardStatsResponse | null>(null);
-  const [loading, setLoading]     = useState(true);
-  const [error, setError]         = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<ReportTab>("sales");
+  const [datePreset, setDatePreset] = useState<DateRangePreset>("all");
+  const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [refreshed, setRefreshed] = useState<Date>(new Date());
 
-  const handleApplyCustom = () => {
-    if (!customStart || !customEnd) return;
-    const start = new Date(customStart);
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(customEnd);
-    end.setHours(23, 59, 59, 999);
-    setAppliedStart(start);
-    setAppliedEnd(end);
-    setPeriod("custom");
-  };
+  // Analytics State
+  const [execData, setExecData] = useState<DashboardStatsResponse | null>(null);
+  const [salesData, setSalesData] = useState<SalesAnalyticsResponse | null>(null);
+  const [financeData, setFinanceData] = useState<FinanceAnalyticsResponse | null>(null);
+  const [projectData, setProjectData] = useState<ProjectAnalyticsResponse | null>(null);
+  const [contractData, setContractData] = useState<ContractAnalyticsResponse | null>(null);
+  const [auditData, setAuditData] = useState<AuditAnalyticsResponse | null>(null);
+  const [supportData, setSupportData] = useState<SupportAnalyticsResponse | null>(null);
+  const [healthData, setHealthData] = useState<CustomerHealthAnalyticsResponse | null>(null);
 
-  const handlePresetClick = (key: PeriodKey) => {
-    setPeriod(key);
-    setAppliedStart(null);
-    setAppliedEnd(null);
-    setCustomStart("");
-    setCustomEnd("");
-  };
-
-  const load = useCallback(async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
+    const { startDate, endDate } = getDateRange(datePreset);
     try {
-      const [dashData, leadsData, oppsData] = await Promise.all([
-        getDashboardStats(),
-        getLeads(0, 10000),
-        getOpportunities(0, 10000),
-      ]);
-      setGlobal(dashData);
-      setAllLeads(leadsData.content);
-      setAllOpps(oppsData.content);
+      if (activeTab === "executive") {
+        const res = await getDashboardStats(startDate, endDate);
+        setExecData(res);
+      } else if (activeTab === "sales") {
+        const res = await getSalesAnalytics(startDate, endDate);
+        setSalesData(res);
+      } else if (activeTab === "finance") {
+        const res = await getFinanceAnalytics(startDate, endDate);
+        setFinanceData(res);
+      } else if (activeTab === "projects") {
+        const res = await getProjectAnalytics(startDate, endDate);
+        setProjectData(res);
+      } else if (activeTab === "contract") {
+        const res = await getContractAnalytics(startDate, endDate);
+        setContractData(res);
+      } else if (activeTab === "customer-health") {
+        const res = await getCustomerHealthAnalytics(startDate, endDate);
+        setHealthData(res);
+      } else if (activeTab === "support") {
+        const res = await getSupportAnalytics(startDate, endDate);
+        setSupportData(res);
+      } else if (activeTab === "audit") {
+        const res = await getAuditAnalytics(startDate, endDate);
+        setAuditData(res);
+      }
       setRefreshed(new Date());
-    } catch {
-      setError("Failed to load analytics data. Please try again.");
+    } catch (err: any) {
+      if (err?.response?.status === 403) {
+        setError("Access Denied: You do not have permission to view this role dashboard.");
+      } else {
+        setError("Failed to load server analytics data. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeTab, datePreset]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
-  // ── Filtered slices (client-side) ─────────────────────────────────────────
-  const isCustom  = period === "custom";
-  const isAllTime = period === "all" && !isCustom;
-  const selectedPeriod = PERIODS.find((p) => p.key === (isCustom ? "all" : period))!;
-  const cutoff = useMemo(
-    () => isCustom ? null : cutoffDate(selectedPeriod.days),
-    [isCustom, selectedPeriod]
-  );
-
-  const filteredLeads = useMemo(
-    () => allLeads.filter((l) => inPeriod(l.createdAt, cutoff, appliedStart, appliedEnd)),
-    [allLeads, cutoff, appliedStart, appliedEnd]
-  );
-  const filteredOpps = useMemo(
-    () => allOpps.filter((o) => inPeriod(o.createdAt, cutoff, appliedStart, appliedEnd)),
-    [allOpps, cutoff, appliedStart, appliedEnd]
-  );
-
-  const leadStats = useMemo(() => computeLeadStats(filteredLeads), [filteredLeads]);
-  const oppStats  = useMemo(() => computeOppStats(filteredOpps),   [filteredOpps]);
-
-  const leadConversionRate =
-    leadStats.total > 0 ? ((leadStats.won / leadStats.total) * 100).toFixed(1) : "0.0";
-  const avgDealSize =
-    oppStats.total > 0 ? fmtCurrency(oppStats.pipelineValue / oppStats.total) : "—";
+  const handleExcelExport = async () => {
+    setExporting(true);
+    try {
+      await downloadReportExcel(activeTab);
+    } catch (err: any) {
+      if (err?.response?.status === 403) {
+        alert("DLP Security Notice: Bulk export threshold exceeded or role permission required.");
+      } else {
+        alert("Failed to export Excel report.");
+      }
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <DashboardLayout pageTitle="Reports & Analytics">
@@ -296,7 +155,7 @@ const ReportsPage = () => {
           <div>
             <h1 className="text-2xl font-bold text-white">Reports & Analytics</h1>
             <p className="text-gray-500 text-sm mt-1">
-              Live metrics across your entire CRM pipeline
+              Server-aggregated real-time enterprise metrics & export engine
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -304,7 +163,15 @@ const ReportsPage = () => {
               Refreshed: {refreshed.toLocaleTimeString()}
             </span>
             <button
-              onClick={load}
+              onClick={handleExcelExport}
+              disabled={exporting || loading}
+              className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-lg shadow-emerald-600/20 active:scale-[0.98]"
+            >
+              <Download size={15} />
+              {exporting ? "Exporting..." : "Export Excel"}
+            </button>
+            <button
+              onClick={loadData}
               disabled={loading}
               className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition active:scale-[0.98]"
             >
@@ -314,299 +181,431 @@ const ReportsPage = () => {
           </div>
         </div>
 
-        {/* ── Time Period Filter ── */}
-        <div className="bg-[#15171e] border border-white/5 rounded-2xl p-4 space-y-3">
-
-          {/* ── Preset pills ── */}
+        {/* ── Filters & Tabs Bar ── */}
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-[#15171e] p-3 border border-white/5 rounded-2xl">
+          {/* 8 Dashboard Tabs */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-2 text-gray-500 mr-1">
-              <Calendar size={15} />
-              <span className="text-xs font-semibold uppercase tracking-widest">Time Period</span>
-            </div>
-            {PERIODS.map((p) => (
+            <button
+              onClick={() => setActiveTab("executive")}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                activeTab === "executive"
+                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  : "text-gray-400 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <PieChart size={14} /> CEO Executive
+            </button>
+            <button
+              onClick={() => setActiveTab("sales")}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                activeTab === "sales"
+                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  : "text-gray-400 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <TrendingUp size={14} /> Sales Pipeline
+            </button>
+            <button
+              onClick={() => setActiveTab("finance")}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                activeTab === "finance"
+                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  : "text-gray-400 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <DollarSign size={14} /> Revenue & Finance
+            </button>
+            <button
+              onClick={() => setActiveTab("projects")}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                activeTab === "projects"
+                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  : "text-gray-400 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <Briefcase size={14} /> Project Portfolio
+            </button>
+            <button
+              onClick={() => setActiveTab("contract")}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                activeTab === "contract"
+                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  : "text-gray-400 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <FileText size={14} /> Contract Intelligence
+            </button>
+            <button
+              onClick={() => setActiveTab("customer-health")}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                activeTab === "customer-health"
+                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  : "text-gray-400 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <Users size={14} /> Customer Health
+            </button>
+            <button
+              onClick={() => setActiveTab("support")}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                activeTab === "support"
+                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  : "text-gray-400 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <Headphones size={14} /> Support Operations
+            </button>
+            <button
+              onClick={() => setActiveTab("audit")}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                activeTab === "audit"
+                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  : "text-gray-400 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <ShieldCheck size={14} /> Audit & Security
+            </button>
+          </div>
+
+          {/* Date Range Selector */}
+          <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl shrink-0">
+            <Calendar size={14} className="text-gray-400 ml-2 mr-1" />
+            {(["all", "7d", "30d", "90d", "180d", "1y"] as DateRangePreset[]).map((p) => (
               <button
-                key={p.key}
-                onClick={() => handlePresetClick(p.key)}
-                className={`
-                  px-4 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150
-                  ${period === p.key && !isCustom
-                    ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
-                    : "bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border border-white/5"
-                  }
-                `}
+                key={p}
+                onClick={() => setDatePreset(p)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                  datePreset === p
+                    ? "bg-teal-500/20 text-teal-300 border border-teal-500/30"
+                    : "text-gray-400 hover:text-white"
+                }`}
               >
-                {p.label}
+                {p === "all" ? "All Time" : p.toUpperCase()}
               </button>
             ))}
-            {/* Custom Range toggle pill */}
-            <button
-              onClick={() => setPeriod("custom")}
-              className={`
-                px-4 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150
-                ${isCustom
-                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
-                  : "bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border border-white/5"
-                }
-              `}
-            >
-              Custom Range
-            </button>
-
-            {/* Record count badge */}
-            {(!isAllTime || isCustom) && (
-              <span className="ml-auto text-xs text-teal-400 font-semibold whitespace-nowrap">
-                {fmt(filteredLeads.length)} leads · {fmt(filteredOpps.length)} opps
-              </span>
-            )}
           </div>
-
-          {/* ── Custom date inputs (visible only when Custom Range selected) ── */}
-          {isCustom && (
-            <div className="flex flex-wrap items-end gap-3 pt-1 border-t border-white/5">
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-semibold uppercase tracking-widest text-gray-500">
-                  Start Date
-                </label>
-                <input
-                  type="date"
-                  value={customStart}
-                  max={customEnd || undefined}
-                  onChange={(e) => setCustomStart(e.target.value)}
-                  className="
-                    bg-[#1e2028] border border-white/10 rounded-xl px-3 py-2
-                    text-sm text-white placeholder-gray-600
-                    focus:outline-none focus:border-teal-500/60 focus:ring-2 focus:ring-teal-500/15
-                    transition-all cursor-pointer
-                    [color-scheme:dark]
-                  "
-                />
-              </div>
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-semibold uppercase tracking-widest text-gray-500">
-                  End Date
-                </label>
-                <input
-                  type="date"
-                  value={customEnd}
-                  min={customStart || undefined}
-                  onChange={(e) => setCustomEnd(e.target.value)}
-                  className="
-                    bg-[#1e2028] border border-white/10 rounded-xl px-3 py-2
-                    text-sm text-white placeholder-gray-600
-                    focus:outline-none focus:border-teal-500/60 focus:ring-2 focus:ring-teal-500/15
-                    transition-all cursor-pointer
-                    [color-scheme:dark]
-                  "
-                />
-              </div>
-              <button
-                onClick={handleApplyCustom}
-                disabled={!customStart || !customEnd}
-                className="
-                  px-5 py-2 rounded-xl text-sm font-semibold
-                  bg-teal-600 hover:bg-teal-500 text-white
-                  disabled:opacity-40 disabled:cursor-not-allowed
-                  transition-all active:scale-[0.98]
-                "
-              >
-                Apply Range
-              </button>
-              {appliedStart && appliedEnd && (
-                <span className="text-xs text-teal-300 self-center">
-                  {appliedStart.toLocaleDateString()} → {appliedEnd.toLocaleDateString()}
-                </span>
-              )}
-            </div>
-          )}
         </div>
 
-        {/* ── Error ── */}
+        {/* ── Error Banner ── */}
         {error && (
-          <div className="flex items-center gap-3 bg-white/5 border border-white/10 text-gray-300 p-4 rounded-2xl text-sm">
-            <AlertCircle size={16} className="text-teal-400 shrink-0" />
-            {error}
+          <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-4 flex items-center gap-3 text-red-400 text-sm">
+            <AlertCircle size={18} className="shrink-0" />
+            <span>{error}</span>
           </div>
         )}
 
-        {/* ── Loading ── */}
-        {loading && !allLeads.length && <Skeleton />}
-
-        {!loading && (
-          <>
-            {/* ── KPI Row ── */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4">
-              <KpiCard
-                label="Organizations"
-                value={fmt(globalStats?.totalOrganizations ?? 0)}
-                sub="Active accounts"
-                icon={<Building2 size={18} />}
-              />
-              <KpiCard
-                label="Contacts"
-                value={fmt(globalStats?.totalContacts ?? 0)}
-                sub="Stakeholders"
-                icon={<Users size={18} />}
-              />
-              <KpiCard
-                label="Leads"
-                value={fmt(leadStats.total)}
-                sub={`${leadStats.newLeads} new in period`}
-                icon={<TrendingUp size={18} />}
-              />
-              <KpiCard
-                label="Opportunities"
-                value={fmt(oppStats.total)}
-                sub={`${oppStats.active} active`}
-                icon={<Briefcase size={18} />}
-              />
-              <KpiCard
-                label="Pipeline Value"
-                value={fmtCurrency(oppStats.pipelineValue)}
-                sub="Active deals USD"
-                icon={<DollarSign size={18} />}
-                accent
-              />
-            </div>
-
-            {/* ── Metric Row ── */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <KpiCard
-                label="Conversion Rate"
-                value={`${leadConversionRate}%`}
-                sub="Leads → Won"
-                icon={<Percent size={18} />}
-                accent
-              />
-              <KpiCard
-                label="Active Deals"
-                value={fmt(oppStats.active)}
-                sub="Open opportunities"
-                icon={<Target size={18} />}
-              />
-              <KpiCard
-                label="Won Leads"
-                value={fmt(leadStats.won)}
-                sub={`${leadStats.lost} lost in period`}
-                icon={<ArrowUpRight size={18} />}
-              />
-            </div>
-
-            {/* ── Funnels Row ── */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-
-              {/* Lead Stage Funnel */}
-              <section className="bg-[#15171e] border border-white/5 rounded-2xl p-6">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h2 className="text-white font-semibold">Lead Stage Funnel</h2>
-                    <p className="text-gray-500 text-xs mt-1">
-                      {fmt(leadStats.total)} leads · {selectedPeriod.label}
-                    </p>
-                  </div>
-                  <span className="text-xs text-gray-500 bg-white/5 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
-                    <TrendingUp size={12} /> Live
-                  </span>
-                </div>
-                <div className="space-y-4">
-                  {LEAD_STAGE_ORDER.map((stage, i) => (
-                    <FunnelBar
-                      key={stage}
-                      label={humanize(stage)}
-                      count={leadStats.byStage[stage] ?? 0}
-                      total={leadStats.total}
-                      rank={i}
-                    />
-                  ))}
-                </div>
-              </section>
-
-              {/* Opportunity Pipeline Funnel */}
-              <section className="bg-[#15171e] border border-white/5 rounded-2xl p-6">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h2 className="text-white font-semibold">Opportunity Pipeline</h2>
-                    <p className="text-gray-500 text-xs mt-1">
-                      {fmt(oppStats.total)} opportunities · {selectedPeriod.label}
-                    </p>
-                  </div>
-                  <span className="text-xs text-gray-500 bg-white/5 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
-                    <BarChart3 size={12} /> Live
-                  </span>
-                </div>
-                <div className="space-y-4">
-                  {OPP_STAGE_ORDER.map((stage, i) => (
-                    <FunnelBar
-                      key={stage}
-                      label={humanize(stage)}
-                      count={oppStats.byStage[stage] ?? 0}
-                      total={oppStats.total}
-                      rank={i}
-                    />
-                  ))}
-                </div>
-              </section>
-            </div>
-
-            {/* ── Score + Summary Row ── */}
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-
-              {/* Lead Score Distribution */}
-              <section className="bg-[#15171e] border border-white/5 rounded-2xl p-6">
-                <h2 className="text-white font-semibold mb-1">Lead Score Distribution</h2>
-                <p className="text-gray-500 text-xs mb-6">By temperature · {selectedPeriod.label}</p>
-                <div className="space-y-5">
-                  <ScoreBar label="HOT"  count={leadStats.hot}  total={leadStats.total} />
-                  <ScoreBar label="WARM" count={leadStats.warm} total={leadStats.total} />
-                  <ScoreBar label="COLD" count={leadStats.cold} total={leadStats.total} />
-                </div>
-                <div className="mt-6 pt-4 border-t border-white/5 flex justify-between text-xs text-gray-500">
-                  <span>Total scored leads</span>
-                  <span className="text-white font-semibold">{fmt(leadStats.total)}</span>
-                </div>
-              </section>
-
-              {/* Executive Summary */}
-              <section className="xl:col-span-2 bg-[#15171e] border border-white/5 rounded-2xl p-6">
-                <h2 className="text-white font-semibold mb-1">Executive Summary</h2>
-                <p className="text-gray-500 text-xs mb-6">Key KPIs · {selectedPeriod.label}</p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="bg-white/[0.03] rounded-xl p-4 border border-white/5">
-                    <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest mb-2">Lead Win Rate</p>
-                    <p className="text-white text-2xl font-bold">{leadConversionRate}%</p>
-                    <p className="text-gray-600 text-xs mt-1">{leadStats.won} won / {leadStats.total} total</p>
-                  </div>
-                  <div className="bg-white/[0.03] rounded-xl p-4 border border-white/5">
-                    <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest mb-2">Avg Deal Size</p>
-                    <p className="text-white text-2xl font-bold">{avgDealSize}</p>
-                    <p className="text-gray-600 text-xs mt-1">pipeline value ÷ opportunities</p>
-                  </div>
-                  <div className="bg-teal-500/10 rounded-xl p-4 border border-teal-500/20">
-                    <p className="text-teal-400 text-xs font-semibold uppercase tracking-widest mb-2">Closed Won</p>
-                    <p className="text-teal-100 text-2xl font-bold">{fmt(oppStats.closedWon)}</p>
-                    <p className="text-teal-400/60 text-xs mt-1">opportunities closed successfully</p>
-                  </div>
-                  <div className="bg-white/[0.03] rounded-xl p-4 border border-white/5">
-                    <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest mb-2">Closed Lost</p>
-                    <p className="text-white text-2xl font-bold">{fmt(oppStats.closedLost)}</p>
-                    <p className="text-gray-600 text-xs mt-1">opportunities not converted</p>
-                  </div>
-                </div>
-              </section>
-            </div>
-
-            {/* ── Footer ── */}
-            <div className="text-center text-xs text-gray-600 pb-2">
-              Data is fetched live from the PayMedia CRM backend.
-              {isCustom && appliedStart && appliedEnd
-                ? ` Showing records from ${appliedStart.toLocaleDateString()} to ${appliedEnd.toLocaleDateString()}.`
-                : !isAllTime
-                  ? ` Showing records created within the last ${selectedPeriod.days} days.`
-                  : " Showing all records."
-              }
-            </div>
-          </>
+        {/* ── Loading Skeleton ── */}
+        {loading && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 animate-pulse">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="bg-[#15171e] border border-white/5 rounded-2xl h-32" />
+            ))}
+          </div>
         )}
+
+        {/* ── Tab 1: CEO Executive Dashboard ── */}
+        {!loading && activeTab === "executive" && execData && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Pipeline Value</p>
+                <p className="text-3xl font-bold text-teal-400 mt-2">{fmtCurrency(execData.opportunityPipelineValue)}</p>
+                <p className="text-xs text-gray-500 mt-1">{execData.activeOpportunities} Active Opportunities</p>
+              </div>
+              <div className="bg-[#15171e] border border-amber-500/20 bg-amber-500/10 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">Expiring Contracts (30d)</p>
+                <p className="text-3xl font-bold text-amber-100 mt-2">{fmt(execData.expiringContracts30Days)}</p>
+                <p className="text-xs text-amber-300/70 mt-1">Requires Executive Renewal</p>
+              </div>
+              <div className="bg-[#15171e] border border-rose-500/20 bg-rose-500/10 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-rose-400">Overdue Payments</p>
+                <p className="text-3xl font-bold text-rose-100 mt-2">{fmtCurrency(execData.overdueInvoicesAmount)}</p>
+                <p className="text-xs text-rose-300/70 mt-1">{fmt(execData.overdueInvoicesCount)} Overdue Invoices</p>
+              </div>
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">At-Risk Accounts</p>
+                <p className="text-3xl font-bold text-white mt-2">{fmt(execData.atRiskOrganizationsCount)}</p>
+                <p className="text-xs text-gray-500 mt-1">Active High-Severity Ticket Orgs</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs text-gray-400">Active Delivery Projects</p>
+                <p className="text-2xl font-bold text-white mt-1">{fmt(execData.activeProjectsCount)}</p>
+              </div>
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs text-gray-400">Critical Project Risks</p>
+                <p className="text-2xl font-bold text-rose-400 mt-1">{fmt(execData.criticalRisksCount)}</p>
+              </div>
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs text-gray-400">Lead Conversion Rate</p>
+                <p className="text-2xl font-bold text-teal-300 mt-1">{execData.leadConversionRate.toFixed(1)}%</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── Tab 2: Sales Pipeline ── */}
+        {!loading && activeTab === "sales" && salesData && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Total Leads</p>
+                <p className="text-3xl font-bold text-white mt-2">{fmt(salesData.totalLeads)}</p>
+                <p className="text-xs text-teal-400 mt-1">{salesData.wonLeads} Converted Won</p>
+              </div>
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Conversion Rate</p>
+                <p className="text-3xl font-bold text-white mt-2">{salesData.leadConversionRate.toFixed(1)}%</p>
+                <p className="text-xs text-gray-500 mt-1">Lead to Deal Ratio</p>
+              </div>
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Deal Win Rate</p>
+                <p className="text-3xl font-bold text-emerald-400 mt-2">{(salesData.winRatePercent ?? 0).toFixed(1)}%</p>
+                <p className="text-xs text-gray-500 mt-1">{salesData.wonOpportunitiesCount ?? 0} Won / {salesData.lostOpportunitiesCount ?? 0} Lost</p>
+              </div>
+              <div className="bg-[#15171e] border border-teal-500/20 bg-teal-500/10 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-teal-400">Pipeline Value</p>
+                <p className="text-3xl font-bold text-teal-100 mt-2">{fmtCurrency(salesData.pipelineValue)}</p>
+                <p className="text-xs text-teal-300/70 mt-1">Active Deal Forecast</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+              {/* Leads by Stage */}
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-6 space-y-4">
+                <h3 className="text-lg font-bold text-white">Leads Funnel by Stage</h3>
+                <div className="space-y-3">
+                  {Object.entries(salesData.leadsByStage || {}).map(([stage, count]) => {
+                    const pct = salesData.totalLeads > 0 ? Math.round((count / salesData.totalLeads) * 100) : 0;
+                    return (
+                      <div key={stage}>
+                        <div className="flex justify-between text-sm mb-1">
+                          <span className="text-gray-300">{humanize(stage)}</span>
+                          <span className="text-gray-400">{count} ({pct}%)</span>
+                        </div>
+                        <div className="h-2 bg-white/5 rounded-full overflow-hidden">
+                          <div className="h-full bg-teal-500 rounded-full" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Opps by Stage */}
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-6 space-y-4">
+                <h3 className="text-lg font-bold text-white">Opportunity Stage Distribution</h3>
+                <div className="space-y-3">
+                  {Object.entries(salesData.opportunitiesByStage || {}).map(([stage, count]) => {
+                    const pct = salesData.totalOpportunities > 0 ? Math.round((count / salesData.totalOpportunities) * 100) : 0;
+                    return (
+                      <div key={stage}>
+                        <div className="flex justify-between text-sm mb-1">
+                          <span className="text-gray-300">{humanize(stage)}</span>
+                          <span className="text-gray-400">{count} ({pct}%)</span>
+                        </div>
+                        <div className="h-2 bg-white/5 rounded-full overflow-hidden">
+                          <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── Tab 3: Revenue & Finance ── */}
+        {!loading && activeTab === "finance" && financeData && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Invoiced Amount</p>
+                <p className="text-3xl font-bold text-white mt-2">{fmtCurrency(financeData.totalInvoicedAmount)}</p>
+                <p className="text-xs text-gray-500 mt-1">{financeData.issuedInvoices} Issued Invoices</p>
+              </div>
+              <div className="bg-[#15171e] border border-emerald-500/20 bg-emerald-500/10 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-emerald-400">Paid Revenue</p>
+                <p className="text-3xl font-bold text-emerald-100 mt-2">{fmtCurrency(financeData.totalPaidAmount)}</p>
+                <p className="text-xs text-emerald-300/70 mt-1">{(financeData.invoicedVsCollectedRatio ?? 0).toFixed(1)}% Collection Rate</p>
+              </div>
+              <div className="bg-[#15171e] border border-amber-500/20 bg-amber-500/10 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">Outstanding Receivables</p>
+                <p className="text-3xl font-bold text-amber-100 mt-2">{fmtCurrency(financeData.totalOutstandingAmount)}</p>
+                <p className="text-xs text-amber-300/70 mt-1">{financeData.overdueInvoices} Overdue Invoices</p>
+              </div>
+            </div>
+
+            <div className="bg-[#15171e] border border-white/5 rounded-2xl p-6 space-y-4">
+              <h3 className="text-lg font-bold text-white">Invoice Ageing Analysis (Based on Due Date)</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="bg-white/5 rounded-xl p-4">
+                  <p className="text-xs text-gray-400">0 - 30 Days Overdue</p>
+                  <p className="text-2xl font-bold text-amber-300 mt-1">{fmtCurrency(financeData.ageing30DaysAmount)}</p>
+                </div>
+                <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
+                  <p className="text-xs text-amber-400">31 - 60 Days Overdue</p>
+                  <p className="text-2xl font-bold text-amber-200 mt-1">{fmtCurrency(financeData.ageing60DaysAmount)}</p>
+                </div>
+                <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl p-4">
+                  <p className="text-xs text-rose-400">61+ Days Overdue</p>
+                  <p className="text-2xl font-bold text-rose-200 mt-1">{fmtCurrency(financeData.ageing90DaysPlusAmount)}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── Tab 4: Project Portfolio ── */}
+        {!loading && activeTab === "projects" && projectData && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Total Projects</p>
+                <p className="text-3xl font-bold text-white mt-2">{fmt(projectData.totalProjects)}</p>
+                <p className="text-xs text-teal-400 mt-1">{projectData.activeProjects} Active Projects</p>
+              </div>
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Resource Utilization</p>
+                <p className="text-3xl font-bold text-teal-300 mt-2">{(projectData.utilizationRatePercent ?? 0).toFixed(1)}%</p>
+                <p className="text-xs text-gray-500 mt-1">{projectData.allocatedResources ?? 0} Allocated / {projectData.benchResources ?? 0} Bench</p>
+              </div>
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Change Requests (CR)</p>
+                <p className="text-3xl font-bold text-white mt-2">{fmt(projectData.totalChangeRequests)}</p>
+                <p className="text-xs text-amber-400 mt-1">{projectData.pendingChangeRequests} Pending Approval</p>
+              </div>
+              <div className="bg-[#15171e] border border-rose-500/20 bg-rose-500/10 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-rose-400">Project Risks</p>
+                <p className="text-3xl font-bold text-rose-100 mt-2">{fmt(projectData.totalRisks)}</p>
+                <p className="text-xs text-rose-300/70 mt-1">{projectData.criticalRisks} Critical, {projectData.highRisks} High</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <div className="bg-white/5 rounded-xl p-4">
+                <p className="text-xs text-gray-400">Planning</p>
+                <p className="text-xl font-bold text-white mt-1">{projectData.planningProjects ?? 0}</p>
+              </div>
+              <div className="bg-white/5 rounded-xl p-4">
+                <p className="text-xs text-gray-400">In Progress</p>
+                <p className="text-xl font-bold text-teal-300 mt-1">{projectData.inProgressProjects ?? 0}</p>
+              </div>
+              <div className="bg-white/5 rounded-xl p-4">
+                <p className="text-xs text-gray-400">UAT Testing</p>
+                <p className="text-xl font-bold text-amber-300 mt-1">{projectData.uatProjects ?? 0}</p>
+              </div>
+              <div className="bg-white/5 rounded-xl p-4">
+                <p className="text-xs text-gray-400">Go-Live Ready</p>
+                <p className="text-xl font-bold text-emerald-300 mt-1">{projectData.goLiveProjects ?? 0}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── Tab 5: Contract Intelligence ── */}
+        {!loading && activeTab === "contract" && contractData && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Total Agreements</p>
+                <p className="text-3xl font-bold text-white mt-2">{fmt(contractData.totalAgreements)}</p>
+                <p className="text-xs text-gray-500 mt-1">{contractData.activeAgreements} Active MSAs & SOWs</p>
+              </div>
+              <div className="bg-[#15171e] border border-amber-500/20 bg-amber-500/10 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">Expiring in 30 Days</p>
+                <p className="text-3xl font-bold text-amber-100 mt-2">{contractData.expiringIn30Days}</p>
+                <p className="text-xs text-amber-300/70 mt-1">Requires Renewal Action</p>
+              </div>
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Expiring in 60 Days</p>
+                <p className="text-3xl font-bold text-white mt-2">{contractData.expiringIn60Days}</p>
+              </div>
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Expiring in 90 Days</p>
+                <p className="text-3xl font-bold text-white mt-2">{contractData.expiringIn90Days}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── Tab 6: Customer Health ── */}
+        {!loading && activeTab === "customer-health" && healthData && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Total Customer Organizations</p>
+                <p className="text-3xl font-bold text-white mt-2">{fmt(healthData.totalOrganizations)}</p>
+                <p className="text-xs text-teal-400 mt-1">{healthData.activeOrganizations} Active Orgs</p>
+              </div>
+              <div className="bg-[#15171e] border border-rose-500/20 bg-rose-500/10 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-rose-400">At-Risk Organizations</p>
+                <p className="text-3xl font-bold text-rose-100 mt-2">{fmt(healthData.atRiskOrganizations)}</p>
+                <p className="text-xs text-rose-300/70 mt-1">Active High-Priority Ticket Orgs</p>
+              </div>
+              <div className="bg-[#15171e] border border-amber-500/20 bg-amber-500/10 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">Orgs with Open Tickets</p>
+                <p className="text-3xl font-bold text-amber-100 mt-2">{fmt(healthData.organizationsWithOpenTickets)}</p>
+                <p className="text-xs text-amber-300/70 mt-1">{healthData.averageTicketsPerOrganization.toFixed(1)} Tickets / Org Avg</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── Tab 7: Support Operations ── */}
+        {!loading && activeTab === "support" && supportData && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Total Tickets</p>
+                <p className="text-3xl font-bold text-white mt-2">{fmt(supportData.totalTickets)}</p>
+                <p className="text-xs text-teal-400 mt-1">{supportData.openTickets} Open / {supportData.inProgressTickets} In Progress</p>
+              </div>
+              <div className="bg-[#15171e] border border-emerald-500/20 bg-emerald-500/10 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-emerald-400">SLA Compliance Rate</p>
+                <p className="text-3xl font-bold text-emerald-100 mt-2">{(supportData.slaComplianceRatePercent ?? 0).toFixed(1)}%</p>
+                <p className="text-xs text-rose-400 mt-1">{supportData.slaBreachedTickets} Breached Tickets</p>
+              </div>
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Avg Resolution Time</p>
+                <p className="text-3xl font-bold text-teal-300 mt-2">{(supportData.avgResolutionTimeHours ?? 0).toFixed(1)} hrs</p>
+                <p className="text-xs text-gray-500 mt-1">From Ticket Creation</p>
+              </div>
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Resolved & Closed</p>
+                <p className="text-3xl font-bold text-white mt-2">{fmt(supportData.resolvedTickets + supportData.closedTickets)}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── Tab 8: Audit & Security ── */}
+        {!loading && activeTab === "audit" && auditData && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Total Audit Logs</p>
+                <p className="text-3xl font-bold text-white mt-2">{fmt(auditData.totalAuditLogs)}</p>
+              </div>
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">User Actions</p>
+                <p className="text-3xl font-bold text-white mt-2">{fmt(auditData.userActivityLogs)}</p>
+              </div>
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Document Downloads</p>
+                <p className="text-3xl font-bold text-white mt-2">{fmt(auditData.documentDownloadLogs)}</p>
+              </div>
+              <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Report Exports</p>
+                <p className="text-3xl font-bold text-white mt-2">{fmt(auditData.exportLogs)}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
       </div>
     </DashboardLayout>
   );

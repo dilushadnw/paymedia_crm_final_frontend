@@ -3,10 +3,10 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 import CommunicationTab from "../../components/CommunicationTab";
 import { getActiveUsers, type ActiveUser } from "../../services/userService";
 import { useAuth } from "../../context/AuthContext";
-import { User, MessageSquare, Search } from "lucide-react";
+import { MessageSquare, Search } from "lucide-react";
 
 const CommunicationPage: React.FC = () => {
-  const { user: currentUser } = useAuth(); // Get authenticated user context
+  const { userEmail } = useAuth(); // Get authenticated user context
   const [users, setUsers] = useState<ActiveUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedUser, setSelectedUser] = useState<ActiveUser | null>(null);
@@ -16,9 +16,9 @@ const CommunicationPage: React.FC = () => {
     const loadUsers = async () => {
       try {
         const activeUsers = await getActiveUsers();
-        // Filter out current user from chat list
+        // Filter active users with valid names
         const others = activeUsers.filter(
-          (u) => u.id !== currentUser?.id && u.fullName
+          (u) => u.fullName
         );
         setUsers(others);
         if (others.length > 0) {
@@ -31,7 +31,7 @@ const CommunicationPage: React.FC = () => {
       }
     };
     void loadUsers();
-  }, [currentUser]);
+  }, [userEmail]);
 
   // Generate a deterministic UUID chat ID between current user and selected user
   const getDeterministicChatId = (uid1: string, uid2: string): string => {
@@ -151,7 +151,7 @@ const CommunicationPage: React.FC = () => {
                 <CommunicationTab
                   key={selectedUser.id} // Forces re-mount when user changes
                   entityType="USER_CHAT"
-                  entityId={getDeterministicChatId(currentUser?.id || "", selectedUser.id)}
+                  entityId={getDeterministicChatId(userEmail || "", selectedUser.id)}
                   refreshIntervalMs={5000} // fast interval (5s) for private chat
                 />
               </div>

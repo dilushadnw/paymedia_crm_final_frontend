@@ -4,7 +4,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { MessageSquareDot, RefreshCw, Send, User2 } from "lucide-react";
+import { MessageSquareDot, RefreshCw, Send } from "lucide-react";
 import MentionTextInput from "./MentionTextInput";
 import {
   getCommunicationLogs,
