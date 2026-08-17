@@ -1,6 +1,6 @@
 import React from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import AuditTrailTab from "../../components/AuditTrailTab";
+import GlobalAuditTable from "../../components/GlobalAuditTable";
 import { ShieldAlert } from "lucide-react";
 
 const AuditLogsPage: React.FC = () => {
@@ -19,9 +19,9 @@ const AuditLogsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-          {/* Using the AuditTrailTab component without specific entityId to fetch all logs */}
-          <AuditTrailTab />
+        <div>
+          {/* Isolated Global Audit Table component */}
+          <GlobalAuditTable />
         </div>
       </div>
     </DashboardLayout>
