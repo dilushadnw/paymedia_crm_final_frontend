@@ -23,6 +23,8 @@ import {
   ShieldAlert,
   MessageSquare,
   BookOpen,
+  HeartPulse,
+  BrainCircuit,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -88,8 +90,16 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    heading: "Customer Intelligence",
+    items: [
+      { label: "Health Scorecard",   to: "/health-scorecard",    icon: <HeartPulse size={17} /> },
+      { label: "Churn Prediction",   to: "/churn-prediction",    icon: <BrainCircuit size={17} /> },
+    ],
+  },
+  {
     heading: "Resources",
     items: [
+      { label: "Knowledge Hub", to: "/knowledge-hub", icon: <BookOpen size={17} /> },
       { label: "Reports & Analytics", to: "/reports", icon: <BarChart3 size={17} /> },
     ],
   },

@@ -89,6 +89,21 @@ const RiskManagementPage = lazy(() => import("./pages/risk/RiskManagementPage"))
 const CreateRiskPage = lazy(() => import("./pages/risk/CreateRiskPage"));
 const RiskDetailsPage = lazy(() => import("./pages/risk/RiskDetailsPage"));
 
+// ── Customer Health & Relationship Intelligence ────────────────────────────
+const HealthScorecardPage = lazy(() => import("./pages/customerhealth/HealthScorecardPage"));
+const Account360Page = lazy(() => import("./pages/customerhealth/Account360Page"));
+const ChurnPredictionPage = lazy(() => import("./pages/customerhealth/ChurnPredictionPage"));
+const StakeholderMapPage = lazy(() => import("./pages/customerhealth/StakeholderMapPage"));
+
+// ── Knowledge Base & Document Template Library (Knowledge Hub) ─────────────
+const KnowledgeHubDashboardPage = lazy(() => import("./pages/knowledgehub/KnowledgeHubDashboardPage"));
+const TemplateLibraryPage = lazy(() => import("./pages/knowledgehub/TemplateLibraryPage"));
+const TemplateEditorPage = lazy(() => import("./pages/knowledgehub/TemplateEditorPage"));
+const DocumentGenerationPage = lazy(() => import("./pages/knowledgehub/DocumentGenerationPage"));
+const GeneratedDocumentsPage = lazy(() => import("./pages/knowledgehub/GeneratedDocumentsPage"));
+const KnowledgeArticlePage = lazy(() => import("./pages/knowledgehub/KnowledgeArticlePage"));
+const KnowledgeArticleEditorPage = lazy(() => import("./pages/knowledgehub/KnowledgeArticleEditorPage"));
+
 function App() {
   return (
     <AuthProvider>
@@ -668,6 +683,52 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          {/* ── Customer Health & Relationship Intelligence ───────────────── */}
+          <Route
+            path="/health-scorecard"
+            element={
+              <ProtectedRoute>
+                <HealthScorecardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/accounts/:id/health"
+            element={
+              <ProtectedRoute>
+                <Account360Page />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/churn-prediction"
+            element={
+              <ProtectedRoute>
+                <ChurnPredictionPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/accounts/:id/stakeholder-map"
+            element={
+              <ProtectedRoute>
+                <StakeholderMapPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ── Knowledge Base & Document Template Library (Knowledge Hub) ── */}
+          <Route path="/knowledge-hub" element={<ProtectedRoute><KnowledgeHubDashboardPage /></ProtectedRoute>} />
+          <Route path="/knowledge-hub/templates" element={<ProtectedRoute><TemplateLibraryPage /></ProtectedRoute>} />
+          <Route path="/knowledge-hub/templates/new" element={<ProtectedRoute><TemplateEditorPage /></ProtectedRoute>} />
+          <Route path="/knowledge-hub/templates/:id/edit" element={<ProtectedRoute><TemplateEditorPage /></ProtectedRoute>} />
+          <Route path="/knowledge-hub/generate" element={<ProtectedRoute><DocumentGenerationPage /></ProtectedRoute>} />
+          <Route path="/knowledge-hub/documents" element={<ProtectedRoute><GeneratedDocumentsPage /></ProtectedRoute>} />
+          <Route path="/knowledge-hub/articles" element={<ProtectedRoute><KnowledgeArticlePage /></ProtectedRoute>} />
+          <Route path="/knowledge-hub/articles/new" element={<ProtectedRoute><KnowledgeArticleEditorPage /></ProtectedRoute>} />
+          <Route path="/knowledge-hub/articles/:id" element={<ProtectedRoute><KnowledgeArticlePage /></ProtectedRoute>} />
+          <Route path="/knowledge-hub/articles/:id/edit" element={<ProtectedRoute><KnowledgeArticleEditorPage /></ProtectedRoute>} />
 
           </Routes>
         </Suspense>
