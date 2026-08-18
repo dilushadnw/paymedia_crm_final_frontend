@@ -22,6 +22,7 @@ import {
   UserCheck,
   ShieldAlert,
   MessageSquare,
+  BookOpen,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -81,8 +82,9 @@ const NAV_GROUPS: NavGroup[] = [
   {
     heading: "Support & Relations",
     items: [
-      { label: "Post-Go-Live & Tickets", to: "/support-tickets", icon: <LifeBuoy size={17} /> },
-      { label: "Communication",         to: "/communication",    icon: <MessageSquare size={17} /> },
+      { label: "Post-Go-Live & Tickets", to: "/support-tickets",       icon: <LifeBuoy size={17} /> },
+      { label: "Communication",         to: "/communication",          icon: <MessageSquare size={17} /> },
+      { label: "Client Comms Log",      to: "/client-communications", icon: <BookOpen size={17} /> },
     ],
   },
   {
