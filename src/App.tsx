@@ -81,6 +81,7 @@ const ReportsPage = lazy(() => import("./pages/reports/ReportsPage"));
 const ResourceManagementPage = lazy(() => import("./pages/resource/ResourceManagementPage"));
 const CreateResourcePage = lazy(() => import("./pages/resource/CreateResourcePage"));
 const CommunicationPage = lazy(() => import("./pages/communication/CommunicationPage"));
+const ClientCommunicationsPage = lazy(() => import("./pages/communication/ClientCommunicationsPage"));
 
 const AuditLogsPage = lazy(() => import("./pages/system/AuditLogsPage"));
 
@@ -610,6 +611,16 @@ function App() {
             element={
               <ProtectedRoute>
                 <AuditLogsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ── Client Communications Log (BRD §3.5) ─────────────────── */}
+          <Route
+            path="/client-communications"
+            element={
+              <ProtectedRoute>
+                <ClientCommunicationsPage />
               </ProtectedRoute>
             }
           />
