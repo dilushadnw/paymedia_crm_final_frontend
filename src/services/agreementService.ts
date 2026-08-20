@@ -107,3 +107,39 @@ export const getAgreementFileBlobUrl = async (id: string): Promise<string> => {
   const blob = new Blob([response.data], { type: "application/pdf" });
   return URL.createObjectURL(blob);
 };
+
+export interface AgreementVersionResponse {
+  id: string;
+  agreementId: string;
+  versionNumber: number;
+  filePath: string;
+  fileName: string;
+  uploadedBy?: string;
+  uploadedDate: string;
+}
+
+export const uploadAgreementVersion = async (
+  id: string,
+  file: File
+): Promise<AgreementResponse> => {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await axiosInstance.post(`/api/agreements/${id}/versions`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return response.data.data;
+};
+
+export const getAgreementVersions = async (id: string): Promise<AgreementVersionResponse[]> => {
+  const response = await axiosInstance.get(`/api/agreements/${id}/versions`);
+  return response.data.data;
+};
+
+export const getAgreementVersionFileBlobUrl = async (id: string, versionNumber: number): Promise<string> => {
+  const response = await axiosInstance.get(`/api/agreements/${id}/versions/${versionNumber}/file`, {
+    responseType: "blob",
+  });
+  const blob = new Blob([response.data], { type: "application/pdf" });
+  return URL.createObjectURL(blob);
+};

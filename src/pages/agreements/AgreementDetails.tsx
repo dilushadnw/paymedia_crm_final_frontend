@@ -1,14 +1,18 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, CalendarClock, CheckCircle2, Download, ExternalLink, FileText, GitBranch, Printer, ShieldCheck, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarClock, CheckCircle2, Download, ExternalLink, FileText, GitBranch, Printer, ShieldCheck, XCircle, ChevronDown, CloudUpload, History } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
   getAgreementById,
   getAgreementFileBlobUrl,
   updateAgreementStatus,
+  uploadAgreementVersion,
+  getAgreementVersions,
+  getAgreementVersionFileBlobUrl,
   type AgreementResponse,
   type AgreementStatus,
   type AgreementType,
+  type AgreementVersionResponse,
 } from "../../services/agreementService";
 
 const TYPE_LABEL: Record<AgreementType, string> = {
@@ -51,41 +55,79 @@ const AgreementDetails: React.FC = () => {
   const [pdfError, setPdfError] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  // Versioning states
+  const [versions, setVersions] = useState<AgreementVersionResponse[]>([]);
+  const [selectedVersion, setSelectedVersion] = useState<AgreementVersionResponse | null>(null);
+  const [historyDropdownOpen, setHistoryDropdownOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const historyRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (historyRef.current && !historyRef.current.contains(event.target as Node)) {
+        setHistoryDropdownOpen(false);
+      }
+    };
+    window.document.addEventListener("mousedown", handleClickOutside);
+    return () => window.document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   useEffect(() => {
     if (!id) return;
     setLoading(true);
     getAgreementById(id)
-      .then(setAgreement)
+      .then((data) => {
+        setAgreement(data);
+        return getAgreementVersions(data.id);
+      })
+      .then((historyList) => {
+        setVersions(historyList);
+        if (historyList.length > 0) {
+          setSelectedVersion(historyList[0]);
+        }
+      })
       .catch(() => setError("Failed to load agreement details."))
       .finally(() => setLoading(false));
   }, [id]);
 
   useEffect(() => {
-    if (!agreement?.filePath) return;
+    if (!agreement) return;
 
     let active = true;
     setPdfLoading(true);
-    getAgreementFileBlobUrl(agreement.id)
-      .then((url) => {
+    setPdfError(false);
+
+    const loadPdf = async () => {
+      try {
+        let url;
+        if (selectedVersion) {
+          url = await getAgreementVersionFileBlobUrl(agreement.id, selectedVersion.versionNumber);
+        } else {
+          url = await getAgreementFileBlobUrl(agreement.id);
+        }
         if (active) {
           setPdfBlobUrl(url);
-          setPdfError(false);
         } else {
           URL.revokeObjectURL(url);
         }
-      })
-      .catch(() => {
+      } catch {
         if (active) setPdfError(true);
-      })
-      .finally(() => {
+      } finally {
         if (active) setPdfLoading(false);
-      });
+      }
+    };
+
+    loadPdf();
 
     return () => {
       active = false;
       if (pdfBlobUrl) URL.revokeObjectURL(pdfBlobUrl);
     };
-  }, [agreement]);
+  }, [agreement, selectedVersion]);
 
   const handleTerminate = async () => {
     if (!agreement) return;
@@ -96,6 +138,7 @@ const AgreementDetails: React.FC = () => {
     try {
       const updated = await updateAgreementStatus(agreement.id, { status: "TERMINATED" });
       setAgreement(updated);
+      showToast("Agreement terminated successfully.", "success");
     } catch {
       setError("Failed to terminate agreement.");
     } finally {
@@ -115,6 +158,7 @@ const AgreementDetails: React.FC = () => {
         amendmentNotes: notes,
       });
       setAgreement(updated);
+      showToast("Amendment created successfully.", "success");
     } catch {
       setError("Failed to create amendment.");
     } finally {
@@ -130,11 +174,46 @@ const AgreementDetails: React.FC = () => {
     try {
       const updated = await updateAgreementStatus(agreement.id, { status: "ACTIVE" });
       setAgreement(updated);
+      showToast("Agreement accepted successfully.", "success");
     } catch {
       setError("Failed to accept agreement.");
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !agreement) return;
+
+    if (!file.type.includes("pdf")) {
+      showToast("Only PDF files are supported.", "error");
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const updated = await uploadAgreementVersion(agreement.id, file);
+      setAgreement(updated);
+      showToast("New version uploaded successfully.", "success");
+      
+      const historyList = await getAgreementVersions(agreement.id);
+      setVersions(historyList);
+      
+      if (historyList.length > 0) {
+        setSelectedVersion(historyList[0]);
+      }
+    } catch {
+      showToast("Failed to upload new version.", "error");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const showToast = (message: string, type: "success" | "error" = "success") => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
   };
 
   if (loading) {
@@ -163,10 +242,23 @@ const AgreementDetails: React.FC = () => {
 
   const status = STATUS_CONFIG[agreement.status] ?? STATUS_CONFIG.DRAFT;
   const remainingDays = daysUntil(agreement.expirationDate);
+  const displayVersion = selectedVersion ? `v${selectedVersion.versionNumber}.0` : `v1.0`;
+  const isLatestSelected = selectedVersion ? selectedVersion.versionNumber === Math.max(...versions.map(v => v.versionNumber), 1) : true;
 
   return (
     <DashboardLayout pageTitle="Agreement View">
       <div className="space-y-5">
+        {toast && (
+          <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl border text-sm font-semibold shadow-2xl ${
+            toast.type === "success" 
+              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" 
+              : "bg-rose-500/10 border-rose-500/30 text-rose-300"
+          }`}>
+            <CheckCircle2 size={16} />
+            {toast.message}
+          </div>
+        )}
+
         <button
           type="button"
           onClick={() => navigate("/agreements")}
@@ -182,8 +274,11 @@ const AgreementDetails: React.FC = () => {
               {TYPE_LABEL[agreement.agreementType]}
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">
-                {agreement.agreementCode} - {agreement.agreementTitle}
+              <h1 className="text-2xl font-bold text-white flex items-center gap-2 flex-wrap">
+                <span>{agreement.agreementCode} - {agreement.agreementTitle}</span>
+                <span className="text-xs font-semibold text-gray-400 bg-white/5 px-2.5 py-0.5 rounded-lg border border-white/5">
+                  {displayVersion} {!isLatestSelected && "(Viewing History)"}
+                </span>
               </h1>
               <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-400">
                 <span className={`inline-flex rounded-full border px-2.5 py-1 font-semibold ${status.className}`}>{status.label}</span>
@@ -223,6 +318,87 @@ const AgreementDetails: React.FC = () => {
               <GitBranch size={16} />
               Create Amendment
             </button>
+
+            {/* Versioning Buttons */}
+            {agreement.status === "TERMINATED" && (
+              <>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileUpload}
+                  accept="application/pdf"
+                  className="hidden"
+                />
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploading}
+                  className="flex items-center gap-2 bg-[#1e2028] border border-white/10 hover:bg-white/5 text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition"
+                >
+                  {uploading ? (
+                    <>
+                      <div className="h-4 w-4 animate-spin rounded-full border border-teal-400 border-t-transparent" />
+                      Uploading...
+                    </>
+                  ) : (
+                    <>
+                      <CloudUpload size={16} className="text-[#2dd4bf]" />
+                      Upload New Version
+                    </>
+                  )}
+                </button>
+              </>
+            )}
+
+            {versions.length > 1 && (
+              <div ref={historyRef} className="relative">
+                <button
+                  onClick={() => setHistoryDropdownOpen(!historyDropdownOpen)}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1e2028] border border-white/10 text-white hover:bg-white/5 text-sm font-semibold transition"
+                >
+                  <History size={16} className="text-gray-400" />
+                  Version History
+                  <ChevronDown size={16} className={`text-gray-400 transition-transform ${historyDropdownOpen ? "rotate-180" : ""}`} />
+                </button>
+
+                {historyDropdownOpen && (
+                  <div className="absolute right-0 top-12 z-30 bg-[#1e2028] border border-white/10 rounded-xl shadow-2xl py-1 w-64">
+                    <div className="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase tracking-widest border-b border-white/5">
+                      Select a Version to View
+                    </div>
+                    <div className="max-h-60 overflow-y-auto">
+                      {versions.map((ver) => {
+                        const isSelected = selectedVersion?.versionNumber === ver.versionNumber;
+                        const isLatest = ver.versionNumber === Math.max(...versions.map(v => v.versionNumber));
+                        return (
+                          <button
+                            key={ver.id || ver.versionNumber}
+                            onClick={() => {
+                              setSelectedVersion(ver);
+                              setHistoryDropdownOpen(false);
+                            }}
+                            className={`w-full text-left px-4 py-3 hover:bg-white/5 transition flex flex-col gap-0.5 border-b border-white/5 last:border-0 ${
+                              isSelected ? "bg-white/5" : ""
+                            }`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-semibold text-sm text-white">Version {ver.versionNumber}.0</span>
+                              {isLatest && (
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                  Active
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-xs text-gray-400">
+                              Uploaded on {new Date(ver.uploadedDate).toLocaleDateString()}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -282,14 +458,14 @@ const AgreementDetails: React.FC = () => {
           <div className="flex items-center justify-between border-b border-white/5 bg-[#1e2028] px-4 py-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-300">
               <ShieldCheck size={16} className="text-[#2dd4bf]" />
-              {agreement.fileName || "Agreement PDF"}
+              {selectedVersion ? selectedVersion.fileName : (agreement.fileName || "Agreement PDF")}
             </div>
             <div className="flex items-center gap-2">
               <button onClick={() => window.print()} className="rounded-lg p-2 text-gray-400 transition hover:bg-white/5 hover:text-white" aria-label="Print agreement">
                 <Printer size={17} />
               </button>
               {pdfBlobUrl && (
-                <a href={pdfBlobUrl} download={agreement.fileName || "agreement.pdf"} className="rounded-lg p-2 text-gray-400 transition hover:bg-white/5 hover:text-white" aria-label="Download agreement">
+                <a href={pdfBlobUrl} download={selectedVersion ? selectedVersion.fileName : (agreement.fileName || "agreement.pdf")} className="rounded-lg p-2 text-gray-400 transition hover:bg-white/5 hover:text-white" aria-label="Download agreement">
                   <Download size={17} />
                 </a>
               )}

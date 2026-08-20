@@ -9,15 +9,7 @@ import {
   type OrganizationResponse,
 } from "../../services/organizationService";
 
-// ── Currency options ──────────────────────────────────────────────────────────
-const CURRENCIES = [
-  { code: "USD", label: "USD - US Dollar" },
-  { code: "EUR", label: "EUR - Euro" },
-  { code: "GBP", label: "GBP - British Pound" },
-  { code: "LKR", label: "LKR - Sri Lankan Rupee" },
-  { code: "SGD", label: "SGD - Singapore Dollar" },
-  { code: "AUD", label: "AUD - Australian Dollar" },
-];
+
 
 const PROJECT_TYPES = [
   "Mobile Application",
@@ -54,7 +46,7 @@ const NewOpportunityModal: React.FC<NewOpportunityModalProps> = ({
     opportunityName: "",
     projectType: "",
     organizationId: undefined,
-    currency: "USD",
+    currency: "LKR",
     targetValue: undefined,
     expectedCloseDate: undefined,
     ownerId: undefined,
@@ -91,7 +83,7 @@ const NewOpportunityModal: React.FC<NewOpportunityModalProps> = ({
   // Reset on close
   useEffect(() => {
     if (!isOpen) {
-      setForm({ opportunityName: "", projectType: "", currency: "USD" });
+      setForm({ opportunityName: "", projectType: "", currency: "LKR" });
       setErrors({});
       setApiError(null);
       setSelectedOrg(null);
@@ -204,69 +196,48 @@ const NewOpportunityModal: React.FC<NewOpportunityModalProps> = ({
               </div>
             </div>
 
-            {/* Row 2 — Organization + Currency */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className={labelCls}>Organization</label>
-                <div className="relative" ref={orgRef}>
-                  <div className="relative">
-                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input
-                      id="opp-org-search"
-                      type="text"
-                      placeholder="Find organization"
-                      value={selectedOrg ? selectedOrg.organizationName : orgSearch}
-                      onFocus={() => { setSelectedOrg(null); setShowOrgDropdown(true); }}
-                      onChange={(e) => {
-                        setOrgSearch(e.target.value);
-                        setSelectedOrg(null);
-                        set("organizationId", undefined);
-                        setShowOrgDropdown(true);
-                      }}
-                      className={inputCls + " pl-9"}
-                    />
-                  </div>
-                  {showOrgDropdown && orgResults.length > 0 && (
-                    <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
-                      {orgResults.map((org) => (
-                        <button
-                          key={org.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedOrg(org);
-                            set("organizationId", org.id);
-                            setShowOrgDropdown(false);
-                          }}
-                          className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 transition"
-                        >
-                          {org.organizationName}
-                          {org.industrySector && (
-                            <span className="ml-2 text-xs text-gray-400">{org.industrySector}</span>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label className={labelCls}>
-                  Currency <span className="text-xs text-gray-400 uppercase tracking-wide ml-1">required</span>
-                </label>
+            {/* Row 2 — Organization */}
+            <div>
+              <label className={labelCls}>Organization</label>
+              <div className="relative" ref={orgRef}>
                 <div className="relative">
-                  <select
-                    id="opp-currency-select"
-                    value={form.currency}
-                    onChange={(e) => set("currency", e.target.value)}
-                    className={inputCls + " appearance-none pr-8 cursor-pointer" + (errors.currency ? " border-red-400" : "")}
-                  >
-                    {CURRENCIES.map((c) => (
-                      <option key={c.code} value={c.code}>{c.label}</option>
-                    ))}
-                  </select>
-                  <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input
+                    id="opp-org-search"
+                    type="text"
+                    placeholder="Find organization"
+                    value={selectedOrg ? selectedOrg.organizationName : orgSearch}
+                    onFocus={() => { setSelectedOrg(null); setShowOrgDropdown(true); }}
+                    onChange={(e) => {
+                      setOrgSearch(e.target.value);
+                      setSelectedOrg(null);
+                      set("organizationId", undefined);
+                      setShowOrgDropdown(true);
+                    }}
+                    className={inputCls + " pl-9"}
+                  />
                 </div>
+                {showOrgDropdown && orgResults.length > 0 && (
+                  <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                    {orgResults.map((org) => (
+                      <button
+                        key={org.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedOrg(org);
+                          set("organizationId", org.id);
+                          setShowOrgDropdown(false);
+                        }}
+                        className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 transition"
+                      >
+                        {org.organizationName}
+                        {org.industrySector && (
+                          <span className="ml-2 text-xs text-gray-400">{org.industrySector}</span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 

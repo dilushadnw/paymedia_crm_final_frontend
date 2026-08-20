@@ -135,7 +135,7 @@ export default function ResourceProfilesTab() {
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 font-mono">${item.billingRate || 0}/hr</td>
+                      <td className="px-6 py-4 font-mono">LKR {item.billingRate || 0}/hr</td>
                       <td className="px-6 py-4 text-right text-xs text-gray-400">
                         {item.location || "Remote"}
                       </td>

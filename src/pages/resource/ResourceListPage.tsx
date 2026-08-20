@@ -151,7 +151,7 @@ export default function ResourceListPage() {
                             </span>
                           </div>
                         </td>
-                        <td className="px-6 py-4 font-mono">${item.billingRate || 0}/hr</td>
+                        <td className="px-6 py-4 font-mono">LKR {item.billingRate || 0}/hr</td>
                         <td className="px-6 py-4 text-right">
                           <Link
                             to={`/resources/${item.id}`}

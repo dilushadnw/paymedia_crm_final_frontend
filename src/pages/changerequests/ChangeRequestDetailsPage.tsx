@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { AlertTriangle, Banknote, CalendarClock, CheckCircle2, FileClock, FileText, HelpCircle, ShieldCheck, UsersRound, XCircle } from "lucide-react";
+import { Link, useParams, useNavigate } from "react-router-dom";
+import { AlertTriangle, Banknote, CalendarClock, CheckCircle2, FileClock, FileText, HelpCircle, ShieldCheck, UsersRound, XCircle, ChevronDown, FilePlus } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
   approveChangeRequest,
@@ -16,10 +16,12 @@ const currency = (value?: number) => new Intl.NumberFormat("en-LK", { style: "cu
 
 const ChangeRequestDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [item, setItem] = useState<ChangeRequest | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ text: string; type: "success" | "error" } | null>(null);
+  const [statusMenuOpen, setStatusMenuOpen] = useState(false);
 
   const load = async () => {
     if (!id) return;
@@ -72,13 +74,57 @@ const ChangeRequestDetailsPage: React.FC = () => {
                   <p className="mt-2 text-xs text-gray-500">{item.projectName} - Requested by {item.requestedByName ?? "System"} - {item.requestedDate ?? "No date"}</p>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Link to={`/change-requests/${item.id}/documents`} className="btn-secondary"><FileClock size={15} /> Document History</Link>
-                <Link to={`/change-requests/${item.id}/invoice-preview`} className="btn-secondary"><Banknote size={15} /> Invoice Preview</Link>
+              <div className="flex flex-wrap gap-2 items-center">
+                {totalImpact > 0 && (
+                  <button
+                    onClick={() => navigate("/purchase-orders/new", {
+                      state: {
+                        projectId: item.projectId,
+                        amount: totalImpact,
+                        title: `PO for Change Request: ${item.requestNumber}`,
+                        description: `Change Request: ${item.title}`
+                      }
+                    })}
+                    className="btn-primary bg-[#0d9488] hover:bg-[#0f766e] flex items-center gap-1.5"
+                  >
+                    <FilePlus size={15} /> Create PO
+                  </button>
+                )}
+                
+                <div className="relative">
+                  <button
+                    onClick={() => setStatusMenuOpen(!statusMenuOpen)}
+                    className="btn-secondary flex items-center gap-1.5"
+                  >
+                    Set Approval <ChevronDown size={14} />
+                  </button>
+                  {statusMenuOpen && (
+                    <div className="absolute right-0 top-10 z-30 bg-[#1e2028] border border-white/10 rounded-xl shadow-2xl py-1 w-48">
+                      <button
+                        onClick={() => { act("approve"); setStatusMenuOpen(false); }}
+                        className="w-full text-left px-4 py-2.5 text-sm text-emerald-400 hover:bg-white/5 transition flex items-center gap-2"
+                      >
+                        <CheckCircle2 size={14} /> Approve
+                      </button>
+                      <button
+                        onClick={() => { act("reject"); setStatusMenuOpen(false); }}
+                        className="w-full text-left px-4 py-2.5 text-sm text-rose-400 hover:bg-white/5 transition flex items-center gap-2"
+                      >
+                        <XCircle size={14} /> Reject
+                      </button>
+                      <button
+                        onClick={() => { act("clarify"); setStatusMenuOpen(false); }}
+                        className="w-full text-left px-4 py-2.5 text-sm text-amber-400 hover:bg-white/5 transition flex items-center gap-2"
+                      >
+                        <HelpCircle size={14} /> Clarify
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
-
+ 
           <div className="grid gap-4 lg:grid-cols-2">
             <ImpactCard title="Financial Impact" icon={<Banknote size={18} />} value={currency(totalImpact)} accent={totalImpact >= 0 ? "text-teal-300" : "text-rose-300"}>
               <Line label="Hardware" value={currency(item.impact?.hardwareCost)} />
@@ -90,27 +136,110 @@ const ChangeRequestDetailsPage: React.FC = () => {
               <p className="mt-2 text-xs text-gray-500">Project duration recalculates against the current target baseline.</p>
             </ImpactCard>
           </div>
-
+ 
           <div className="grid gap-3 md:grid-cols-3">
             <Mini icon={<ShieldCheck size={18} />} label="Security Impact" value={item.impact?.securityImpact || "No material change"} />
             <Mini icon={<UsersRound size={18} />} label="Resource Load" value={`${item.impact?.resourceDelta ?? 0} resources - ${item.impact?.requiredResources || "Unspecified"}`} />
             <Mini icon={<AlertTriangle size={18} />} label="Risk Level" value={`${item.impact?.riskLevel ?? "LOW"} - ${item.impact?.riskAssessment || "Network/project risk only"}`} />
           </div>
-
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-            <div className="rounded-xl border border-white/10 bg-[#15171e] p-5">
-              <h2 className="text-lg font-bold text-white">Requested Changes</h2>
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-gray-300">{item.requestedChanges || "No detailed changes provided."}</p>
+ 
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+            {/* Requested Changes */}
+            <div className="rounded-xl border border-white/10 bg-[#15171e] p-6 flex flex-col justify-between">
+              <div>
+                <h2 className="text-lg font-bold text-white flex items-center gap-2 border-b border-white/5 pb-3">
+                  <FileText className="text-teal-400" size={18} />
+                  Requested Changes
+                </h2>
+                {item.requestedChanges ? (
+                  <div className="mt-4 p-4 rounded-xl bg-white/[0.02] border border-white/5 whitespace-pre-wrap text-sm leading-7 text-gray-300 font-sans">
+                    {item.requestedChanges}
+                  </div>
+                ) : (
+                  <div className="mt-8 text-center py-8">
+                    <AlertTriangle size={32} className="mx-auto text-gray-500 mb-2" />
+                    <p className="text-sm text-gray-400 font-medium">No detailed changes provided.</p>
+                  </div>
+                )}
+              </div>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#15171e] p-5">
-              <h2 className="text-lg font-bold text-white">Approval Timeline</h2>
-              <div className="mt-4 space-y-4">
-                {item.timeline.map((entry, index) => <div key={`${entry.action}-${index}`} className="border-l border-white/10 pl-4"><p className="text-sm font-semibold text-white">{entry.action.replaceAll("_", " ")}</p><p className="text-xs text-gray-500">{entry.actorName} - {entry.createdAt?.slice(0, 16).replace("T", " ")}</p><p className="mt-1 text-sm text-gray-400">{entry.details}</p></div>)}
+
+            {/* Approval Timeline */}
+            <div className="rounded-xl border border-white/10 bg-[#15171e] p-6">
+              <h2 className="text-lg font-bold text-white flex items-center gap-2 border-b border-white/5 pb-3 mb-5">
+                <FileClock className="text-teal-400" size={18} />
+                Approval Timeline
+              </h2>
+              <div className="max-h-[400px] overflow-y-auto pr-2">
+                <div className="relative border-l-2 border-white/10 ml-3 space-y-6 pb-2 pt-2">
+                  {item.timeline.map((entry, index) => {
+                    const isCreated = entry.action === "CREATED" || entry.action === "SUBMITTED";
+                    const isApproved = entry.action === "APPROVED";
+                    const isRejected = entry.action === "REJECTED";
+                    const isClarify = entry.action === "CLARIFICATION_REQUESTED";
+  
+                    let dotColor = "border-blue-500 bg-blue-500/10 text-blue-400";
+                    let bgPill = "bg-blue-500/10 text-blue-300 border-blue-500/20";
+                    if (isApproved) {
+                      dotColor = "border-emerald-500 bg-emerald-500/10 text-emerald-400";
+                      bgPill = "bg-emerald-500/10 text-emerald-300 border-emerald-500/20";
+                    } else if (isRejected) {
+                      dotColor = "border-rose-500 bg-rose-500/10 text-rose-400";
+                      bgPill = "bg-rose-500/10 text-rose-300 border-rose-500/20";
+                    } else if (isClarify) {
+                      dotColor = "border-amber-500 bg-amber-500/10 text-amber-400";
+                      bgPill = "bg-amber-500/10 text-amber-300 border-amber-500/20";
+                    }
+  
+                    return (
+                      <div key={`${entry.action}-${index}`} className="relative pl-6">
+                        {/* Timeline Dot */}
+                        <div className={`absolute -left-[9px] top-1.5 w-4 h-4 rounded-full border-2 bg-[#15171e] ${dotColor} z-10`} />
+                        
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider ${bgPill}`}>
+                              {entry.action.replaceAll("_", " ")}
+                            </span>
+                            <span className="text-[10px] text-gray-500">
+                              {entry.createdAt?.slice(0, 16).replace("T", " ")}
+                            </span>
+                          </div>
+                          
+                          <p className="text-xs text-gray-400 font-medium">
+                            By <span className="text-white font-semibold">{entry.actorName}</span>
+                          </p>
+  
+                          {entry.details && (
+                            <div className="mt-1 p-2.5 rounded-lg bg-white/5 border border-white/5 text-xs text-gray-300">
+                              {entry.details}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
-
+ 
           {canAct && <div className="sticky bottom-0 -mx-6 flex flex-wrap items-center justify-end gap-3 border-t border-white/10 bg-[#0f1117]/95 px-6 py-4 backdrop-blur">
+            {totalImpact > 0 && (
+              <button
+                onClick={() => navigate("/purchase-orders/new", {
+                  state: {
+                    projectId: item.projectId,
+                    amount: totalImpact,
+                    title: `PO for Change Request: ${item.requestNumber}`,
+                    description: `Change Request: ${item.title}`
+                  }
+                })}
+                className="btn-primary bg-[#0d9488] hover:bg-[#0f766e] flex items-center gap-1.5"
+              >
+                <FilePlus size={16} /> Create PO
+              </button>
+            )}
             <button disabled={saving} onClick={() => act("reject")} className="btn-secondary"><XCircle size={16} /> Reject Request</button>
             <button disabled={saving} onClick={() => act("clarify")} className="btn-secondary"><HelpCircle size={16} /> Request Clarification</button>
             <span className="text-xs text-gray-500">Final approval required by {item.approvalRequiredBy || "authorized approver"}</span>

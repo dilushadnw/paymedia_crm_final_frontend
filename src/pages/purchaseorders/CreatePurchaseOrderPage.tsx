@@ -34,10 +34,10 @@ const CreatePurchaseOrderPage: React.FC = () => {
   const [organizations, setOrganizations] = useState<OrganizationResponse[]>([]);
 
   const [form, setForm] = useState({
-    title: "",
-    description: "",
-    amount: "",
-    currency: "USD",
+    title: location.state?.title || searchParams.get("title") || "",
+    description: location.state?.description || searchParams.get("description") || "",
+    amount: location.state?.amount || searchParams.get("amount") || "",
+    currency: location.state?.currency || searchParams.get("currency") || "LKR",
     issueDate: "",
     expiryDate: "",
     receivedDate: "",

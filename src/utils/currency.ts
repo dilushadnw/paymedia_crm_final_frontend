@@ -9,13 +9,15 @@ export const formatCurrency = (
   value?: number,
   currency?: string,
   options?: Intl.NumberFormatOptions
-) =>
-  new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: normalizeCurrencyCode(currency),
-    maximumFractionDigits: 0,
-    ...options,
-  }).format(value ?? 0);
+) => {
+  const code = normalizeCurrencyCode(currency);
+  const amount = value ?? 0;
+  const numStr = new Intl.NumberFormat(undefined, {
+    minimumFractionDigits: options?.minimumFractionDigits !== undefined ? options.minimumFractionDigits : 2,
+    maximumFractionDigits: options?.maximumFractionDigits !== undefined ? options.maximumFractionDigits : 2,
+  }).format(amount);
+  return `${code} ${numStr}`;
+};
 
 export const formatCompactCurrency = (value?: number, currency?: string) => {
   const amount = value ?? 0;

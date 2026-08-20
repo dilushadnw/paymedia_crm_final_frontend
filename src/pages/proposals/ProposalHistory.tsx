@@ -4,7 +4,6 @@ import {
   FileText,
   ArrowLeft,
   Calendar,
-  DollarSign,
   ChevronRight,
   Plus
 } from "lucide-react";
@@ -152,8 +151,8 @@ const ProposalHistoryPage: React.FC = () => {
                       {formatDate(p.createdAt)}
                     </div>
                     <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                      <DollarSign size={14} className="text-[#0d9488]" />
-                      {formatCurrency(p.totalValue)}
+                      <span className="text-[#0d9488] font-bold text-xs">LKR</span>
+                      <span>{formatCurrency(p.totalValue)}</span>
                     </div>
                   </div>
 

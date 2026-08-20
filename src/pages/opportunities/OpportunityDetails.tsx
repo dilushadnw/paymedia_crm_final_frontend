@@ -32,15 +32,15 @@ import { formatCompactCurrency } from "../../utils/currency";
 
 // ── Proposal Status Badge Config ──────────────────────────────────────────────
 const PROPOSAL_STATUS_CONFIG: Record<ProposalStatus, { label: string; dot: string; bg: string; border: string }> = {
-  DRAFT:        { label: "Draft",        dot: "bg-slate-400",   bg: "bg-slate-50 text-slate-700",  border: "border-slate-200" },
-  UNDER_REVIEW: { label: "Under Review", dot: "bg-amber-400",   bg: "bg-amber-50 text-amber-700",  border: "border-amber-200" },
-  APPROVED:     { label: "Approved",     dot: "bg-teal-400",    bg: "bg-teal-50 text-teal-700",    border: "border-teal-200" },
-  SUBMITTED:    { label: "Sent",         dot: "bg-blue-400",    bg: "bg-blue-50 text-blue-700",    border: "border-blue-200" },
-  REVISED:      { label: "Revised",      dot: "bg-violet-400",  bg: "bg-violet-50 text-violet-700", border: "border-violet-200" },
-  ACCEPTED:     { label: "Accepted",     dot: "bg-emerald-400", bg: "bg-emerald-50 text-emerald-700",border: "border-emerald-200" },
-  REJECTED:     { label: "Rejected",     dot: "bg-rose-400",    bg: "bg-rose-50 text-rose-700",    border: "border-rose-200" },
-  WON:          { label: "Won",          dot: "bg-emerald-400", bg: "bg-emerald-50 text-emerald-700",border: "border-emerald-200" },
-  LOST:         { label: "Lost",         dot: "bg-gray-500",    bg: "bg-gray-50 text-gray-700",    border: "border-gray-200" },
+  DRAFT:        { label: "Draft",        dot: "bg-slate-400",   bg: "bg-slate-500/10 text-slate-300",  border: "border-slate-500/20" },
+  UNDER_REVIEW: { label: "Under Review", dot: "bg-amber-400",   bg: "bg-amber-500/10 text-amber-300",  border: "border-amber-500/20" },
+  APPROVED:     { label: "Approved",     dot: "bg-teal-400",    bg: "bg-teal-500/10 text-teal-300",    border: "border-teal-500/20" },
+  SUBMITTED:    { label: "Sent",         dot: "bg-blue-400",    bg: "bg-blue-500/10 text-blue-300",    border: "border-blue-500/20" },
+  REVISED:      { label: "Revised",      dot: "bg-violet-400",  bg: "bg-violet-500/10 text-violet-300", border: "border-violet-500/20" },
+  ACCEPTED:     { label: "Accepted",     dot: "bg-emerald-400", bg: "bg-emerald-500/10 text-emerald-300",border: "border-emerald-500/20" },
+  REJECTED:     { label: "Rejected",     dot: "bg-rose-400",    bg: "bg-rose-500/10 text-rose-300",    border: "border-rose-500/20" },
+  WON:          { label: "Won",          dot: "bg-emerald-400", bg: "bg-emerald-500/10 text-emerald-300",border: "border-emerald-500/20" },
+  LOST:         { label: "Lost",         dot: "bg-gray-500",    bg: "bg-gray-500/10 text-gray-400",    border: "border-gray-500/20" },
 };
 
 const ProposalStatusBadge: React.FC<{ status: ProposalStatus }> = ({ status }) => {
@@ -256,7 +256,7 @@ const OpportunityDetails: React.FC = () => {
         </div>
 
         {/* ── Stage Stepper ─────────────────────────────────────── */}
-        <div className="bg-white rounded-2xl overflow-hidden mb-6 shadow-sm">
+        <div className="bg-[#15171e] border border-white/5 rounded-2xl overflow-hidden mb-6 shadow-sm">
           <div className="flex">
             {STEPS.map((step, idx) => {
               const isCompleted = idx < currentStepIdx;
@@ -270,15 +270,15 @@ const OpportunityDetails: React.FC = () => {
                   disabled={stageSaving || isLocked}
                   className={`flex-1 flex items-center justify-center gap-2 py-3.5 text-sm font-semibold transition relative
                     ${isActive
-                      ? "bg-teal-700 text-white"
+                      ? "bg-teal-600 text-white"
                       : isCompleted
-                        ? "bg-teal-50 text-teal-700 hover:bg-teal-100"
-                        : "bg-white text-gray-400 hover:bg-gray-50"}
-                    ${idx > 0 ? "border-l border-gray-200" : ""}
+                        ? "bg-teal-500/10 text-teal-300 hover:bg-teal-500/15"
+                        : "bg-transparent text-gray-400 hover:bg-white/5"}
+                    ${idx > 0 ? "border-l border-white/5" : ""}
                     ${isLocked ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
                 >
                   {isCompleted ? (
-                    <div className="w-5 h-5 rounded-full bg-teal-600 flex items-center justify-center">
+                    <div className="w-5 h-5 rounded-full bg-teal-500 flex items-center justify-center">
                       <Check size={12} className="text-white" />
                     </div>
                   ) : isLocked ? (
@@ -300,26 +300,26 @@ const OpportunityDetails: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
 
           {/* Target Value */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-3">
+          <div className="bg-[#15171e] border border-white/5 rounded-2xl p-6 shadow-sm">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-3">
               Target Value
             </p>
-            <p className="text-5xl font-extrabold text-teal-700 leading-none mb-2">
+            <p className="text-5xl font-extrabold text-[#0d9488] leading-none mb-2">
               {formatValue(opp.targetValue, opp.currency)}
             </p>
-            <div className="h-1 w-16 bg-teal-600 rounded-full mt-4" />
+            <div className="h-1 w-16 bg-[#0d9488] rounded-full mt-4" />
           </div>
 
           {/* Expected Close Date */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-3">
+          <div className="bg-[#15171e] border border-white/5 rounded-2xl p-6 shadow-sm">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-3">
               Expected Close Date
             </p>
             {opp.expectedCloseDate ? (
               <div className="flex items-start gap-4">
                 {/* Calendar widget */}
-                <div className="bg-teal-700 rounded-xl overflow-hidden text-center shrink-0 w-14">
-                  <div className="bg-teal-800 text-white text-[10px] font-bold py-0.5 uppercase tracking-widest">
+                <div className="bg-[#0d9488] rounded-xl overflow-hidden text-center shrink-0 w-14">
+                  <div className="bg-[#0f766e] text-white text-[10px] font-bold py-0.5 uppercase tracking-widest">
                     {new Date(opp.expectedCloseDate).toLocaleString("en-US", { month: "short" })}
                   </div>
                   <div className="text-white text-2xl font-extrabold py-1">
@@ -328,15 +328,15 @@ const OpportunityDetails: React.FC = () => {
                 </div>
                 <div>
                   {days != null && (
-                    <p className="text-xl font-bold text-gray-800">
+                    <p className="text-xl font-bold text-white">
                       {days > 0 ? `In ${days} Days` : days === 0 ? "Today!" : `${Math.abs(days)} Days Ago`}
                     </p>
                   )}
-                  <p className="text-xs text-gray-500 mt-0.5">Projected {fiscalQuarter(opp.expectedCloseDate)}</p>
+                  <p className="text-xs text-gray-400 mt-0.5">Projected {fiscalQuarter(opp.expectedCloseDate)}</p>
                   {days != null && (
-                    <p className="text-xs mt-2">
+                    <p className="text-xs text-gray-400 mt-2">
                       Probability of slippage:{" "}
-                      <span className={`font-semibold ${days > 30 ? "text-teal-600" : days > 7 ? "text-amber-600" : "text-rose-600"}`}>
+                      <span className={`font-semibold ${days > 30 ? "text-teal-400" : days > 7 ? "text-amber-400" : "text-rose-400"}`}>
                         {days > 30 ? "Low" : days > 7 ? "Medium" : "High"}
                       </span>
                     </p>
@@ -344,45 +344,17 @@ const OpportunityDetails: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <p className="text-2xl font-bold text-gray-400">Not set</p>
+              <p className="text-2xl font-bold text-gray-500">Not set</p>
             )}
           </div>
         </div>
 
         {opp.description && (
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-2">Description</p>
-            <p className="text-sm text-gray-700 whitespace-pre-wrap">{opp.description}</p>
+          <div className="bg-[#15171e] border border-white/5 rounded-2xl p-6 shadow-sm mb-6">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Description</p>
+            <p className="text-sm text-gray-300 whitespace-pre-wrap">{opp.description}</p>
           </div>
         )}
-
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-          <div className="flex items-center justify-between gap-4 flex-wrap mb-4">
-            <div>
-              <p className="text-sm font-semibold text-gray-700">Opportunity workflow</p>
-              <p className="text-xs text-gray-500 mt-1">
-                This view focuses on live deal details, stage progression, and ownership updates.
-              </p>
-            </div>
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-100">
-              Sprint 2 ready
-            </span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-              <p className="text-sm font-semibold text-gray-700">Editable details</p>
-              <p className="text-xs text-gray-500 mt-1">Name, value, description, currency, and close date stay in sync with the backend.</p>
-            </div>
-            <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-              <p className="text-sm font-semibold text-gray-700">Stage tracking</p>
-              <p className="text-xs text-gray-500 mt-1">Pipeline movement uses the live stage update API instead of mock actions.</p>
-            </div>
-            <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-              <p className="text-sm font-semibold text-gray-700">Owner assignment</p>
-              <p className="text-xs text-gray-500 mt-1">Deal ownership stays aligned with the assigned user record.</p>
-            </div>
-          </div>
-        </div>
 
         {/* ── Proposals & BoQ Section ──────────────────────────── */}
         <div className="bg-[#15171e] rounded-2xl shadow-sm border border-white/5 p-6 mt-6">

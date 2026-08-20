@@ -103,6 +103,7 @@ const DocumentGenerationPage = lazy(() => import("./pages/knowledgehub/DocumentG
 const GeneratedDocumentsPage = lazy(() => import("./pages/knowledgehub/GeneratedDocumentsPage"));
 const KnowledgeArticlePage = lazy(() => import("./pages/knowledgehub/KnowledgeArticlePage"));
 const KnowledgeArticleEditorPage = lazy(() => import("./pages/knowledgehub/KnowledgeArticleEditorPage"));
+const KnowledgeDocumentDetailsPage = lazy(() => import("./pages/knowledgehub/KnowledgeDocumentDetailsPage"));
 
 function App() {
   return (
@@ -721,6 +722,7 @@ function App() {
           {/* ── Knowledge Base & Document Template Library (Knowledge Hub) ── */}
           <Route path="/knowledge-hub" element={<ProtectedRoute><KnowledgeHubDashboardPage /></ProtectedRoute>} />
           <Route path="/knowledge-hub/templates" element={<ProtectedRoute><TemplateLibraryPage /></ProtectedRoute>} />
+          <Route path="/knowledge-hub/document-details/:id" element={<ProtectedRoute><KnowledgeDocumentDetailsPage /></ProtectedRoute>} />
           <Route path="/knowledge-hub/templates/new" element={<ProtectedRoute><TemplateEditorPage /></ProtectedRoute>} />
           <Route path="/knowledge-hub/templates/:id/edit" element={<ProtectedRoute><TemplateEditorPage /></ProtectedRoute>} />
           <Route path="/knowledge-hub/generate" element={<ProtectedRoute><DocumentGenerationPage /></ProtectedRoute>} />
