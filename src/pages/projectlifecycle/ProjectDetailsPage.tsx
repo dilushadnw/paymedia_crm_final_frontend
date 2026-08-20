@@ -3,7 +3,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { FolderOpen, Eye, AlertTriangle, Link2, CheckCircle, Plus } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
-  archiveProject,
   getProjectById,
   getProjectDocuments,
   type DocumentStatus,
@@ -25,7 +24,6 @@ const ProjectDetailsPage: React.FC = () => {
   const [project, setProject] = useState<ProjectResponse | null>(null);
   const [documents, setDocuments] = useState<ProjectDocumentResponse[]>([]);
   const [loading, setLoading] = useState(true);
-  const [actionLoading, setActionLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
@@ -44,20 +42,6 @@ const ProjectDetailsPage: React.FC = () => {
     };
     void load();
   }, [id]);
-
-  const handleArchive = async () => {
-    if (!id) return;
-    setActionLoading(true);
-    try {
-      await archiveProject(id);
-      setMessage({ type: "success", text: "Project archived successfully." });
-      navigate("/projects");
-    } catch (error: any) {
-      setMessage({ type: "error", text: error?.response?.data?.message || "Unable to archive project." });
-    } finally {
-      setActionLoading(false);
-    }
-  };
 
   if (loading) {
     return (
@@ -142,25 +126,6 @@ const ProjectDetailsPage: React.FC = () => {
               </button>
             )}
 
-            <button
-              onClick={() => navigate(`/projects/${project.id}/edit`)}
-              className="rounded-xl border border-white/10 px-4 py-2 text-sm text-white transition hover:bg-white/5"
-            >
-              Edit
-            </button>
-            <button
-              onClick={() => navigate(`/projects/${project.id}/workspace`)}
-              className="rounded-xl border border-white/10 px-4 py-2 text-sm text-white transition hover:bg-white/5"
-            >
-              Workspace
-            </button>
-            <button
-              onClick={handleArchive}
-              disabled={actionLoading}
-              className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-2 text-sm text-rose-300 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {actionLoading ? "Archiving..." : "Archive"}
-            </button>
           </div>
         </div>
 

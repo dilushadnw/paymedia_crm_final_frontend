@@ -1,11 +1,10 @@
 import { useState } from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import ResourceProfilesTab from "./tabs/ResourceProfilesTab";
-import CapacityPlannerTab from "./tabs/CapacityPlannerTab";
-import SkillsMatrixTab from "./tabs/SkillsMatrixTab";
-import { UserCheck, Calendar, Cpu, Layers } from "lucide-react";
+import ProjectAllocationsTab from "./tabs/ProjectAllocationsTab";
+import { UserCheck, Layers } from "lucide-react";
 
-type ActiveTab = "profiles" | "capacity" | "skills";
+type ActiveTab = "profiles" | "allocations";
 
 export default function ResourceManagementPage() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("profiles");
@@ -19,7 +18,7 @@ export default function ResourceManagementPage() {
             <Layers className="text-teal-400" size={24} /> Resource Management
           </h1>
           <p className="text-sm text-gray-400 mt-1">
-            Enterprise PSA hub for resource profiles, capacity planning, and skills matrix.
+            Enterprise PSA hub for resource profiles and project allocations.
           </p>
         </div>
 
@@ -37,33 +36,21 @@ export default function ResourceManagementPage() {
           </button>
 
           <button
-            onClick={() => setActiveTab("capacity")}
+            onClick={() => setActiveTab("allocations")}
             className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all ${
-              activeTab === "capacity"
+              activeTab === "allocations"
                 ? "border-teal-400 text-teal-400 bg-teal-500/10 rounded-t-xl"
                 : "border-transparent text-gray-400 hover:text-white hover:bg-white/5 rounded-t-xl"
             }`}
           >
-            <Calendar size={16} /> Capacity Planner
-          </button>
-
-          <button
-            onClick={() => setActiveTab("skills")}
-            className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all ${
-              activeTab === "skills"
-                ? "border-teal-400 text-teal-400 bg-teal-500/10 rounded-t-xl"
-                : "border-transparent text-gray-400 hover:text-white hover:bg-white/5 rounded-t-xl"
-            }`}
-          >
-            <Cpu size={16} /> Skills Matrix
+            <Layers size={16} /> Project Allocations
           </button>
         </div>
 
         {/* Tab Content Container */}
         <div className="pt-2">
           {activeTab === "profiles" && <ResourceProfilesTab />}
-          {activeTab === "capacity" && <CapacityPlannerTab />}
-          {activeTab === "skills" && <SkillsMatrixTab />}
+          {activeTab === "allocations" && <ProjectAllocationsTab />}
         </div>
       </div>
     </DashboardLayout>

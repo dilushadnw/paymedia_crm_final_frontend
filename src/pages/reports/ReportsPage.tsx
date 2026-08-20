@@ -40,12 +40,11 @@ type DateRangePreset = "7d" | "30d" | "90d" | "180d" | "1y" | "all";
 const fmt = (n?: number | null) => (n == null ? "0" : new Intl.NumberFormat("en-US").format(n));
 const fmtCurrency = (n?: number | null) =>
   n == null
-    ? "$0"
-    : new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
+    ? "LKR 0"
+    : `LKR ${new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 0,
         maximumFractionDigits: 0,
-      }).format(n);
+      }).format(n)}`;
 
 const humanize = (s: string) =>
   s.split("_").map((p) => p.charAt(0) + p.slice(1).toLowerCase()).join(" ");

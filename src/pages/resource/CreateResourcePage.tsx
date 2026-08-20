@@ -50,7 +50,7 @@ export default function CreateResourcePage() {
       setError(null);
       const res = await resourceService.createProfile(formData);
       if (res.success) {
-        navigate("/resources");
+        navigate("/resource-management");
       }
     } catch (err: any) {
       setError(err.message || "Failed to create resource profile");
@@ -63,7 +63,7 @@ export default function CreateResourcePage() {
     <DashboardLayout>
       <div className="p-6 space-y-6 bg-[#0f1117] min-h-screen text-gray-100 max-w-4xl mx-auto">
         <button
-          onClick={() => navigate("/resources")}
+          onClick={() => navigate("/resource-management")}
           className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors"
         >
           <ArrowLeft size={16} /> Back to Resources
@@ -129,7 +129,7 @@ export default function CreateResourcePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-gray-300 mb-1">Internal Cost Rate ($/hr)</label>
+                <label className="block text-xs font-medium text-gray-300 mb-1">Internal Cost Rate (LKR/hr)</label>
                 <input
                   type="number"
                   value={formData.costRate}
@@ -139,7 +139,7 @@ export default function CreateResourcePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-300 mb-1">Customer Billing Rate ($/hr)</label>
+                <label className="block text-xs font-medium text-gray-300 mb-1">Customer Billing Rate (LKR/hr)</label>
                 <input
                   type="number"
                   value={formData.billingRate}
@@ -152,7 +152,7 @@ export default function CreateResourcePage() {
             <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
               <button
                 type="button"
-                onClick={() => navigate("/resources")}
+                onClick={() => navigate("/resource-management")}
                 className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm font-medium rounded-xl transition-all"
               >
                 Cancel

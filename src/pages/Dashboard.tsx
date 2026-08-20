@@ -60,11 +60,10 @@ const accentMap: Record<string, string> = {
 };
 
 const formatCurrency = (value: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
+  `LKR ${new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 0,
     maximumFractionDigits: value >= 1000 ? 0 : 2,
-  }).format(value);
+  }).format(value)}`;
 
 const humanizeStage = (value: string) =>
   value
