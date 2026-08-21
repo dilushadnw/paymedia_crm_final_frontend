@@ -49,7 +49,7 @@ const Navbar = ({ pageTitle = "Dashboard" }: NavbarProps) => {
   };
 
   return (
-    <header className="h-16 px-6 bg-[#15171e] border-b border-white/5 flex items-center justify-between shrink-0">
+    <header style={{ background: "var(--bg-elevated)", borderColor: "var(--border)", color: "var(--text-primary)" }} className="h-16 px-6 border-b flex items-center justify-between shrink-0">
 
       {/* Left — page title */}
       <div>
