@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { NAV_ITEM_PERMISSIONS } from "../config/routePermissions";
+import { useTheme } from "../context/ThemeContext";
 import {
   LayoutDashboard,
   Users,
@@ -25,6 +26,9 @@ import {
   BookOpen,
   HeartPulse,
   BrainCircuit,
+  Settings,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -116,6 +120,7 @@ const NAV_GROUPS: NavGroup[] = [
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(false);
   const { hasAnyPermission } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
 
   const filteredNavGroups = NAV_GROUPS.map((group) => ({
     ...group,
@@ -128,19 +133,20 @@ const Sidebar = () => {
 
   return (
     <aside
+      style={{ background: "var(--bg-surface)", borderColor: "var(--border)" }}
       className={`
-        relative flex flex-col bg-[#111318] border-r border-white/5
+        relative flex flex-col border-r
         transition-all duration-300 ease-in-out shrink-0
         ${collapsed ? "w-16" : "w-60"}
       `}
     >
       {/* ── Logo ── */}
-      <div className="flex items-center gap-3 px-4 py-5 border-b border-white/5 overflow-hidden">
-        <div className="w-8 h-8 rounded-lg bg-teal-500 flex items-center justify-center shrink-0">
-          <span className="text-white font-bold text-sm">P</span>
+      <div style={{ borderColor: "var(--border)" }} className="flex items-center gap-3 px-4 py-5 border-b overflow-hidden">
+        <div className="sidebar-logo-badge w-8 h-8 rounded-lg flex items-center justify-center shrink-0">
+          <span className="font-bold text-sm">P</span>
         </div>
         {!collapsed && (
-          <span className="text-white font-bold text-base tracking-wide whitespace-nowrap">
+          <span className="sidebar-brand-title font-bold text-base tracking-wide whitespace-nowrap">
             PayMedia
           </span>
         )}
@@ -187,6 +193,41 @@ const Sidebar = () => {
           </div>
         ))}
       </nav>
+
+      {/* ── Bottom bar: Settings + theme toggle ── */}
+      <div className="shrink-0 border-t border-white/5 px-2 py-2 flex items-center gap-1">
+        <NavLink
+          to="/settings"
+          id="sidebar-settings-link"
+          className={({ isActive }) =>
+            `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium
+             transition-all duration-150 flex-1
+             ${isActive
+               ? "bg-teal-500/15 text-teal-400"
+               : "text-gray-400 hover:bg-white/5 hover:text-white"
+             }`
+          }
+          title={collapsed ? "Settings" : undefined}
+        >
+          <span className="shrink-0"><Settings size={17} /></span>
+          {!collapsed && <span className="whitespace-nowrap truncate">Settings</span>}
+        </NavLink>
+
+        {/* Quick theme toggle icon */}
+        <button
+          id="sidebar-theme-toggle"
+          onClick={toggleTheme}
+          aria-label="Toggle theme"
+          title={isDark ? "Switch to Light" : "Switch to Dark"}
+          className="
+            w-9 h-9 rounded-xl flex items-center justify-center shrink-0
+            text-gray-400 hover:bg-white/5 hover:text-white
+            transition-all duration-150
+          "
+        >
+          {isDark ? <Sun size={16} /> : <Moon size={16} />}
+        </button>
+      </div>
 
       {/* ── Collapse toggle ── */}
       <button

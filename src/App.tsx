@@ -1,6 +1,7 @@
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { PERMISSIONS } from "./config/routePermissions";
 
@@ -84,6 +85,7 @@ const CommunicationPage = lazy(() => import("./pages/communication/Communication
 const ClientCommunicationsPage = lazy(() => import("./pages/communication/ClientCommunicationsPage"));
 
 const AuditLogsPage = lazy(() => import("./pages/system/AuditLogsPage"));
+const SettingsPage  = lazy(() => import("./pages/system/SettingsPage"));
 
 const RiskManagementPage = lazy(() => import("./pages/risk/RiskManagementPage"));
 const CreateRiskPage = lazy(() => import("./pages/risk/CreateRiskPage"));
@@ -107,15 +109,16 @@ const KnowledgeDocumentDetailsPage = lazy(() => import("./pages/knowledgehub/Kno
 
 function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Suspense
-          fallback={
-            <div className="min-h-screen flex items-center justify-center bg-[#0f1117] text-gray-300">
-              Loading…
-            </div>
-          }
-        >
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Suspense
+            fallback={
+              <div className="min-h-screen flex items-center justify-center bg-[#0f1117] text-gray-300">
+                Loading…
+              </div>
+            }
+          >
           <Routes>
 
           {/* ── Public routes ──────────────────────────────── */}
@@ -630,6 +633,14 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <SettingsPage />
+              </ProtectedRoute>
+            }
+          />
 
           {/* ── Client Communications Log (BRD §3.5) ─────────────────── */}
           <Route
@@ -736,6 +747,7 @@ function App() {
         </Suspense>
       </BrowserRouter>
     </AuthProvider>
+  </ThemeProvider>
   );
 }
 

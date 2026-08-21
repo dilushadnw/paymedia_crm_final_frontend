@@ -47,13 +47,13 @@ const Login = () => {
   };
 
   return (
-    <div className="h-screen bg-[#1c1c1f] flex items-center justify-center p-4">
+    <div id="login-page-root" className="h-screen bg-[#1c1c1f] flex items-center justify-center p-4">
       <div className="w-[95vw] h-[90vh] bg-white rounded-3xl overflow-hidden shadow-2xl flex">
 
         {/* ── Left panel ── */}
         <div className="hidden md:flex w-1/2 bg-gradient-to-br from-teal-600 via-teal-700 to-cyan-800 text-white p-16 flex-col justify-between">
           <div>
-            <span className="text-xl font-bold tracking-widest uppercase">
+            <span className="login-brand-title text-xl font-bold tracking-widest uppercase text-white">
               PayMedia
             </span>
           </div>
