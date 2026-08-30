@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, ChevronDown, LogOut, User, Shield } from "lucide-react";
+import { ChevronDown, LogOut, User, Shield } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import NotificationBell from "./NotificationBell";
 
@@ -67,12 +67,7 @@ const Navbar = ({ pageTitle = "Dashboard" }: NavbarProps) => {
       {/* Right — search + notifications + profile */}
       <div className="flex items-center gap-3">
 
-        {/* Search */}
-        <div className="hidden md:flex items-center gap-2 bg-white/5 hover:bg-white/8 border border-white/8 rounded-xl px-3 py-2 text-sm text-gray-400 transition-colors cursor-pointer w-52">
-          <Search size={15} />
-          <span>Search…</span>
-          <span className="ml-auto text-xs bg-white/10 px-1.5 py-0.5 rounded-md">⌘K</span>
-        </div>
+
 
         <NotificationBell />
 
@@ -104,11 +99,17 @@ const Navbar = ({ pageTitle = "Dashboard" }: NavbarProps) => {
                 <p className="text-gray-500 text-xs mt-0.5">{user.role}</p>
               </div>
               <div className="py-1">
-                <button className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors">
+                <button
+                  onClick={() => { navigate("/settings"); setDropdownOpen(false); }}
+                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors"
+                >
                   <User size={15} />
                   My Profile
                 </button>
-                <button className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors">
+                <button
+                  onClick={() => { navigate("/settings"); setDropdownOpen(false); }}
+                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-colors"
+                >
                   <Shield size={15} />
                   Security
                 </button>

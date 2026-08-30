@@ -35,6 +35,54 @@ function getActionBadgeClass(actionType: string): string {
   }
 }
 
+function formatChanges(changesStr: string): React.ReactNode {
+  if (!changesStr) return <span className="text-gray-500">No specific details.</span>;
+  
+  try {
+    const changesObj = JSON.parse(changesStr);
+    
+    if (typeof changesObj !== "object" || changesObj === null) {
+      return <span className="font-mono text-gray-300">{changesStr}</span>;
+    }
+    
+    const keys = Object.keys(changesObj);
+    if (keys.length === 0) {
+      return <span className="text-gray-500">No changes.</span>;
+    }
+    
+    return (
+      <div className="space-y-1">
+        {keys.map((key) => {
+          const val = changesObj[key];
+          
+          if (val && typeof val === "object" && ("old" in val || "new" in val)) {
+            const oldValue = val.old !== undefined && val.old !== null ? String(val.old) : "—";
+            const newValue = val.new !== undefined && val.new !== null ? String(val.new) : "—";
+            return (
+              <div key={key} className="flex flex-wrap items-center gap-1.5 text-xs text-gray-300">
+                <span className="font-semibold text-teal-400 font-mono">{key}:</span>
+                <span className="text-rose-400 line-through truncate max-w-[150px]" title={oldValue}>{oldValue}</span>
+                <span className="text-gray-500">➔</span>
+                <span className="text-emerald-400 font-semibold truncate max-w-[150px]" title={newValue}>{newValue}</span>
+              </div>
+            );
+          }
+          
+          const stringVal = typeof val === "object" ? JSON.stringify(val) : String(val);
+          return (
+            <div key={key} className="text-xs text-gray-300">
+              <span className="font-semibold text-teal-400 font-mono">{key}: </span>
+              <span className="font-mono text-gray-400 truncate max-w-[200px]" title={stringVal}>{stringVal}</span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  } catch (e) {
+    return <span className="font-mono text-gray-300">{changesStr}</span>;
+  }
+}
+
 const GlobalAuditTable: React.FC = () => {
   const { hasRole } = usePermissions();
   const [logs, setLogs] = useState<AuditLog[]>([]);
@@ -146,7 +194,6 @@ const GlobalAuditTable: React.FC = () => {
               <th className="px-6 py-4">Action</th>
               <th className="px-6 py-4">Entity Type</th>
               <th className="px-6 py-4">User</th>
-              <th className="px-6 py-4">IP Address</th>
               <th className="px-6 py-4 w-1/3">Changes</th>
             </tr>
           </thead>
@@ -183,18 +230,10 @@ const GlobalAuditTable: React.FC = () => {
                       </div>
                     </td>
 
-                    {/* IP ADDRESS */}
-                    <td className="px-6 py-4 text-gray-400 font-mono text-xs">
-                      {log.ipAddress || "Unknown"}
-                    </td>
-
-                    {/* CHANGES — truncated with tooltip */}
+                    {/* CHANGES — properly formatted */}
                     <td className="px-6 py-4">
-                      <div
-                        title={log.changes || ""}
-                        className="max-w-xs md:max-w-sm overflow-hidden text-ellipsis bg-[#0f1117] p-2 rounded border border-white/5 font-mono text-xs text-gray-300 whitespace-pre cursor-help"
-                      >
-                        {log.changes || "No specific details."}
+                      <div className="max-w-xs md:max-w-md overflow-hidden text-ellipsis bg-[#0f1117] p-3 rounded-xl border border-white/5 text-xs text-gray-300">
+                        {formatChanges(log.changes)}
                       </div>
                     </td>
                   </tr>
@@ -203,7 +242,7 @@ const GlobalAuditTable: React.FC = () => {
             ) : (
               /* ─── Empty state ─── */
               <tr>
-                <td colSpan={6} className="px-6 py-16 text-center">
+                <td colSpan={5} className="px-6 py-16 text-center">
                   <div className="flex flex-col items-center gap-4">
                     <DatabaseZap className="w-12 h-12 text-gray-600" />
                     <div>
