@@ -484,7 +484,7 @@ const ReportsPage = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
               <div className="bg-white/5 rounded-xl p-4">
                 <p className="text-xs text-gray-400">Planning</p>
                 <p className="text-xl font-bold text-white mt-1">{projectData.planningProjects ?? 0}</p>
@@ -494,12 +494,16 @@ const ReportsPage = () => {
                 <p className="text-xl font-bold text-teal-300 mt-1">{projectData.inProgressProjects ?? 0}</p>
               </div>
               <div className="bg-white/5 rounded-xl p-4">
-                <p className="text-xs text-gray-400">UAT Testing</p>
-                <p className="text-xl font-bold text-amber-300 mt-1">{projectData.uatProjects ?? 0}</p>
+                <p className="text-xs text-gray-400">On Hold</p>
+                <p className="text-xl font-bold text-amber-300 mt-1">{projectData.onHoldProjects ?? 0}</p>
               </div>
               <div className="bg-white/5 rounded-xl p-4">
-                <p className="text-xs text-gray-400">Go-Live Ready</p>
-                <p className="text-xl font-bold text-emerald-300 mt-1">{projectData.goLiveProjects ?? 0}</p>
+                <p className="text-xs text-gray-400">Completed</p>
+                <p className="text-xl font-bold text-emerald-300 mt-1">{projectData.completedProjectsByStatus ?? projectData.completedProjects ?? 0}</p>
+              </div>
+              <div className="bg-white/5 rounded-xl p-4">
+                <p className="text-xs text-gray-400">Cancelled</p>
+                <p className="text-xl font-bold text-rose-300 mt-1">{projectData.cancelledProjects ?? 0}</p>
               </div>
             </div>
           </div>
