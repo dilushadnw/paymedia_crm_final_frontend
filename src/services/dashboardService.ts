@@ -67,8 +67,9 @@ export interface ProjectAnalyticsResponse {
   completedProjects: number;
   planningProjects?: number;
   inProgressProjects?: number;
-  uatProjects?: number;
-  goLiveProjects?: number;
+  onHoldProjects?: number;
+  completedProjectsByStatus?: number;
+  cancelledProjects?: number;
   totalChangeRequests: number;
   pendingChangeRequests: number;
   approvedChangeRequests: number;

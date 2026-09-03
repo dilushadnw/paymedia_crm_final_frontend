@@ -841,4 +841,173 @@ html.light #login-page-root #login-submit {
 html.light #login-page-root #login-submit * {
   color: #ffffff !important;
 }
-
+
+/* Auth pages: keep the dark-theme visual treatment even when app light mode is active. */
+.auth-static-theme,
+html.light .auth-static-theme {
+  background-color: #1c1c1f !important;
+  color: #111827 !important;
+}
+
+.auth-static-theme > .bg-white,
+html.light .auth-static-theme > .bg-white {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+}
+
+.auth-static-theme .bg-gradient-to-br,
+html.light .auth-static-theme .bg-gradient-to-br {
+  background-image: linear-gradient(to bottom right, #0d9488, #0f766e, #155e75) !important;
+  color: #ffffff !important;
+}
+
+.auth-static-theme .bg-gradient-to-br h1,
+.auth-static-theme .bg-gradient-to-br p,
+.auth-static-theme .bg-gradient-to-br span,
+.auth-static-theme .bg-gradient-to-br li,
+html.light .auth-static-theme .bg-gradient-to-br h1,
+html.light .auth-static-theme .bg-gradient-to-br p,
+html.light .auth-static-theme .bg-gradient-to-br span,
+html.light .auth-static-theme .bg-gradient-to-br li {
+  color: inherit !important;
+}
+
+.auth-static-theme .bg-gradient-to-br .text-teal-100,
+html.light .auth-static-theme .bg-gradient-to-br .text-teal-100 {
+  color: #ccfbf1 !important;
+}
+
+.auth-static-theme .bg-gradient-to-br .text-teal-300,
+html.light .auth-static-theme .bg-gradient-to-br .text-teal-300 {
+  color: #5eead4 !important;
+}
+
+.auth-static-theme h1,
+html.light .auth-static-theme h1,
+.auth-static-theme h2,
+html.light .auth-static-theme h2 {
+  color: #111827 !important;
+}
+
+.auth-static-theme p,
+html.light .auth-static-theme p {
+  color: #6b7280 !important;
+}
+
+.auth-static-theme label,
+html.light .auth-static-theme label,
+.auth-static-theme .text-gray-400,
+html.light .auth-static-theme .text-gray-400 {
+  color: #9ca3af !important;
+}
+
+.auth-static-theme .text-gray-500,
+html.light .auth-static-theme .text-gray-500 {
+  color: #6b7280 !important;
+}
+
+.auth-static-theme .text-gray-700,
+html.light .auth-static-theme .text-gray-700,
+.auth-static-theme .text-gray-800,
+html.light .auth-static-theme .text-gray-800,
+.auth-static-theme .text-gray-900,
+html.light .auth-static-theme .text-gray-900 {
+  color: #111827 !important;
+}
+
+.auth-static-theme input,
+html.light .auth-static-theme input {
+  background-color: transparent !important;
+  color: #1f2937 !important;
+  border-color: transparent !important;
+}
+
+.auth-static-theme input::placeholder,
+html.light .auth-static-theme input::placeholder {
+  color: #9ca3af !important;
+}
+
+.auth-static-theme .bg-gray-100,
+html.light .auth-static-theme .bg-gray-100 {
+  background-color: #f3f4f6 !important;
+}
+
+.auth-static-theme .bg-gray-50,
+html.light .auth-static-theme .bg-gray-50,
+.auth-static-theme .bg-gray-50\/50,
+html.light .auth-static-theme .bg-gray-50\/50 {
+  background-color: #f9fafb !important;
+}
+
+.auth-static-theme .border-gray-100,
+html.light .auth-static-theme .border-gray-100 {
+  border-color: #f3f4f6 !important;
+}
+
+.auth-static-theme .border-gray-200,
+html.light .auth-static-theme .border-gray-200 {
+  border-color: #e5e7eb !important;
+}
+
+.auth-static-theme .bg-teal-600,
+html.light .auth-static-theme .bg-teal-600 {
+  background-color: #0d9488 !important;
+  color: #ffffff !important;
+}
+
+.auth-static-theme .hover\:bg-teal-700:hover,
+html.light .auth-static-theme .hover\:bg-teal-700:hover {
+  background-color: #0f766e !important;
+  color: #ffffff !important;
+}
+
+.auth-static-theme .text-teal-600,
+html.light .auth-static-theme .text-teal-600 {
+  color: #0d9488 !important;
+}
+
+.auth-static-theme .text-teal-500,
+html.light .auth-static-theme .text-teal-500 {
+  color: #14b8a6 !important;
+}
+
+.auth-static-theme .text-red-500,
+html.light .auth-static-theme .text-red-500,
+.auth-static-theme .text-red-600,
+html.light .auth-static-theme .text-red-600,
+.auth-static-theme .text-red-700,
+html.light .auth-static-theme .text-red-700 {
+  color: #dc2626 !important;
+}
+
+.auth-static-theme .bg-red-50,
+html.light .auth-static-theme .bg-red-50 {
+  background-color: #fef2f2 !important;
+}
+
+.auth-static-theme .border-red-200,
+html.light .auth-static-theme .border-red-200 {
+  border-color: #fecaca !important;
+}
+
+.auth-static-theme .bg-gradient-to-br h1,
+.auth-static-theme .bg-gradient-to-br p,
+.auth-static-theme .bg-gradient-to-br span,
+.auth-static-theme .bg-gradient-to-br li,
+html.light .auth-static-theme .bg-gradient-to-br h1,
+html.light .auth-static-theme .bg-gradient-to-br p,
+html.light .auth-static-theme .bg-gradient-to-br span,
+html.light .auth-static-theme .bg-gradient-to-br li {
+  color: inherit !important;
+}
+
+.auth-static-theme .bg-gradient-to-br .text-teal-100,
+html.light .auth-static-theme .bg-gradient-to-br .text-teal-100 {
+  color: #ccfbf1 !important;
+}
+
+.auth-static-theme .bg-gradient-to-br .text-teal-300,
+html.light .auth-static-theme .bg-gradient-to-br .text-teal-300 {
+  color: #5eead4 !important;
+}
+

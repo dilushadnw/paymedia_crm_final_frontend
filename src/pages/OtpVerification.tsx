@@ -125,10 +125,10 @@ const OtpVerification = () => {
   const otpFilled = digits.every((d) => d !== "");
 
   return (
-    <div className="h-screen bg-[#1c1c1f] flex items-center justify-center p-4">
+    <div id="otp-page-root" className="auth-static-theme min-h-screen bg-[#1c1c1f] flex items-start justify-center overflow-y-auto p-4 py-6 lg:items-center">
 
       {/* Outer container */}
-      <div className="w-[90vw] h-[80vh] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+      <div className="w-[90vw] min-h-[80vh] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col">
 
         {/* Top bar */}
         <div className="flex items-center justify-between px-10 py-6 border-b border-gray-100">
@@ -142,7 +142,7 @@ const OtpVerification = () => {
         </div>
 
         {/* Main content — vertically centered */}
-        <div className="flex-1 flex items-center justify-center p-6">
+        <div className="flex-1 flex items-center justify-center p-6 overflow-y-auto">
 
           {/* Card */}
           <div className="bg-gray-50 rounded-3xl shadow-lg w-[500px] px-10 py-8 flex flex-col items-center">

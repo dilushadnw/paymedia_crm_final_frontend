@@ -170,7 +170,7 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#1c1c1f] flex items-center justify-center p-4">
+    <div id="register-page-root" className="auth-static-theme min-h-screen bg-[#1c1c1f] flex items-center justify-center p-4">
       <div className="w-[95vw] min-h-[90vh] bg-white rounded-3xl overflow-hidden shadow-2xl flex">
 
         {/* ── Left branding panel ── */}
