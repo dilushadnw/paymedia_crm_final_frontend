@@ -2,11 +2,9 @@ import { useState } from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import RiskRegisterTab from "./tabs/RiskRegisterTab";
 import RiskDashboardTab from "./tabs/RiskDashboardTab";
-import MitigationPlansTab from "./tabs/MitigationPlansTab";
-import RiskReviewsTab from "./tabs/RiskReviewsTab";
-import { ShieldAlert, Activity, CheckCircle2, Clock } from "lucide-react";
+import { ShieldAlert, Activity } from "lucide-react";
 
-type ActiveTab = "register" | "dashboard" | "mitigations" | "reviews";
+type ActiveTab = "register" | "dashboard";
 
 export default function RiskManagementPage() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("register");
@@ -47,36 +45,12 @@ export default function RiskManagementPage() {
           >
             <Activity size={16} /> Risk Dashboard
           </button>
-
-          <button
-            onClick={() => setActiveTab("mitigations")}
-            className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all ${
-              activeTab === "mitigations"
-                ? "border-teal-400 text-teal-400 bg-teal-500/10 rounded-t-xl"
-                : "border-transparent text-gray-400 hover:text-white hover:bg-white/5 rounded-t-xl"
-            }`}
-          >
-            <CheckCircle2 size={16} /> Mitigation Plans
-          </button>
-
-          <button
-            onClick={() => setActiveTab("reviews")}
-            className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all ${
-              activeTab === "reviews"
-                ? "border-teal-400 text-teal-400 bg-teal-500/10 rounded-t-xl"
-                : "border-transparent text-gray-400 hover:text-white hover:bg-white/5 rounded-t-xl"
-            }`}
-          >
-            <Clock size={16} /> Review Schedule
-          </button>
         </div>
 
         {/* Tab Content Container */}
         <div className="pt-2">
           {activeTab === "register" && <RiskRegisterTab />}
           {activeTab === "dashboard" && <RiskDashboardTab />}
-          {activeTab === "mitigations" && <MitigationPlansTab />}
-          {activeTab === "reviews" && <RiskReviewsTab />}
         </div>
       </div>
     </DashboardLayout>

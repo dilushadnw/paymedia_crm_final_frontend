@@ -162,14 +162,6 @@ const ReportsPage = () => {
               Refreshed: {refreshed.toLocaleTimeString()}
             </span>
             <button
-              onClick={handleExcelExport}
-              disabled={exporting || loading}
-              className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-lg shadow-emerald-600/20 active:scale-[0.98]"
-            >
-              <Download size={15} />
-              {exporting ? "Exporting..." : "Export Excel"}
-            </button>
-            <button
               onClick={loadData}
               disabled={loading}
               className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition active:scale-[0.98]"
@@ -182,7 +174,7 @@ const ReportsPage = () => {
 
         {/* ── Filters & Tabs Bar ── */}
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-[#15171e] p-3 border border-white/5 rounded-2xl">
-          {/* 8 Dashboard Tabs */}
+          {/* Dashboard Tabs */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setActiveTab("executive")}
@@ -253,16 +245,6 @@ const ReportsPage = () => {
               }`}
             >
               <Headphones size={14} /> Support Operations
-            </button>
-            <button
-              onClick={() => setActiveTab("audit")}
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                activeTab === "audit"
-                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
-                  : "text-gray-400 hover:bg-white/5 hover:text-white"
-              }`}
-            >
-              <ShieldCheck size={14} /> Audit & Security
             </button>
           </div>
 

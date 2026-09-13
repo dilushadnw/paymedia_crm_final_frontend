@@ -223,28 +223,6 @@ const ChangeRequestDetailsPage: React.FC = () => {
               </div>
             </div>
           </div>
- 
-          {canAct && <div className="sticky bottom-0 -mx-6 flex flex-wrap items-center justify-end gap-3 border-t border-white/10 bg-[#0f1117]/95 px-6 py-4 backdrop-blur">
-            {totalImpact > 0 && (
-              <button
-                onClick={() => navigate("/purchase-orders/new", {
-                  state: {
-                    projectId: item.projectId,
-                    amount: totalImpact,
-                    title: `PO for Change Request: ${item.requestNumber}`,
-                    description: `Change Request: ${item.title}`
-                  }
-                })}
-                className="btn-primary bg-[#0d9488] hover:bg-[#0f766e] flex items-center gap-1.5"
-              >
-                <FilePlus size={16} /> Create PO
-              </button>
-            )}
-            <button disabled={saving} onClick={() => act("reject")} className="btn-secondary"><XCircle size={16} /> Reject Request</button>
-            <button disabled={saving} onClick={() => act("clarify")} className="btn-secondary"><HelpCircle size={16} /> Request Clarification</button>
-            <span className="text-xs text-gray-500">Final approval required by {item.approvalRequiredBy || "authorized approver"}</span>
-            <button disabled={saving} onClick={() => act("approve")} className="btn-primary"><CheckCircle2 size={16} /> Approve & Update Project Baseline</button>
-          </div>}
         </div>
       ) : <div className="text-gray-400">Change request not found.</div>}
       {toast && <div className={`fixed bottom-6 right-6 rounded-lg border px-4 py-3 text-sm font-semibold ${toast.type === "success" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200" : "border-rose-500/30 bg-rose-500/10 text-rose-200"}`}>{toast.text}</div>}

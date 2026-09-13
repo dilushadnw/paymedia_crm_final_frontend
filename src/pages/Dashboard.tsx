@@ -1,129 +1,129 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowUpRight,
-  ArrowDownRight,
-  Activity,
-  BadgeDollarSign,
-  BarChart3,
-  Briefcase,
   Building2,
-  Target,
   Users,
   TrendingUp,
+  Briefcase,
+  Target,
+  ArrowUpRight,
+  Activity,
+  Zap,
+  CheckCircle2,
+  BarChart3,
+  AlertCircle,
+  Clock,
+  Sparkles,
 } from "lucide-react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import { getDashboardStats, type DashboardStatsResponse } from "../services/dashboardService";
 import { usePermissions } from "../hooks/usePermissions";
 import { DASHBOARD_CARD_PERMISSIONS, PERMISSIONS } from "../config/routePermissions";
 
-interface StatCardProps {
-  label: string;
-  value: string;
-  change: string;
-  positive: boolean;
-  icon: ReactNode;
-  accent: string;
-  to?: string;
-}
-
-interface StageRowProps {
-  label: string;
-  count: number;
-  share: number;
-  accent: string;
-}
-
-const LEAD_STAGE_ORDER = [
-  "NEW",
-  "QUALIFIED",
-  "IN_DISCUSSION",
-  "PROPOSAL_SENT",
-  "WON",
-  "LOST",
-  "DORMANT",
-];
-
-const OPPORTUNITY_STAGE_ORDER = [
-  "QUALIFICATION",
-  "PROPOSAL_IN_PROGRESS",
-  "CLOSED_WON",
-  "CLOSED_LOST",
-];
-
-const accentMap: Record<string, string> = {
-  teal: "bg-teal-500/15 text-teal-400",
-  blue: "bg-blue-500/15 text-blue-400",
-  violet: "bg-violet-500/15 text-violet-400",
-  amber: "bg-amber-500/15 text-amber-400",
-  rose: "bg-rose-500/15 text-rose-400",
-};
-
+// ─── Helpers ────────────────────────────────────────────────────────────────────
 const formatCurrency = (value: number) =>
   `LKR ${new Intl.NumberFormat("en-US", {
     minimumFractionDigits: 0,
     maximumFractionDigits: value >= 1000 ? 0 : 2,
   }).format(value)}`;
 
-const humanizeStage = (value: string) =>
-  value
-    .split("_")
-    .map((part) => part.charAt(0) + part.slice(1).toLowerCase())
-    .join(" ");
+// ─── Stat Card Config ───────────────────────────────────────────────────────────
+interface StatCardProps {
+  label: string;
+  value: string | number;
+  subtitle: string;
+  icon: ReactNode;
+  accentBar: string;      // Top accent bar color class
+  iconBg: string;         // Icon container background & border
+  iconColor: string;      // Icon color class
+  to?: string;
+}
 
-const StatCard = ({ label, value, change, positive, icon, accent, to }: StatCardProps) => {
+const StatCard = ({ label, value, subtitle, icon, accentBar, iconBg, iconColor, to }: StatCardProps) => {
   const navigate = useNavigate();
-
   return (
     <button
       type="button"
       onClick={() => to && navigate(to)}
       disabled={!to}
-      className={`text-left bg-[#15171e] border border-white/5 rounded-2xl p-5 flex flex-col gap-4 hover:border-white/10 transition-all duration-200 ${to ? "cursor-pointer active:scale-[0.99]" : "cursor-default"
-        }`}
+      className={`group relative text-left rounded-2xl p-5 flex flex-col justify-between gap-5 transition-all duration-200
+        bg-[#15171e] hover:bg-[#1a1d26] border border-white/5 hover:border-white/15 overflow-hidden
+        hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/40 ${to ? "cursor-pointer" : "cursor-default"}
+      `}
     >
+      {/* Top accent strip */}
+      <div className={`absolute top-0 left-0 right-0 h-1 ${accentBar} opacity-80 group-hover:opacity-100 transition-opacity`} />
+
+      {/* Header: Icon + Arrow */}
       <div className="flex items-center justify-between">
-        <span className="text-gray-500 text-sm font-medium">{label}</span>
-        <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${accentMap[accent]}`}>
-          {icon}
-        </span>
-      </div>
-      <div>
-        <p className="text-white text-3xl font-bold tracking-tight">{value}</p>
-        <div className="flex items-center gap-1 mt-1">
-          {positive ? (
-            <ArrowUpRight size={14} className="text-teal-400" />
-          ) : (
-            <ArrowDownRight size={14} className="text-rose-400" />
-          )}
-          <span className={`text-xs font-semibold ${positive ? "text-teal-400" : "text-rose-400"}`}>
-            {change}
-          </span>
-          <span className="text-gray-600 text-xs ml-1">live dashboard</span>
+        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${iconBg}`}>
+          <span className={iconColor}>{icon}</span>
         </div>
+        {to && (
+          <div className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+            <ArrowUpRight size={14} className="text-gray-300" />
+          </div>
+        )}
+      </div>
+
+      {/* Main Content */}
+      <div className="space-y-1">
+        <p className="text-3xl font-extrabold text-white tracking-tight leading-none">{value}</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-gray-400 pt-1">{label}</p>
+        <p className="text-[11px] text-gray-500 leading-relaxed font-normal">{subtitle}</p>
       </div>
     </button>
   );
 };
 
-const StageRow = ({ label, count, share, accent }: StageRowProps) => (
-  <div>
-    <div className="flex items-center justify-between mb-1.5">
-      <span className="text-gray-300 text-sm">{label}</span>
-      <div className="flex items-center gap-4">
-        <span className="text-gray-500 text-xs">{count} records</span>
-        <span className="text-white text-sm font-semibold w-16 text-right">{share}%</span>
+// ─── KPI Hero Card ──────────────────────────────────────────────────────────────
+const KpiHeroCard = ({
+  label,
+  value,
+  subtitle,
+  icon,
+  accentBar,
+  iconBg,
+  iconColor,
+}: {
+  label: string;
+  value: string | number;
+  subtitle?: string;
+  icon: ReactNode;
+  accentBar: string;
+  iconBg: string;
+  iconColor: string;
+}) => (
+  <div className="relative rounded-2xl bg-[#15171e] border border-white/5 p-6 flex flex-col justify-between gap-5 overflow-hidden group hover:border-white/10 transition">
+    {/* Top accent strip */}
+    <div className={`absolute top-0 left-0 right-0 h-1 ${accentBar}`} />
+
+    <div className="flex items-center justify-between">
+      <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${iconBg}`}>
+        <span className={iconColor}>{icon}</span>
       </div>
+      <span className="flex items-center gap-1 text-[11px] text-emerald-400 font-semibold bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+        <Sparkles size={12} /> Active
+      </span>
     </div>
-    <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-      <div
-        className={`h-full ${accent} rounded-full transition-all duration-500`}
-        style={{ width: `${share}%` }}
-      />
+
+    <div>
+      <p className="text-gray-400 text-xs font-bold uppercase tracking-wider mb-1.5">{label}</p>
+      <p className="text-white text-3xl font-extrabold tracking-tight leading-none">{value}</p>
+      {subtitle && <p className="text-gray-500 text-xs mt-2">{subtitle}</p>}
     </div>
   </div>
 );
 
+// ─── Divider Label ──────────────────────────────────────────────────────────────
+const SectionLabel = ({ label }: { label: string }) => (
+  <div className="flex items-center gap-3">
+    <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest shrink-0">{label}</p>
+    <div className="flex-1 h-px bg-white/5" />
+  </div>
+);
+
+// ─── Dashboard Component ────────────────────────────────────────────────────────
 const Dashboard = () => {
   const { hasAnyPermission } = usePermissions();
   const canViewAnalytics = hasAnyPermission([PERMISSIONS.VIEW_ANALYTICS]);
@@ -132,11 +132,7 @@ const Dashboard = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!canViewAnalytics) {
-      setLoading(false);
-      return;
-    }
-
+    if (!canViewAnalytics) { setLoading(false); return; }
     const loadStats = async () => {
       setLoading(true);
       setError(null);
@@ -148,235 +144,138 @@ const Dashboard = () => {
         setLoading(false);
       }
     };
-
     loadStats();
   }, [canViewAnalytics]);
 
-  const leadStageRows = stats
-    ? LEAD_STAGE_ORDER.map((stage) => {
-      const count = stats.leadsByStage?.[stage] ?? 0;
-      const share = stats.totalLeads > 0 ? Math.round((count / stats.totalLeads) * 100) : 0;
-      return {
-        label: humanizeStage(stage),
-        count,
-        share,
-        accent:
-          stage === "WON"
-            ? "bg-emerald-500"
-            : stage === "LOST"
-              ? "bg-rose-500"
-              : stage === "DORMANT"
-                ? "bg-amber-500"
-                : "bg-teal-500",
-      };
-    })
-    : [];
-
-  const opportunityStageRows = stats
-    ? OPPORTUNITY_STAGE_ORDER.map((stage) => {
-      const count = stats.opportunitiesByStage?.[stage] ?? 0;
-      const share = stats.totalOpportunities > 0 ? Math.round((count / stats.totalOpportunities) * 100) : 0;
-      return {
-        label: humanizeStage(stage),
-        count,
-        share,
-        accent:
-          stage === "CLOSED_WON"
-            ? "bg-emerald-500"
-            : stage === "CLOSED_LOST"
-              ? "bg-rose-500"
-              : stage === "NEGOTIATION"
-                ? "bg-amber-500"
-                : "bg-violet-500",
-      };
-    })
-    : [];
-
-  const cards: StatCardProps[] = stats
+  const statCards: StatCardProps[] = stats
     ? [
       {
         label: "Organizations",
-        value: String(stats.totalOrganizations),
-        change: "Accounts in play",
-        positive: true,
+        value: stats.totalOrganizations,
+        subtitle: "Active client accounts in the system",
         icon: <Building2 size={20} />,
-        accent: "blue",
+        accentBar: "bg-sky-500",
+        iconBg: "bg-sky-500/10 border border-sky-500/20",
+        iconColor: "text-sky-400",
         to: "/organizations",
       },
       {
         label: "Contacts",
-        value: String(stats.totalContacts),
-        change: "Stakeholders tracked",
-        positive: true,
+        value: stats.totalContacts,
+        subtitle: "Stakeholders and points of contact",
         icon: <Users size={20} />,
-        accent: "teal",
+        accentBar: "bg-teal-500",
+        iconBg: "bg-teal-500/10 border border-teal-500/20",
+        iconColor: "text-teal-400",
         to: "/contacts",
       },
       {
         label: "Leads",
-        value: String(stats.totalLeads),
-        change: "Pipeline entries",
-        positive: true,
+        value: stats.totalLeads,
+        subtitle: "Entries across all pipeline stages",
         icon: <TrendingUp size={20} />,
-        accent: "violet",
+        accentBar: "bg-indigo-500",
+        iconBg: "bg-indigo-500/10 border border-indigo-500/20",
+        iconColor: "text-indigo-400",
         to: "/leads",
       },
       {
         label: "Opportunities",
-        value: String(stats.totalOpportunities),
-        change: "Active deals",
-        positive: true,
+        value: stats.totalOpportunities,
+        subtitle: "Deals in the opportunity pipeline",
         icon: <Briefcase size={20} />,
-        accent: "amber",
+        accentBar: "bg-amber-500",
+        iconBg: "bg-amber-500/10 border border-amber-500/20",
+        iconColor: "text-amber-400",
         to: "/opportunities",
       },
       {
         label: "Active Deals",
-        value: String(stats.activeOpportunities),
-        change: "Open opportunities",
-        positive: true,
+        value: stats.activeOpportunities,
+        subtitle: "Open opportunities currently in play",
         icon: <Target size={20} />,
-        accent: "rose",
+        accentBar: "bg-emerald-500",
+        iconBg: "bg-emerald-500/10 border border-emerald-500/20",
+        iconColor: "text-emerald-400",
         to: "/opportunities",
       },
     ].filter((card) => hasAnyPermission(DASHBOARD_CARD_PERMISSIONS[card.label] ?? []))
     : [];
 
-  const showLeadFunnel = hasAnyPermission(DASHBOARD_CARD_PERMISSIONS.Leads);
-  const showOpportunityPipeline = hasAnyPermission(DASHBOARD_CARD_PERMISSIONS.Opportunities);
-
   return (
     <DashboardLayout pageTitle="Dashboard">
-      <div className="space-y-6">
+      <div className="space-y-8 max-w-7xl mx-auto">
+
+        {/* ── No-access state ── */}
         {!canViewAnalytics ? (
-          <div className="bg-[#15171e] border border-white/5 rounded-2xl p-8 text-center">
-            <h2 className="text-white text-xl font-semibold mb-2">Welcome</h2>
-            <p className="text-gray-400 text-sm">
+          <div className="bg-[#15171e] border border-white/5 rounded-2xl p-12 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center mx-auto mb-5">
+              <Activity size={28} className="text-teal-400" />
+            </div>
+            <h2 className="text-white text-xl font-bold mb-2">Welcome to PayMedia CRM</h2>
+            <p className="text-gray-500 text-sm max-w-xs mx-auto leading-relaxed">
               Use the sidebar to navigate to the modules you have access to.
             </p>
           </div>
+
         ) : loading ? (
-          <div className="flex items-center justify-center h-64">
+          <div className="flex items-center justify-center h-72">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
           </div>
+
         ) : error ? (
-          <div className="bg-rose-500/10 border border-rose-500/20 text-rose-400 p-4 rounded-2xl text-sm font-semibold">
+          <div className="flex items-center gap-3 bg-rose-500/10 border border-rose-500/20 text-rose-400 p-4 rounded-2xl text-sm">
+            <AlertCircle size={16} />
             {error}
           </div>
+
         ) : stats ? (
           <>
-            {cards.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
-                {cards.map((card) => (
-                  <StatCard key={card.label} {...card} />
-                ))}
-              </div>
-            ) : null}
-
-            {(showLeadFunnel || showOpportunityPipeline) && (
-              <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-                {showLeadFunnel ? (
-                  <section className="xl:col-span-2 bg-[#15171e] border border-white/5 rounded-2xl p-5">
-                    <div className="flex items-center justify-between mb-5">
-                      <div>
-                        <h2 className="text-white font-semibold">Lead Funnel</h2>
-                        <p className="text-gray-500 text-xs mt-1">Live counts from the backend</p>
-                      </div>
-                      <span className="text-xs text-gray-500 bg-white/5 px-2.5 py-1 rounded-lg">
-                        Conversion rate {stats.leadConversionRate.toFixed(1)}%
-                      </span>
-                    </div>
-                    <div className="space-y-3">
-                      {leadStageRows.map((stage) => (
-                        <StageRow
-                          key={stage.label}
-                          label={stage.label}
-                          count={stage.count}
-                          share={stage.share}
-                          accent={stage.accent}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                ) : null}
-
-                {showLeadFunnel ? (
-                  <section className="bg-[#15171e] border border-white/5 rounded-2xl p-5 flex flex-col gap-4">
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-white font-semibold">Executive Snapshot</h2>
-                      <Activity size={15} className="text-gray-500" />
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-3">
-                      <div className="rounded-2xl bg-white/5 p-4">
-                        <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest">Lead Conversion</p>
-                        <p className="text-white text-3xl font-bold mt-2">{stats.leadConversionRate.toFixed(1)}%</p>
-                      </div>
-                      <div className="rounded-2xl bg-white/5 p-4">
-                        <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest">Pipeline Value</p>
-                        <p className="text-white text-2xl font-bold mt-2">
-                          {formatCurrency(Number(stats.opportunityPipelineValue ?? 0))}
-                        </p>
-                      </div>
-                      <div className="rounded-2xl bg-white/5 p-4">
-                        <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest">Active Opportunities</p>
-                        <p className="text-white text-2xl font-bold mt-2">{stats.activeOpportunities}</p>
-                      </div>
-                    </div>
-                  </section>
-                ) : null}
+            {/* ── Section: Module Overview ── */}
+            {statCards.length > 0 && (
+              <div className="space-y-4">
+                <SectionLabel label="Module Overview" />
+                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4">
+                  {statCards.map((card) => (
+                    <StatCard key={card.label} {...card} />
+                  ))}
+                </div>
               </div>
             )}
 
-            {(showLeadFunnel || showOpportunityPipeline) && (
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                {showOpportunityPipeline ? (
-                  <section className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
-                    <div className="flex items-center justify-between mb-5">
-                      <div>
-                        <h2 className="text-white font-semibold">Opportunity Pipeline</h2>
-                        <p className="text-gray-500 text-xs mt-1">Stage distribution for current deals</p>
-                      </div>
-                      <BarChart3 size={15} className="text-gray-500" />
-                    </div>
-                    <div className="space-y-3">
-                      {opportunityStageRows.map((stage) => (
-                        <StageRow
-                          key={stage.label}
-                          label={stage.label}
-                          count={stage.count}
-                          share={stage.share}
-                          accent={stage.accent}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                ) : null}
-
-                {showLeadFunnel || showOpportunityPipeline ? (
-                  <section className="bg-[#15171e] border border-white/5 rounded-2xl p-5 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between mb-5">
-                        <h2 className="text-white font-semibold">Health Check</h2>
-                        <BadgeDollarSign size={15} className="text-gray-500" />
-                      </div>
-                      <div className="space-y-3 text-sm text-gray-300">
-                        <p>Organizations tracked: <span className="text-white font-semibold">{stats.totalOrganizations}</span></p>
-                        <p>Contacts tracked: <span className="text-white font-semibold">{stats.totalContacts}</span></p>
-                        <p>Leads tracked: <span className="text-white font-semibold">{stats.totalLeads}</span></p>
-                        <p>Opportunities tracked: <span className="text-white font-semibold">{stats.totalOpportunities}</span></p>
-                      </div>
-                    </div>
-                    <div className="mt-6 rounded-2xl border border-teal-500/20 bg-teal-500/10 p-4">
-                      <p className="text-teal-300 text-sm font-semibold">Live data only</p>
-                      <p className="text-teal-100/80 text-xs mt-1">
-                        This dashboard now renders the backend aggregates directly, so there is no mock sales data in the UAT build.
-                      </p>
-                    </div>
-                  </section>
-                ) : null}
+            {/* ── Section: Key Metrics ── */}
+            <div className="space-y-4">
+              <SectionLabel label="Key Metrics" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <KpiHeroCard
+                  label="Lead Conversion Rate"
+                  value={`${stats.leadConversionRate.toFixed(1)}%`}
+                  subtitle="Percentage of qualified leads converted"
+                  icon={<CheckCircle2 size={22} />}
+                  accentBar="bg-emerald-500"
+                  iconBg="bg-emerald-500/10 border border-emerald-500/20"
+                  iconColor="text-emerald-400"
+                />
+                <KpiHeroCard
+                  label="Pipeline Value"
+                  value={formatCurrency(Number(stats.opportunityPipelineValue ?? 0))}
+                  subtitle="Total weighted value of open opportunities"
+                  icon={<Zap size={22} />}
+                  accentBar="bg-amber-500"
+                  iconBg="bg-amber-500/10 border border-amber-500/20"
+                  iconColor="text-amber-400"
+                />
+                <KpiHeroCard
+                  label="Active Opportunities"
+                  value={stats.activeOpportunities}
+                  subtitle="Deals currently progressing in funnel"
+                  icon={<BarChart3 size={22} />}
+                  accentBar="bg-indigo-500"
+                  iconBg="bg-indigo-500/10 border border-indigo-500/20"
+                  iconColor="text-indigo-400"
+                />
               </div>
-            )}
+            </div>
           </>
         ) : null}
       </div>
@@ -385,3 +284,5 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+
+

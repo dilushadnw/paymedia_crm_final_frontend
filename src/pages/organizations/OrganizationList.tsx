@@ -104,23 +104,6 @@ const OrganizationList: React.FC = () => {
           </PermissionGate>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-          <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
-            <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest">
-              {activeTab === "active" ? "Total Organizations" : "Archived Organizations"}
-            </p>
-            <p className="text-white text-3xl font-bold mt-2">{totalElements}</p>
-          </div>
-          <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
-            <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest">
-              Strategic Accounts
-            </p>
-            <p className="text-white text-3xl font-bold mt-2">
-              {organizations.filter((org) => org.accountTier === "Strategic").length}
-            </p>
-          </div>
-        </div>
-
         {error && (
           <div className="mb-4 bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-2xl text-sm font-semibold">
             {error}
