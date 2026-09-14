@@ -27,12 +27,12 @@ const ChangeRequestInvoicePreviewPage: React.FC = () => {
     <DashboardLayout pageTitle="Updated Invoice Preview">
       <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div>
-          <Link to={`/change-requests/${id}`} className="text-sm text-teal-300">Back to change request</Link>
+          <Link to={`/change-requests/${id}`} className="text-sm text-blue-300">Back to change request</Link>
           <h1 className="mt-2 text-2xl font-bold text-white">Invoice Preview</h1>
           <div className="mt-5 rounded-xl border border-white/10 bg-[#eef4ff] p-6 text-slate-900">
             <div className="rounded-lg bg-white p-8 shadow-sm">
               <div className="mb-8 flex justify-between">
-                <div><p className="text-2xl font-bold text-teal-700">PayMedia</p><p className="text-sm text-slate-500">128 Enterprise Way</p><p className="text-sm text-slate-500">Financial District</p></div>
+                <div><p className="text-2xl font-bold text-blue-700">PayMedia</p><p className="text-sm text-slate-500">128 Enterprise Way</p><p className="text-sm text-slate-500">Financial District</p></div>
                 <div className="text-right"><p className="text-2xl font-bold">INVOICE</p><p className="text-sm text-slate-500">{revision?.revisedInvoiceNumber ?? "Draft revised preview"}</p></div>
               </div>
               <div className="mb-8 grid grid-cols-2 gap-6 text-sm">
@@ -47,7 +47,7 @@ const ChangeRequestInvoicePreviewPage: React.FC = () => {
                 <div className="flex justify-between"><span>Subtotal</span><span>{currency(totals.subtotal)}</span></div>
                 <div className="flex justify-between"><span>VAT (15%)</span><span>{currency(totals.tax)}</span></div>
                 <div className="flex justify-between"><span>NBT (2%)</span><span>{currency(totals.nbt)}</span></div>
-                <div className="flex justify-between border-t border-slate-200 pt-2 text-lg font-bold text-teal-700"><span>Total Due</span><span>{currency(totals.total)}</span></div>
+                <div className="flex justify-between border-t border-slate-200 pt-2 text-lg font-bold text-blue-700"><span>Total Due</span><span>{currency(totals.total)}</span></div>
               </div>
               <p className="mt-10 text-center text-xs text-slate-400">Preview reflects approved change request financial impact before dispatch.</p>
             </div>
@@ -63,7 +63,7 @@ const ChangeRequestInvoicePreviewPage: React.FC = () => {
           <p className="mt-8 border-t border-white/10 pt-4 text-sm text-gray-400">Dispatch is handled outside the removed billing tracker workflow.</p>
         </div>
       </div>
-      {toast && <div className="fixed bottom-6 right-6 rounded-lg border border-teal-500/30 bg-teal-500/10 px-4 py-3 text-sm font-semibold text-teal-200">{toast}</div>}
+      {toast && <div className="fixed bottom-6 right-6 rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm font-semibold text-blue-200">{toast}</div>}
     </DashboardLayout>
   );
 };

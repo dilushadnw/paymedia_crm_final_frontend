@@ -28,7 +28,7 @@ export default function MitigationPlansTab() {
     <div className="space-y-6">
       <div>
         <h2 className="text-lg font-bold text-white flex items-center gap-2">
-          <CheckCircle2 className="text-teal-400" size={20} /> Active Mitigation Tracking
+          <CheckCircle2 className="text-blue-400" size={20} /> Active Mitigation Tracking
         </h2>
         <p className="text-xs text-gray-400 mt-1">Risks currently in MITIGATING status with active response plans.</p>
       </div>
@@ -50,7 +50,7 @@ export default function MitigationPlansTab() {
               <div key={item.id} className="bg-[#161922] p-5 rounded-xl border border-white/5 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs font-bold text-teal-400">{item.riskCode}</span>
+                    <span className="font-mono text-xs font-bold text-blue-400">{item.riskCode}</span>
                     <span className="text-sm font-bold text-white">{item.title}</span>
                   </div>
                   <span className="px-2.5 py-1 bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 rounded-full text-xs font-medium">

@@ -30,7 +30,7 @@ import {
 
 const priorityStyle: Record<TicketPriority, string> = {
   LOW: "bg-slate-500/10 text-slate-300 border-slate-500/20",
-  MEDIUM: "bg-teal-500/10 text-teal-300 border-teal-500/20",
+  MEDIUM: "bg-blue-500/10 text-blue-300 border-blue-500/20",
   HIGH: "bg-amber-500/10 text-amber-300 border-amber-500/20",
   CRITICAL: "bg-rose-500/10 text-rose-300 border-rose-500/20",
 };
@@ -114,7 +114,7 @@ const SupportTicketWorkspace: React.FC = () => {
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
       {loading ? (
         <div className="flex h-full items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
         </div>
       ) : !ticket ? (
         <div className="rounded-2xl border border-white/5 bg-[#15171e] p-8 text-center text-gray-400">Ticket not found.</div>
@@ -149,7 +149,7 @@ const SupportTicketWorkspace: React.FC = () => {
 
               <div className="mt-5 rounded-xl border border-white/5 bg-[#0f1117] p-4">
                 <div className="flex gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/10 text-teal-300">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-300">
                     <Building2 size={20} />
                   </div>
                   <div>
@@ -218,7 +218,7 @@ const SupportTicketWorkspace: React.FC = () => {
                 <select
                   value={ticket.assignedEngineerId || ""}
                   onChange={(event) => id && mutate(() => assignTicketEngineer(id, event.target.value), "Engineer assigned.")}
-                  className="mt-1 w-full rounded-xl border border-white/5 bg-[#0f1117] px-3 py-2.5 text-sm text-white outline-none focus:border-teal-500"
+                  className="mt-1 w-full rounded-xl border border-white/5 bg-[#0f1117] px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500"
                 >
                   <option value="">Unassigned</option>
                   {engineers.map((engineer) => (
@@ -231,7 +231,7 @@ const SupportTicketWorkspace: React.FC = () => {
                 <select
                   value={ticket.priority}
                   onChange={(event) => id && mutate(() => updateTicketPriority(id, event.target.value as TicketPriority), "Priority updated.")}
-                  className="mt-1 w-full rounded-xl border border-white/5 bg-[#0f1117] px-3 py-2.5 text-sm text-white outline-none focus:border-teal-500"
+                  className="mt-1 w-full rounded-xl border border-white/5 bg-[#0f1117] px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500"
                 >
                   <option value="CRITICAL">Critical</option>
                   <option value="HIGH">High</option>
@@ -244,7 +244,7 @@ const SupportTicketWorkspace: React.FC = () => {
                 <select
                   value={ticket.status}
                   onChange={(event) => id && mutate(() => updateTicketStatus(id, event.target.value as TicketStatus), "Status updated.")}
-                  className="mt-1 w-full rounded-xl border border-white/5 bg-[#0f1117] px-3 py-2.5 text-sm text-white outline-none focus:border-teal-500"
+                  className="mt-1 w-full rounded-xl border border-white/5 bg-[#0f1117] px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500"
                 >
                   <option value="OPEN">Open</option>
                   <option value="IN_PROGRESS">In Progress</option>
@@ -256,7 +256,7 @@ const SupportTicketWorkspace: React.FC = () => {
               <button
                 disabled={saving || ticket.status === "RESOLVED"}
                 onClick={() => id && mutate(() => resolveTicket(id), "Ticket marked as resolved.")}
-                className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 lg:mt-6"
+                className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 lg:mt-6"
               >
                 <CheckCircle2 size={16} />
                 Mark Resolved
@@ -278,7 +278,7 @@ const SupportTicketWorkspace: React.FC = () => {
                       <div className={`max-w-[82%] rounded-2xl border px-4 py-3 ${
                         message.internalNote
                           ? "border-amber-500/20 bg-amber-500/10 text-amber-100"
-                          : "border-teal-500/20 bg-teal-500/10 text-gray-100"
+                          : "border-blue-500/20 bg-blue-500/10 text-gray-100"
                       }`}>
                         <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-gray-400">
                           <UserRoundCog size={14} />
@@ -302,7 +302,7 @@ const SupportTicketWorkspace: React.FC = () => {
                   disabled={closed}
                   rows={4}
                   placeholder={closed ? "Closed tickets cannot receive replies unless reopened." : "Type your message here..."}
-                  className="w-full resize-none rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none placeholder:text-gray-600 focus:border-teal-500 disabled:opacity-50"
+                  className="w-full resize-none rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none placeholder:text-gray-600 focus:border-blue-500 disabled:opacity-50"
                 />
                 <textarea
                   value={notes}
@@ -310,7 +310,7 @@ const SupportTicketWorkspace: React.FC = () => {
                   onBlur={() => id && notes !== (ticket.internalNotes || "") && mutate(() => updateTicketInternalNotes(id, notes), "Internal notes saved.")}
                   rows={4}
                   placeholder="Internal notes..."
-                  className="w-full resize-none rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none placeholder:text-gray-600 focus:border-teal-500"
+                  className="w-full resize-none rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none placeholder:text-gray-600 focus:border-blue-500"
                 />
               </div>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -319,14 +319,14 @@ const SupportTicketWorkspace: React.FC = () => {
                     type="checkbox"
                     checked={internalNote}
                     onChange={(event) => setInternalNote(event.target.checked)}
-                    className="h-4 w-4 accent-teal-600"
+                    className="h-4 w-4 accent-blue-600"
                   />
                   Add as internal note
                 </label>
                 <button
                   onClick={sendReply}
                   disabled={saving || closed || !reply.trim()}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0d9488] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#0f766e] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563eb] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Send Response
                   <Send size={15} />

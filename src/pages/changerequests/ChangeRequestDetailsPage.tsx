@@ -61,13 +61,13 @@ const ChangeRequestDetailsPage: React.FC = () => {
   return (
     <DashboardLayout pageTitle="Change Request Details">
       {loading ? (
-        <div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" /></div>
+        <div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" /></div>
       ) : item ? (
         <div className="mx-auto max-w-7xl space-y-5">
           <div className="rounded-xl border border-white/10 bg-[#15171e] p-5">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="flex gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-teal-500/15 text-teal-300"><FileText size={24} /></div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-500/15 text-blue-300"><FileText size={24} /></div>
                 <div>
                   <div className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-bold text-white">{item.requestNumber}: {item.title}</h1><StatusPill status={item.status as ChangeRequestStatus} /></div>
                   <p className="mt-2 max-w-3xl text-sm text-gray-400">{item.summary || "No summary provided."}</p>
@@ -85,12 +85,12 @@ const ChangeRequestDetailsPage: React.FC = () => {
                         description: `Change Request: ${item.title}`
                       }
                     })}
-                    className="btn-primary bg-[#0d9488] hover:bg-[#0f766e] flex items-center gap-1.5"
+                    className="btn-primary bg-[#2563eb] hover:bg-[#1d4ed8] flex items-center gap-1.5"
                   >
                     <FilePlus size={15} /> Create PO
                   </button>
                 )}
-                
+
                 <div className="relative">
                   <button
                     onClick={() => setStatusMenuOpen(!statusMenuOpen)}
@@ -102,7 +102,7 @@ const ChangeRequestDetailsPage: React.FC = () => {
                     <div className="absolute right-0 top-10 z-30 bg-[#1e2028] border border-white/10 rounded-xl shadow-2xl py-1 w-48">
                       <button
                         onClick={() => { act("approve"); setStatusMenuOpen(false); }}
-                        className="w-full text-left px-4 py-2.5 text-sm text-emerald-400 hover:bg-white/5 transition flex items-center gap-2"
+                        className="w-full text-left px-4 py-2.5 text-sm text-blue-400 hover:bg-white/5 transition flex items-center gap-2"
                       >
                         <CheckCircle2 size={14} /> Approve
                       </button>
@@ -124,31 +124,31 @@ const ChangeRequestDetailsPage: React.FC = () => {
               </div>
             </div>
           </div>
- 
+
           <div className="grid gap-4 lg:grid-cols-2">
-            <ImpactCard title="Financial Impact" icon={<Banknote size={18} />} value={currency(totalImpact)} accent={totalImpact >= 0 ? "text-teal-300" : "text-rose-300"}>
+            <ImpactCard title="Financial Impact" icon={<Banknote size={18} />} value={currency(totalImpact)} accent={totalImpact >= 0 ? "text-blue-300" : "text-rose-300"}>
               <Line label="Hardware" value={currency(item.impact?.hardwareCost)} />
               <Line label="Labor" value={currency(item.impact?.laborCost)} />
               <Line label="License" value={currency(item.impact?.licenseCost)} />
             </ImpactCard>
-            <ImpactCard title="Timeline Impact" icon={<CalendarClock size={18} />} value={`${item.impact?.timelineDeltaDays ?? 0} Business Days`} accent={(item.impact?.timelineDeltaDays ?? 0) > 0 ? "text-rose-300" : "text-teal-300"}>
-              <div className="mt-4 h-3 rounded-full bg-white/10"><div className="h-3 rounded-full bg-teal-500" style={{ width: `${Math.min(100, Math.abs(item.impact?.timelineDeltaDays ?? 0) * 3 + 25)}%` }} /></div>
+            <ImpactCard title="Timeline Impact" icon={<CalendarClock size={18} />} value={`${item.impact?.timelineDeltaDays ?? 0} Business Days`} accent={(item.impact?.timelineDeltaDays ?? 0) > 0 ? "text-rose-300" : "text-blue-300"}>
+              <div className="mt-4 h-3 rounded-full bg-white/10"><div className="h-3 rounded-full bg-blue-500" style={{ width: `${Math.min(100, Math.abs(item.impact?.timelineDeltaDays ?? 0) * 3 + 25)}%` }} /></div>
               <p className="mt-2 text-xs text-gray-500">Project duration recalculates against the current target baseline.</p>
             </ImpactCard>
           </div>
- 
+
           <div className="grid gap-3 md:grid-cols-3">
             <Mini icon={<ShieldCheck size={18} />} label="Security Impact" value={item.impact?.securityImpact || "No material change"} />
             <Mini icon={<UsersRound size={18} />} label="Resource Load" value={`${item.impact?.resourceDelta ?? 0} resources - ${item.impact?.requiredResources || "Unspecified"}`} />
             <Mini icon={<AlertTriangle size={18} />} label="Risk Level" value={`${item.impact?.riskLevel ?? "LOW"} - ${item.impact?.riskAssessment || "Network/project risk only"}`} />
           </div>
- 
+
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
             {/* Requested Changes */}
             <div className="rounded-xl border border-white/10 bg-[#15171e] p-6 flex flex-col justify-between">
               <div>
                 <h2 className="text-lg font-bold text-white flex items-center gap-2 border-b border-white/5 pb-3">
-                  <FileText className="text-teal-400" size={18} />
+                  <FileText className="text-blue-400" size={18} />
                   Requested Changes
                 </h2>
                 {item.requestedChanges ? (
@@ -167,7 +167,7 @@ const ChangeRequestDetailsPage: React.FC = () => {
             {/* Approval Timeline */}
             <div className="rounded-xl border border-white/10 bg-[#15171e] p-6">
               <h2 className="text-lg font-bold text-white flex items-center gap-2 border-b border-white/5 pb-3 mb-5">
-                <FileClock className="text-teal-400" size={18} />
+                <FileClock className="text-blue-400" size={18} />
                 Approval Timeline
               </h2>
               <div className="max-h-[400px] overflow-y-auto pr-2">
@@ -177,12 +177,12 @@ const ChangeRequestDetailsPage: React.FC = () => {
                     const isApproved = entry.action === "APPROVED";
                     const isRejected = entry.action === "REJECTED";
                     const isClarify = entry.action === "CLARIFICATION_REQUESTED";
-  
+
                     let dotColor = "border-blue-500 bg-blue-500/10 text-blue-400";
                     let bgPill = "bg-blue-500/10 text-blue-300 border-blue-500/20";
                     if (isApproved) {
-                      dotColor = "border-emerald-500 bg-emerald-500/10 text-emerald-400";
-                      bgPill = "bg-emerald-500/10 text-emerald-300 border-emerald-500/20";
+                      dotColor = "border-blue-500 bg-blue-500/10 text-blue-400";
+                      bgPill = "bg-blue-500/10 text-blue-300 border-blue-500/20";
                     } else if (isRejected) {
                       dotColor = "border-rose-500 bg-rose-500/10 text-rose-400";
                       bgPill = "bg-rose-500/10 text-rose-300 border-rose-500/20";
@@ -190,12 +190,12 @@ const ChangeRequestDetailsPage: React.FC = () => {
                       dotColor = "border-amber-500 bg-amber-500/10 text-amber-400";
                       bgPill = "bg-amber-500/10 text-amber-300 border-amber-500/20";
                     }
-  
+
                     return (
                       <div key={`${entry.action}-${index}`} className="relative pl-6">
                         {/* Timeline Dot */}
                         <div className={`absolute -left-[9px] top-1.5 w-4 h-4 rounded-full border-2 bg-[#15171e] ${dotColor} z-10`} />
-                        
+
                         <div className="space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider ${bgPill}`}>
@@ -205,11 +205,11 @@ const ChangeRequestDetailsPage: React.FC = () => {
                               {entry.createdAt?.slice(0, 16).replace("T", " ")}
                             </span>
                           </div>
-                          
+
                           <p className="text-xs text-gray-400 font-medium">
                             By <span className="text-white font-semibold">{entry.actorName}</span>
                           </p>
-  
+
                           {entry.details && (
                             <div className="mt-1 p-2.5 rounded-lg bg-white/5 border border-white/5 text-xs text-gray-300">
                               {entry.details}
@@ -225,13 +225,13 @@ const ChangeRequestDetailsPage: React.FC = () => {
           </div>
         </div>
       ) : <div className="text-gray-400">Change request not found.</div>}
-      {toast && <div className={`fixed bottom-6 right-6 rounded-lg border px-4 py-3 text-sm font-semibold ${toast.type === "success" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200" : "border-rose-500/30 bg-rose-500/10 text-rose-200"}`}>{toast.text}</div>}
+      {toast && <div className={`fixed bottom-6 right-6 rounded-lg border px-4 py-3 text-sm font-semibold ${toast.type === "success" ? "border-blue-500/30 bg-blue-500/10 text-blue-200" : "border-rose-500/30 bg-rose-500/10 text-rose-200"}`}>{toast.text}</div>}
     </DashboardLayout>
   );
 };
 
-const ImpactCard = ({ title, icon, value, accent, children }: { title: string; icon: React.ReactNode; value: string; accent: string; children: React.ReactNode }) => <div className="rounded-xl border border-white/10 bg-[#15171e] p-5"><div className="flex items-center justify-between"><h2 className="font-bold text-white">{title}</h2><span className="text-teal-400">{icon}</span></div><p className={`mt-3 text-3xl font-bold ${accent}`}>{value}</p>{children}</div>;
+const ImpactCard = ({ title, icon, value, accent, children }: { title: string; icon: React.ReactNode; value: string; accent: string; children: React.ReactNode }) => <div className="rounded-xl border border-white/10 bg-[#15171e] p-5"><div className="flex items-center justify-between"><h2 className="font-bold text-white">{title}</h2><span className="text-blue-400">{icon}</span></div><p className={`mt-3 text-3xl font-bold ${accent}`}>{value}</p>{children}</div>;
 const Line = ({ label, value }: { label: string; value: string }) => <div className="mt-4 flex justify-between text-sm text-gray-400"><span>{label}</span><span className="text-gray-200">{value}</span></div>;
-const Mini = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) => <div className="rounded-xl border border-white/10 bg-[#15171e] p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase text-gray-500"><span className="text-teal-400">{icon}</span>{label}</div><p className="mt-2 text-sm font-semibold text-white">{value}</p></div>;
+const Mini = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) => <div className="rounded-xl border border-white/10 bg-[#15171e] p-4"><div className="flex items-center gap-2 text-xs font-bold uppercase text-gray-500"><span className="text-blue-400">{icon}</span>{label}</div><p className="mt-2 text-sm font-semibold text-white">{value}</p></div>;
 
 export default ChangeRequestDetailsPage;

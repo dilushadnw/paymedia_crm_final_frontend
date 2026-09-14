@@ -71,7 +71,7 @@ const STATUS_CONFIG: Record<PurchaseOrderStatus, StatusConfig> = {
   DRAFT:        { label: "Draft",        dot: "bg-slate-400",   bg: "bg-slate-500/10",   text: "text-slate-300",  border: "border-slate-500/20" },
   RECEIVED:     { label: "Received",     dot: "bg-blue-400",    bg: "bg-blue-500/10",    text: "text-blue-300",   border: "border-blue-500/20" },
   UNDER_REVIEW: { label: "Under Review", dot: "bg-amber-400",   bg: "bg-amber-500/10",   text: "text-amber-300",  border: "border-amber-500/20" },
-  APPROVED:     { label: "Approved",     dot: "bg-emerald-400", bg: "bg-emerald-500/10", text: "text-emerald-300",border: "border-emerald-500/20" },
+  APPROVED:     { label: "Approved",     dot: "bg-blue-400", bg: "bg-blue-500/10", text: "text-blue-300",border: "border-blue-500/20" },
   REJECTED:     { label: "Rejected",     dot: "bg-rose-400",    bg: "bg-rose-500/10",    text: "text-rose-300",   border: "border-rose-500/20" },
   EXPIRED:      { label: "Expired",      dot: "bg-orange-400",  bg: "bg-orange-500/10",  text: "text-orange-300", border: "border-orange-500/20" },
   CONVERTED:    { label: "Converted",    dot: "bg-violet-400",  bg: "bg-violet-500/10",  text: "text-violet-300", border: "border-violet-500/20" },
@@ -89,7 +89,7 @@ const STATUS_TRANSITIONS: Partial<Record<PurchaseOrderStatus, PurchaseOrderStatu
 
 const Toast: React.FC<{ message: string; type: "success" | "error" | "info" }> = ({ message, type }) => {
   const colors = {
-    success: "bg-emerald-500/10 border-emerald-500/30 text-emerald-300",
+    success: "bg-blue-500/10 border-blue-500/30 text-blue-300",
     error:   "bg-rose-500/10 border-rose-500/30 text-rose-300",
     info:    "bg-blue-500/10 border-blue-500/30 text-blue-300",
   };
@@ -282,7 +282,7 @@ const PurchaseOrderDetails: React.FC = () => {
     return (
       <DashboardLayout pageTitle="Purchase Order Detail">
         <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0d9488] border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2563eb] border-t-transparent" />
         </div>
       </DashboardLayout>
     );
@@ -296,7 +296,7 @@ const PurchaseOrderDetails: React.FC = () => {
           <p className="text-gray-400">{error ?? "Purchase Order not found."}</p>
           <button
             onClick={() => navigate("/purchase-orders")}
-            className="mt-4 text-sm text-[#2dd4bf] hover:underline"
+            className="mt-4 text-sm text-[#60a5fa] hover:underline"
           >
             ← Back to Purchase Orders
           </button>
@@ -326,7 +326,7 @@ const PurchaseOrderDetails: React.FC = () => {
         {/* ── Header ──────────────────────────────────────────────────────── */}
         <div className="flex flex-col gap-4 border-b border-white/5 pb-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-start gap-4">
-            <div className="hidden rounded-xl bg-[#0d9488]/10 p-3 text-[#0d9488] sm:flex">
+            <div className="hidden rounded-xl bg-[#2563eb]/10 p-3 text-[#2563eb] sm:flex">
               <ClipboardList size={24} />
             </div>
             <div>
@@ -400,7 +400,7 @@ const PurchaseOrderDetails: React.FC = () => {
                 id="btn-open-payment-tracking"
                 onClick={() => navigate("/payment-tracking")}
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0d9488] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#0f766e] disabled:opacity-50 shadow-lg shadow-teal-900/30"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#2563eb] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1d4ed8] disabled:opacity-50 shadow-lg shadow-blue-900/30"
               >
                 <CreditCard size={15} />
                 Open Payment Tracking
@@ -479,7 +479,7 @@ const PurchaseOrderDetails: React.FC = () => {
           {/* PDF toolbar */}
           <div className="flex items-center justify-between border-b border-white/5 bg-[#1e2028] px-4 py-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-300">
-              <FileText size={16} className="text-[#2dd4bf]" />
+              <FileText size={16} className="text-[#60a5fa]" />
               {po.poFileName ?? "Purchase Order Document"}
             </div>
             <div className="flex items-center gap-2">
@@ -518,7 +518,7 @@ const PurchaseOrderDetails: React.FC = () => {
           <div className="min-h-[600px] bg-[#0f1117]">
             {pdfLoading ? (
               <div className="flex min-h-[600px] items-center justify-center">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0d9488] border-t-transparent" />
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2563eb] border-t-transparent" />
               </div>
             ) : pdfBlobUrl && !pdfError ? (
               <iframe src={pdfBlobUrl} title="Purchase Order PDF" className="h-[650px] w-full border-0" />
@@ -530,7 +530,7 @@ const PurchaseOrderDetails: React.FC = () => {
                 onDrop={(e) => { e.preventDefault(); setDragging(false); const f = e.dataTransfer.files[0]; if (f) handleFileUpload(f); }}
                 onClick={() => !isConverted && inputRef.current?.click()}
                 className={`flex min-h-[600px] cursor-pointer flex-col items-center justify-center p-10 text-center transition ${
-                  dragging ? "bg-[#0d9488]/5" : ""
+                  dragging ? "bg-[#2563eb]/5" : ""
                 }`}
               >
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
@@ -569,7 +569,7 @@ const PurchaseOrderDetails: React.FC = () => {
 const MetaField: React.FC<{ label: string; value: string; highlight?: boolean }> = ({ label, value, highlight }) => (
   <div>
     <p className="text-xs uppercase tracking-widest text-gray-500">{label}</p>
-    <p className={`mt-1 font-semibold ${highlight ? "text-[#2dd4bf] text-lg" : "text-white"}`}>{value}</p>
+    <p className={`mt-1 font-semibold ${highlight ? "text-[#60a5fa] text-lg" : "text-white"}`}>{value}</p>
   </div>
 );
 

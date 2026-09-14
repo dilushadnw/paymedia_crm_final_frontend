@@ -15,7 +15,7 @@ export default function RiskManagementPage() {
         {/* Page Header */}
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <ShieldAlert className="text-teal-400" size={24} /> Risk Management & Governance
+            <ShieldAlert className="text-blue-400" size={24} /> Risk Management & Governance
           </h1>
           <p className="text-sm text-gray-400 mt-1">
             Enterprise Risk Register (RSK-001 to RSK-010): Assessment matrix, mitigation tracking, and review logs.
@@ -28,7 +28,7 @@ export default function RiskManagementPage() {
             onClick={() => setActiveTab("register")}
             className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all ${
               activeTab === "register"
-                ? "border-teal-400 text-teal-400 bg-teal-500/10 rounded-t-xl"
+                ? "border-blue-400 text-blue-400 bg-blue-500/10 rounded-t-xl"
                 : "border-transparent text-gray-400 hover:text-white hover:bg-white/5 rounded-t-xl"
             }`}
           >
@@ -39,7 +39,7 @@ export default function RiskManagementPage() {
             onClick={() => setActiveTab("dashboard")}
             className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all ${
               activeTab === "dashboard"
-                ? "border-teal-400 text-teal-400 bg-teal-500/10 rounded-t-xl"
+                ? "border-blue-400 text-blue-400 bg-blue-500/10 rounded-t-xl"
                 : "border-transparent text-gray-400 hover:text-white hover:bg-white/5 rounded-t-xl"
             }`}
           >

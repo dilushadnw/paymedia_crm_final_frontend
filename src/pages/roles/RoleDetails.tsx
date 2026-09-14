@@ -41,7 +41,7 @@ const RoleDetails = () => {
         {/* Loading / Error States */}
         {loading && (
           <div className="flex items-center justify-center py-12">
-            <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin"></div>
+            <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
           </div>
         )}
 
@@ -55,11 +55,11 @@ const RoleDetails = () => {
         {!loading && !error && role && (
           <div className="space-y-6">
             {/* Header Card */}
-            <div className="p-6 rounded-2xl bg-[#15171e]/60 border border-white/5 bg-gradient-to-r from-teal-500/5 to-transparent flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="p-6 rounded-2xl bg-[#15171e]/60 border border-white/5 bg-gradient-to-r from-blue-500/5 to-transparent flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-2">
                 <div className="flex items-center gap-2.5">
                   <h2 className="text-2xl font-bold text-white tracking-wide">{role.name}</h2>
-                  <span className="px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-teal-500/10 text-teal-400 border border-teal-500/20">
+                  <span className="px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-blue-500/10 text-blue-400 border border-blue-500/20">
                     System Role
                   </span>
                 </div>
@@ -68,7 +68,7 @@ const RoleDetails = () => {
 
               <Link
                 to={`/roles/${role.name}/permissions`}
-                className="flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-teal-500 hover:bg-teal-400 rounded-xl shadow-lg shadow-teal-500/20 transition-all shrink-0"
+                className="flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-400 rounded-xl shadow-lg shadow-blue-500/20 transition-all shrink-0"
               >
                 <Settings2 size={16} />
                 Manage Permissions
@@ -78,7 +78,7 @@ const RoleDetails = () => {
             {/* Permissions Panel */}
             <div className="p-6 rounded-2xl bg-[#15171e]/60 border border-white/5 space-y-4">
               <h3 className="text-lg font-bold text-white flex items-center gap-2 pb-3 border-b border-white/5">
-                <Key className="text-teal-400" size={18} />
+                <Key className="text-blue-400" size={18} />
                 Assigned Permissions ({role.permissions.length})
               </h3>
 
@@ -97,7 +97,7 @@ const RoleDetails = () => {
                       key={perm.id}
                       className="flex gap-3 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 hover:bg-white/8 transition-all duration-200"
                     >
-                      <CheckCircle className="text-teal-400 shrink-0 mt-0.5" size={16} />
+                      <CheckCircle className="text-blue-400 shrink-0 mt-0.5" size={16} />
                       <div className="space-y-1">
                         <p className="text-white text-sm font-semibold tracking-wide">{perm.name}</p>
                         <p className="text-gray-400 text-xs leading-relaxed">{perm.description}</p>

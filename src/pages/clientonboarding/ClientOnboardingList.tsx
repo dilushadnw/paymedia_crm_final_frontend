@@ -10,7 +10,7 @@ const STATUS_CONFIG: Record<OnboardingStatus, { label: string; className: string
   PENDING: { label: "Pending", className: "bg-slate-500/10 text-slate-300 border-slate-500/20" },
   IN_PROGRESS: { label: "In Progress", className: "bg-blue-500/10 text-blue-300 border-blue-500/20" },
   WAITING_FOR_CLIENT: { label: "Waiting for Client", className: "bg-amber-500/10 text-amber-300 border-amber-500/20" },
-  READY_FOR_PROJECT: { label: "Ready for Project", className: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20" },
+  READY_FOR_PROJECT: { label: "Ready for Project", className: "bg-blue-500/10 text-blue-300 border-blue-500/20" },
   COMPLETED: { label: "Completed", className: "bg-violet-500/10 text-violet-300 border-violet-500/20" },
   CANCELLED: { label: "Cancelled", className: "bg-rose-500/10 text-rose-300 border-rose-500/20" },
 };
@@ -65,7 +65,7 @@ const ClientOnboardingList: React.FC = () => {
             <p className="text-sm text-gray-400 mt-1">Track the handoff from sales to delivery and implementation.</p>
           </div>
           <PermissionGate anyOf={MODULE_CREATE.clientOnboarding}>
-          <button onClick={() => navigate("/client-onboardings/new")} className="inline-flex items-center gap-2 rounded-xl bg-[#0d9488] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0f766e] transition">
+          <button onClick={() => navigate("/client-onboardings/new")} className="inline-flex items-center gap-2 rounded-xl bg-[#2563eb] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1d4ed8] transition">
             <Plus size={16} /> New Onboarding
           </button>
           </PermissionGate>
@@ -74,11 +74,11 @@ const ClientOnboardingList: React.FC = () => {
         <div className="flex flex-col lg:flex-row gap-3 rounded-2xl border border-white/5 bg-[#15171e] p-3">
           <div className="relative flex-1">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search onboarding number or notes" className="w-full rounded-xl bg-[#0f1117] border border-white/5 py-3 pl-11 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#0d9488]" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search onboarding number or notes" className="w-full rounded-xl bg-[#0f1117] border border-white/5 py-3 pl-11 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#2563eb]" />
           </div>
           <div className="flex items-center gap-2">
             <SlidersHorizontal size={15} className="text-gray-500 shrink-0" />
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-xl bg-[#0f1117] border border-white/5 px-4 py-3 text-sm text-white focus:outline-none focus:border-[#0d9488]">
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-xl bg-[#0f1117] border border-white/5 px-4 py-3 text-sm text-white focus:outline-none focus:border-[#2563eb]">
               <option value="">All Statuses</option>
               {(Object.keys(STATUS_CONFIG) as OnboardingStatus[]).map((s) => <option key={s} value={s}>{STATUS_CONFIG[s].label}</option>)}
             </select>
@@ -96,7 +96,7 @@ const ClientOnboardingList: React.FC = () => {
           </div>
 
           {loading ? (
-            <div className="flex justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0d9488] border-t-transparent" /></div>
+            <div className="flex justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2563eb] border-t-transparent" /></div>
           ) : error ? (
             <div className="py-16 text-center text-sm text-rose-400">{error}</div>
           ) : items.length === 0 ? (
@@ -114,7 +114,7 @@ const ClientOnboardingList: React.FC = () => {
                     <span className="block truncate text-sm font-bold text-white">{item.onboardingNumber}</span>
                     <span className="block truncate text-xs text-gray-400">{item.purchaseOrderNumber || "—"}</span>
                   </span>
-                  <span className="self-center truncate text-sm font-semibold text-[#2dd4bf]">{item.organizationName || "—"}</span>
+                  <span className="self-center truncate text-sm font-semibold text-[#60a5fa]">{item.organizationName || "—"}</span>
                   <span className="self-center text-sm text-gray-300">{item.assignedManagerName || "Unassigned"}</span>
                   <span className="self-center text-xs text-gray-400">{formatDate(item.startDate)}</span>
                   <span className="self-center text-xs text-gray-400">{formatDate(item.expectedCompletionDate)}</span>

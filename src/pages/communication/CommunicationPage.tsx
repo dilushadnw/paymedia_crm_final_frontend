@@ -38,7 +38,7 @@ const CommunicationPage: React.FC = () => {
     if (!uid1 || !uid2) return "00000000-0000-0000-0000-000000000000";
     const sorted = [uid1, uid2].sort();
     const str = sorted[0] + sorted[1];
-    
+
     // FNV-1a hash to generate deterministic bytes
     let h1 = 0x811c9dc5;
     let h2 = 0xcbf29ce4;
@@ -46,14 +46,14 @@ const CommunicationPage: React.FC = () => {
       h1 = Math.imul(h1 ^ str.charCodeAt(i), 0x01000193);
       h2 = Math.imul(h2 ^ str.charCodeAt(i), 0x01000193);
     }
-    
+
     const hex1 = (h1 >>> 0).toString(16).padStart(8, "0");
     const hex2 = (h2 >>> 0).toString(16).padStart(8, "0");
     const hex3 = (Math.imul(h1, h2) >>> 0).toString(16).padStart(8, "0");
     const hex4 = (Math.imul(h1 ^ h2, h2) >>> 0).toString(16).padStart(8, "0");
-    
+
     const combined = (hex1 + hex2 + hex3 + hex4).slice(0, 32);
-    
+
     // Format as a valid UUID: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx
     return [
       combined.slice(0, 8),
@@ -82,7 +82,7 @@ const CommunicationPage: React.FC = () => {
                 placeholder="Search team members..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-[#0f1117] text-xs text-white pl-9 pr-4 py-2.5 rounded-xl border border-white/5 focus:outline-none focus:border-teal-500/40"
+                className="w-full bg-[#0f1117] text-xs text-white pl-9 pr-4 py-2.5 rounded-xl border border-white/5 focus:outline-none focus:border-blue-500/40"
               />
             </div>
           </div>
@@ -101,11 +101,11 @@ const CommunicationPage: React.FC = () => {
                     onClick={() => setSelectedUser(u)}
                     className={`w-full flex items-center gap-3 px-4 py-3 text-left transition ${
                       isSelected
-                        ? "bg-teal-500/10 border-l-2 border-teal-500 text-white"
+                        ? "bg-blue-500/10 border-l-2 border-blue-500 text-white"
                         : "text-gray-400 hover:bg-white/[0.02] hover:text-white"
                     }`}
                   >
-                    <div className="h-8 w-8 rounded-lg bg-teal-500/20 text-teal-300 flex items-center justify-center text-xs font-bold shrink-0">
+                    <div className="h-8 w-8 rounded-lg bg-blue-500/20 text-blue-300 flex items-center justify-center text-xs font-bold shrink-0">
                       {u.fullName
                         .split(" ")
                         .slice(0, 2)
@@ -130,7 +130,7 @@ const CommunicationPage: React.FC = () => {
             <div className="h-full flex flex-col justify-between">
               {/* Header showing active chat user */}
               <div className="bg-[#15171e] px-5 py-3 border border-white/5 rounded-t-2xl flex items-center gap-3">
-                <div className="h-9 w-9 rounded-xl bg-teal-500/15 text-teal-300 flex items-center justify-center text-xs font-bold">
+                <div className="h-9 w-9 rounded-xl bg-blue-500/15 text-blue-300 flex items-center justify-center text-xs font-bold">
                   {selectedUser.fullName
                     .split(" ")
                     .slice(0, 2)
@@ -140,8 +140,8 @@ const CommunicationPage: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-white">{selectedUser.fullName}</h3>
-                  <span className="inline-flex items-center gap-1.5 text-[10px] text-teal-400">
-                    <span className="h-1.5 w-1.5 rounded-full bg-teal-500"></span> Active Chat Session
+                  <span className="inline-flex items-center gap-1.5 text-[10px] text-blue-400">
+                    <span className="h-1.5 w-1.5 rounded-full bg-blue-500"></span> Active Chat Session
                   </span>
                 </div>
               </div>

@@ -39,7 +39,7 @@ export default function RiskDashboardTab() {
             <div className="bg-[#161922] p-5 rounded-xl border border-white/5 space-y-2">
               <div className="text-xs font-semibold uppercase text-gray-400 flex items-center justify-between">
                 <span>Total Logged Risks</span>
-                <Activity size={16} className="text-teal-400" />
+                <Activity size={16} className="text-blue-400" />
               </div>
               <div className="text-2xl font-bold text-white">{kpis.totalRisks}</div>
               <div className="text-xs text-gray-400">{kpis.openRisks} Active Open / {kpis.closedRisks} Closed</div>
@@ -84,7 +84,7 @@ export default function RiskDashboardTab() {
                   Object.entries(kpis.risksByCategory).map(([cat, count]) => (
                     <div key={cat} className="flex justify-between items-center p-3 bg-[#0f1117] rounded-xl border border-white/5">
                       <span className="text-xs font-medium text-gray-300">{cat}</span>
-                      <span className="text-xs font-mono font-bold text-teal-400">{count}</span>
+                      <span className="text-xs font-mono font-bold text-blue-400">{count}</span>
                     </div>
                   ))
                 )}
@@ -100,7 +100,7 @@ export default function RiskDashboardTab() {
                   Object.entries(kpis.risksByPriority).map(([prio, count]) => (
                     <div key={prio} className="flex justify-between items-center p-3 bg-[#0f1117] rounded-xl border border-white/5">
                       <span className="text-xs font-medium text-gray-300">{prio}</span>
-                      <span className="text-xs font-mono font-bold text-teal-400">{count}</span>
+                      <span className="text-xs font-mono font-bold text-blue-400">{count}</span>
                     </div>
                   ))
                 )}

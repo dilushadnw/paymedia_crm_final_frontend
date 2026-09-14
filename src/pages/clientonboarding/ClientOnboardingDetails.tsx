@@ -9,7 +9,7 @@ const STATUS_CONFIG: Record<OnboardingStatus, { label: string; className: string
   PENDING: { label: "Pending", className: "bg-slate-500/10 text-slate-300 border-slate-500/20" },
   IN_PROGRESS: { label: "In Progress", className: "bg-blue-500/10 text-blue-300 border-blue-500/20" },
   WAITING_FOR_CLIENT: { label: "Waiting for Client", className: "bg-amber-500/10 text-amber-300 border-amber-500/20" },
-  READY_FOR_PROJECT: { label: "Ready for Project", className: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20" },
+  READY_FOR_PROJECT: { label: "Ready for Project", className: "bg-blue-500/10 text-blue-300 border-blue-500/20" },
   COMPLETED: { label: "Completed", className: "bg-violet-500/10 text-violet-300 border-violet-500/20" },
   CANCELLED: { label: "Cancelled", className: "bg-rose-500/10 text-rose-300 border-rose-500/20" },
 };
@@ -107,11 +107,11 @@ const ClientOnboardingDetails: React.FC = () => {
   };
 
   if (loading) {
-    return <DashboardLayout pageTitle="Client Onboarding Detail"><div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0d9488] border-t-transparent" /></div></DashboardLayout>;
+    return <DashboardLayout pageTitle="Client Onboarding Detail"><div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2563eb] border-t-transparent" /></div></DashboardLayout>;
   }
 
   if (error || !item) {
-    return <DashboardLayout pageTitle="Client Onboarding Detail"><div className="py-20 text-center"><AlertTriangle size={32} className="mx-auto mb-3 text-rose-400" /><p className="text-gray-400">{error ?? "Client onboarding not found."}</p><button onClick={() => navigate("/client-onboardings")} className="mt-4 text-sm text-[#2dd4bf] hover:underline">← Back to onboarding</button></div></DashboardLayout>;
+    return <DashboardLayout pageTitle="Client Onboarding Detail"><div className="py-20 text-center"><AlertTriangle size={32} className="mx-auto mb-3 text-rose-400" /><p className="text-gray-400">{error ?? "Client onboarding not found."}</p><button onClick={() => navigate("/client-onboardings")} className="mt-4 text-sm text-[#60a5fa] hover:underline">← Back to onboarding</button></div></DashboardLayout>;
   }
 
   return (
@@ -121,7 +121,7 @@ const ClientOnboardingDetails: React.FC = () => {
           <div>
             <button onClick={() => navigate("/client-onboardings")} className="mb-3 inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white"><ArrowLeft size={16} /> Back</button>
             <div className="flex items-center gap-3">
-              <span className="rounded-xl bg-[#0d9488]/10 p-2 text-[#0d9488]"><ClipboardList size={20} /></span>
+              <span className="rounded-xl bg-[#2563eb]/10 p-2 text-[#2563eb]"><ClipboardList size={20} /></span>
               <div>
                 <h1 className="text-2xl font-bold text-white">{item.onboardingNumber}</h1>
                 <p className="text-sm text-gray-400">{item.organizationName || "—"}</p>
@@ -138,7 +138,7 @@ const ClientOnboardingDetails: React.FC = () => {
           <div className="rounded-2xl border border-white/5 bg-[#15171e] p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#2dd4bf]">Lifecycle</p>
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#60a5fa]">Lifecycle</p>
                 <h2 className="mt-2 text-xl font-bold text-white">Onboarding progress</h2>
               </div>
               <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${STATUS_CONFIG[item.status].className}`}>{STATUS_CONFIG[item.status].label}</span>
@@ -157,7 +157,7 @@ const ClientOnboardingDetails: React.FC = () => {
 
           <div className="space-y-6">
             <div className="rounded-2xl border border-white/5 bg-[#15171e] p-6">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#2dd4bf]">Actions</p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#60a5fa]">Actions</p>
               <div className="mt-4 space-y-3">
                 <select defaultValue={item.assignedManagerId || ""} onChange={handleAssignManager} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white">
                   <option value="">Assign manager</option>
@@ -167,7 +167,7 @@ const ClientOnboardingDetails: React.FC = () => {
                   {(['PENDING','IN_PROGRESS','WAITING_FOR_CLIENT','READY_FOR_PROJECT','COMPLETED','CANCELLED'] as OnboardingStatus[]).map((status) => <option key={status} value={status}>{STATUS_CONFIG[status].label}</option>)}
                 </select>
                 <div className="flex gap-2">
-                  <button onClick={handleComplete} disabled={saving} className="flex-1 rounded-xl bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-60"><CheckCircle2 size={15} className="mr-2 inline" />Complete</button>
+                  <button onClick={handleComplete} disabled={saving} className="flex-1 rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60"><CheckCircle2 size={15} className="mr-2 inline" />Complete</button>
                   <button onClick={handleCancel} disabled={saving} className="flex-1 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2.5 text-sm font-semibold text-rose-300 hover:bg-rose-500/20 disabled:opacity-60">Cancel</button>
                 </div>
               </div>

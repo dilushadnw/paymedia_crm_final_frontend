@@ -31,7 +31,7 @@ interface NewOpportunityModalProps {
 }
 
 const inputCls =
-  "w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition-all text-sm text-gray-800 placeholder-gray-400";
+  "w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition-all text-sm text-gray-800 placeholder-gray-400";
 
 const labelCls = "block text-sm font-medium text-gray-700 mb-1.5";
 
@@ -228,7 +228,7 @@ const NewOpportunityModal: React.FC<NewOpportunityModalProps> = ({
                           set("organizationId", org.id);
                           setShowOrgDropdown(false);
                         }}
-                        className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 transition"
+                        className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition"
                       >
                         {org.organizationName}
                         {org.industrySector && (
@@ -259,7 +259,7 @@ const NewOpportunityModal: React.FC<NewOpportunityModalProps> = ({
                     onChange={(e) =>
                       set("targetValue", e.target.value ? Number(e.target.value) : undefined)
                     }
-                    className="flex-1 px-4 py-2.5 bg-white border border-gray-200 rounded-r-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition-all text-sm text-gray-800"
+                    className="flex-1 px-4 py-2.5 bg-white border border-gray-200 rounded-r-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition-all text-sm text-gray-800"
                   />
                 </div>
               </div>
@@ -280,7 +280,7 @@ const NewOpportunityModal: React.FC<NewOpportunityModalProps> = ({
             <div>
               <label className={labelCls}>Assigned Sales Owner</label>
               <div className="flex items-center gap-3 px-4 py-2.5 bg-white border border-gray-200 rounded-lg">
-                <div className="h-8 w-8 rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white font-bold text-xs shrink-0">
+                <div className="h-8 w-8 rounded-full bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center text-white font-bold text-xs shrink-0">
                   {currentUserName.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
                 </div>
                 <span className="text-sm text-gray-700 font-medium flex-1">{currentUserName}</span>
@@ -306,7 +306,7 @@ const NewOpportunityModal: React.FC<NewOpportunityModalProps> = ({
               type="submit"
               id="opp-create-btn"
               disabled={submitting}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-teal-700 hover:bg-teal-600 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-md shadow-teal-600/20"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-700 hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-md shadow-blue-600/20"
             >
               {submitting ? "Creating..." : "+ Create Opportunity"}
             </button>

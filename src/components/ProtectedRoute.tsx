@@ -28,7 +28,7 @@ const ProtectedRoute = ({
   if (!permissionsLoaded) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0f1117] text-gray-300">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-solid border-blue-500 border-r-transparent" />
       </div>
     );
   }

@@ -58,7 +58,7 @@ const ContactHistory: React.FC = () => {
         <section className="bg-[#15171e] border border-white/5 rounded-3xl p-6 shadow-xl">
           {loading ? (
             <div className="py-16 text-center">
-              <div className="inline-block h-7 w-7 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
+              <div className="inline-block h-7 w-7 animate-spin rounded-full border-2 border-solid border-blue-500 border-r-transparent" />
               <p className="mt-3 text-sm text-gray-500">Loading history...</p>
             </div>
           ) : history.length === 0 ? (
@@ -71,7 +71,7 @@ const ContactHistory: React.FC = () => {
               {history.map((item, index) => (
                 <article key={`${item.title}-${item.occurredAt}-${index}`} className="flex gap-4">
                   <div className="flex flex-col items-center">
-                    <span className="h-10 w-10 rounded-2xl bg-teal-500/15 text-teal-300 flex items-center justify-center border border-teal-500/20">
+                    <span className="h-10 w-10 rounded-2xl bg-blue-500/15 text-blue-300 flex items-center justify-center border border-blue-500/20">
                       <MessageSquareText size={17} />
                     </span>
                     {index < history.length - 1 && <span className="w-px flex-1 bg-white/10 mt-3" />}

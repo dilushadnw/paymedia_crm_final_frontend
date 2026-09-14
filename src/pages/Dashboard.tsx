@@ -102,7 +102,7 @@ const KpiHeroCard = ({
       <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${iconBg}`}>
         <span className={iconColor}>{icon}</span>
       </div>
-      <span className="flex items-center gap-1 text-[11px] text-emerald-400 font-semibold bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+      <span className="flex items-center gap-1 text-[11px] text-blue-400 font-semibold bg-blue-500/10 px-2.5 py-1 rounded-full border border-blue-500/20">
         <Sparkles size={12} /> Active
       </span>
     </div>
@@ -164,9 +164,9 @@ const Dashboard = () => {
         value: stats.totalContacts,
         subtitle: "Stakeholders and points of contact",
         icon: <Users size={20} />,
-        accentBar: "bg-teal-500",
-        iconBg: "bg-teal-500/10 border border-teal-500/20",
-        iconColor: "text-teal-400",
+        accentBar: "bg-blue-500",
+        iconBg: "bg-blue-500/10 border border-blue-500/20",
+        iconColor: "text-blue-400",
         to: "/contacts",
       },
       {
@@ -194,9 +194,9 @@ const Dashboard = () => {
         value: stats.activeOpportunities,
         subtitle: "Open opportunities currently in play",
         icon: <Target size={20} />,
-        accentBar: "bg-emerald-500",
-        iconBg: "bg-emerald-500/10 border border-emerald-500/20",
-        iconColor: "text-emerald-400",
+        accentBar: "bg-blue-500",
+        iconBg: "bg-blue-500/10 border border-blue-500/20",
+        iconColor: "text-blue-400",
         to: "/opportunities",
       },
     ].filter((card) => hasAnyPermission(DASHBOARD_CARD_PERMISSIONS[card.label] ?? []))
@@ -209,8 +209,8 @@ const Dashboard = () => {
         {/* ── No-access state ── */}
         {!canViewAnalytics ? (
           <div className="bg-[#15171e] border border-white/5 rounded-2xl p-12 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center mx-auto mb-5">
-              <Activity size={28} className="text-teal-400" />
+            <div className="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mx-auto mb-5">
+              <Activity size={28} className="text-blue-400" />
             </div>
             <h2 className="text-white text-xl font-bold mb-2">Welcome to PayMedia CRM</h2>
             <p className="text-gray-500 text-sm max-w-xs mx-auto leading-relaxed">
@@ -220,7 +220,7 @@ const Dashboard = () => {
 
         ) : loading ? (
           <div className="flex items-center justify-center h-72">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-solid border-blue-500 border-r-transparent" />
           </div>
 
         ) : error ? (
@@ -252,9 +252,9 @@ const Dashboard = () => {
                   value={`${stats.leadConversionRate.toFixed(1)}%`}
                   subtitle="Percentage of qualified leads converted"
                   icon={<CheckCircle2 size={22} />}
-                  accentBar="bg-emerald-500"
-                  iconBg="bg-emerald-500/10 border border-emerald-500/20"
-                  iconColor="text-emerald-400"
+                  accentBar="bg-blue-500"
+                  iconBg="bg-blue-500/10 border border-blue-500/20"
+                  iconColor="text-blue-400"
                 />
                 <KpiHeroCard
                   label="Pipeline Value"

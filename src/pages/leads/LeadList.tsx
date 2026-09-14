@@ -27,10 +27,10 @@ import {
 
 const STAGE_STYLES: Record<LeadStage, string> = {
   NEW: "bg-slate-500/15 text-slate-300 border-slate-500/20",
-  QUALIFIED: "bg-teal-500/15 text-teal-300 border-teal-500/20",
+  QUALIFIED: "bg-blue-500/15 text-blue-300 border-blue-500/20",
   IN_DISCUSSION: "bg-violet-500/15 text-violet-300 border-violet-500/20",
   PROPOSAL_SENT: "bg-blue-500/15 text-blue-300 border-blue-500/20",
-  WON: "bg-emerald-500/15 text-emerald-300 border-emerald-500/20",
+  WON: "bg-blue-500/15 text-blue-300 border-blue-500/20",
   LOST: "bg-rose-500/15 text-rose-300 border-rose-500/20",
   DORMANT: "bg-amber-500/15 text-amber-300 border-amber-500/20",
 };
@@ -52,7 +52,7 @@ const SCORE_STYLES: Record<LeadScore, string> = {
 };
 
 const SOURCE_STYLES: Record<string, string> = {
-  INBOUND: "bg-teal-500/10 text-teal-300 border-teal-500/20",
+  INBOUND: "bg-blue-500/10 text-blue-300 border-blue-500/20",
   REFERRAL: "bg-purple-500/10 text-purple-300 border-purple-500/20",
   EVENT: "bg-orange-500/10 text-orange-300 border-orange-500/20",
   OUTBOUND: "bg-blue-500/10 text-blue-300 border-blue-500/20",
@@ -128,7 +128,7 @@ const LeadList: React.FC = () => {
 
   const avatarColor = (name: string) => {
     const colors = [
-      "from-teal-500 to-cyan-600",
+      "from-blue-500 to-cyan-600",
       "from-violet-500 to-purple-600",
       "from-rose-500 to-pink-600",
       "from-amber-500 to-orange-600",
@@ -151,7 +151,7 @@ const LeadList: React.FC = () => {
             <p className="text-gray-500 mt-1 text-sm">
               Manage and track your sales pipeline
               {totalElements > 0 && (
-                <span className="text-teal-400 font-semibold"> across {totalElements.toLocaleString()} active leads.</span>
+                <span className="text-blue-400 font-semibold"> across {totalElements.toLocaleString()} active leads.</span>
               )}
             </p>
           </div>
@@ -161,7 +161,7 @@ const LeadList: React.FC = () => {
               onClick={() => setShowFilters((v) => !v)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-all
                 ${showFilters
-                  ? "bg-teal-500/10 border-teal-500/40 text-teal-300"
+                  ? "bg-blue-500/10 border-blue-500/40 text-blue-300"
                   : "bg-white/5 border-white/10 text-gray-300 hover:border-white/20 hover:text-white"}`}
             >
               <Filter size={15} />
@@ -170,7 +170,7 @@ const LeadList: React.FC = () => {
             <button
               id="lead-add-btn"
               onClick={() => navigate("/leads/create")}
-              className="flex items-center gap-2 bg-teal-600 text-white px-5 py-2.5 rounded-xl hover:bg-teal-500 transition active:scale-[0.98] shadow-lg shadow-teal-600/20 font-semibold text-sm"
+              className="flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl hover:bg-blue-500 transition active:scale-[0.98] shadow-lg shadow-blue-600/20 font-semibold text-sm"
             >
               <Plus size={16} />
               Add Lead
@@ -183,14 +183,14 @@ const LeadList: React.FC = () => {
           <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
             <div className="flex items-center justify-between mb-3">
               <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest">Total Leads</p>
-              <div className="w-8 h-8 rounded-xl bg-teal-500/10 flex items-center justify-center">
-                <Users size={14} className="text-teal-400" />
+              <div className="w-8 h-8 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                <Users size={14} className="text-blue-400" />
               </div>
             </div>
             <p className="text-white text-3xl font-bold">{stats?.totalLeads.toLocaleString() ?? "—"}</p>
             <div className="flex items-center gap-1 mt-2">
-              <TrendingUp size={13} className="text-emerald-400" />
-              <span className="text-emerald-400 text-xs font-semibold">
+              <TrendingUp size={13} className="text-blue-400" />
+              <span className="text-blue-400 text-xs font-semibold">
                 {stats?.newLeads ?? 0} new
               </span>
             </div>
@@ -212,13 +212,13 @@ const LeadList: React.FC = () => {
           <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
             <div className="flex items-center justify-between mb-3">
               <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest">Won</p>
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-                <TrendingUp size={14} className="text-emerald-400" />
+              <div className="w-8 h-8 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                <TrendingUp size={14} className="text-blue-400" />
               </div>
             </div>
             <p className="text-white text-3xl font-bold">{stats?.wonLeads ?? "—"}</p>
             <div className="flex items-center gap-1 mt-2">
-              <span className="text-emerald-400 text-xs font-semibold">Converted</span>
+              <span className="text-blue-400 text-xs font-semibold">Converted</span>
             </div>
           </div>
 
@@ -257,7 +257,7 @@ const LeadList: React.FC = () => {
                   placeholder="Search by name or email..."
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-                  className="w-full pl-11 pr-4 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-sm text-white placeholder-gray-600"
+                  className="w-full pl-11 pr-4 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-white placeholder-gray-600"
                 />
               </div>
             </div>
@@ -268,7 +268,7 @@ const LeadList: React.FC = () => {
                   id="lead-stage-filter"
                   value={stageFilter}
                   onChange={(e) => { setStageFilter(e.target.value); setPage(0); }}
-                  className="pl-4 pr-8 py-2 bg-[#1e2028] border border-white/5 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 appearance-none cursor-pointer"
+                  className="pl-4 pr-8 py-2 bg-[#1e2028] border border-white/5 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 appearance-none cursor-pointer"
                 >
                   <option value="">All Stages</option>
                   <option value="NEW">New</option>
@@ -284,7 +284,7 @@ const LeadList: React.FC = () => {
                   id="lead-score-filter"
                   value={scoreFilter}
                   onChange={(e) => { setScoreFilter(e.target.value); setPage(0); }}
-                  className="pl-4 pr-8 py-2 bg-[#1e2028] border border-white/5 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 appearance-none cursor-pointer"
+                  className="pl-4 pr-8 py-2 bg-[#1e2028] border border-white/5 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 appearance-none cursor-pointer"
                 >
                   <option value="">All Scores</option>
                   <option value="HOT">Hot 🔥</option>
@@ -322,7 +322,7 @@ const LeadList: React.FC = () => {
                 {loading ? (
                   <tr>
                     <td colSpan={7} className="px-6 py-16 text-center">
-                      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
+                      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-solid border-blue-500 border-r-transparent" />
                       <p className="mt-3 text-sm text-gray-500">Loading leads...</p>
                     </td>
                   </tr>
@@ -333,7 +333,7 @@ const LeadList: React.FC = () => {
                       <p className="text-sm text-gray-500">No leads found.</p>
                       <button
                         onClick={() => navigate("/leads/create")}
-                        className="mt-4 text-teal-400 text-sm hover:underline"
+                        className="mt-4 text-blue-400 text-sm hover:underline"
                       >
                         + Add your first lead
                       </button>
@@ -357,7 +357,7 @@ const LeadList: React.FC = () => {
                             <button
                               id={`lead-name-${lead.id}`}
                               onClick={() => navigate(`/leads/${lead.id}`)}
-                              className="text-sm font-semibold text-white hover:text-teal-400 transition text-left"
+                              className="text-sm font-semibold text-white hover:text-blue-400 transition text-left"
                             >
                               {lead.fullName}
                             </button>
@@ -486,7 +486,7 @@ const LeadList: React.FC = () => {
                       onClick={() => setPage(pg)}
                       className={`w-8 h-8 rounded-lg text-xs font-semibold transition
                         ${pg === page
-                          ? "bg-teal-600 text-white shadow-lg shadow-teal-600/20"
+                          ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
                           : "text-gray-400 hover:bg-white/5 hover:text-white"}`}
                     >
                       {pg + 1}

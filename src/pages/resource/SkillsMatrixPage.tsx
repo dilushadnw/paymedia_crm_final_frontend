@@ -36,7 +36,7 @@ export default function SkillsMatrixPage() {
       <div className="p-6 space-y-6 bg-[#0f1117] min-h-screen text-gray-100">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <Cpu className="text-teal-400" size={24} /> Skills Matrix & Domain Catalog
+            <Cpu className="text-blue-400" size={24} /> Skills Matrix & Domain Catalog
           </h1>
           <p className="text-sm text-gray-400 mt-1">
             Technical skills catalog, categories, and competency classifications.
@@ -54,7 +54,7 @@ export default function SkillsMatrixPage() {
             {/* Categories */}
             <div className="bg-[#161922] p-6 rounded-xl border border-white/5 space-y-4">
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <Layers size={18} className="text-teal-400" /> Skill Categories ({categories.length})
+                <Layers size={18} className="text-blue-400" /> Skill Categories ({categories.length})
               </h2>
               <div className="space-y-2">
                 {categories.length === 0 ? (
@@ -75,7 +75,7 @@ export default function SkillsMatrixPage() {
             {/* Skills Catalog */}
             <div className="bg-[#161922] p-6 rounded-xl border border-white/5 space-y-4">
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <Cpu size={18} className="text-teal-400" /> Skills Catalog ({skills.length})
+                <Cpu size={18} className="text-blue-400" /> Skills Catalog ({skills.length})
               </h2>
               <div className="flex flex-wrap gap-2">
                 {skills.length === 0 ? (
@@ -84,7 +84,7 @@ export default function SkillsMatrixPage() {
                   skills.map((skill) => (
                     <span
                       key={skill.id}
-                      className="px-3 py-1.5 bg-teal-500/10 border border-teal-500/20 text-teal-400 rounded-xl text-xs font-medium"
+                      className="px-3 py-1.5 bg-blue-500/10 border border-blue-500/20 text-blue-400 rounded-xl text-xs font-medium"
                     >
                       {skill.name}
                     </span>

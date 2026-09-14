@@ -26,7 +26,7 @@ const severityIcon: Record<NotificationSeverity, typeof CheckCircle2> = {
 };
 
 const severityStyle: Record<NotificationSeverity, string> = {
-  SUCCESS: "bg-emerald-500/10 text-emerald-300",
+  SUCCESS: "bg-blue-500/10 text-blue-300",
   INFO: "bg-blue-500/10 text-blue-300",
   WARNING: "bg-amber-500/10 text-amber-300",
   CRITICAL: "bg-rose-500/10 text-rose-300",
@@ -125,7 +125,7 @@ const NotificationSettingsPage = () => {
                 {loading ? (
                   <tr>
                     <td colSpan={5} className="px-5 py-16 text-center">
-                      <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" />
+                      <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
                       <p className="mt-3 text-sm text-gray-500">Loading preferences...</p>
                     </td>
                   </tr>
@@ -169,7 +169,7 @@ const NotificationSettingsPage = () => {
 
           <div className="flex flex-col gap-2 border-t border-white/10 px-5 py-4 text-sm text-gray-500 sm:flex-row sm:items-center sm:justify-between">
             <span>Showing {preferences.length} notification triggers.</span>
-            <span className="text-teal-300">In-app alerts remain the fallback when Email or SMS is disabled.</span>
+            <span className="text-blue-300">In-app alerts remain the fallback when Email or SMS is disabled.</span>
           </div>
         </section>
       </div>
@@ -181,7 +181,7 @@ const Toggle = ({ checked, onChange }: { checked: boolean; onChange: (value: boo
   <button
     type="button"
     onClick={() => onChange(!checked)}
-    className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${checked ? "bg-teal-500" : "bg-white/10"}`}
+    className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${checked ? "bg-blue-500" : "bg-white/10"}`}
     aria-pressed={checked}
   >
     <span className={`inline-block h-4 w-4 rounded-full bg-white transition ${checked ? "translate-x-6" : "translate-x-1"}`} />

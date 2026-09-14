@@ -119,14 +119,14 @@ const EditProjectPage: React.FC = () => {
       <div className="mx-auto max-w-3xl rounded-2xl border border-white/5 bg-[#15171e] p-6">
         <h1 className="text-2xl font-bold text-white">Edit Project</h1>
         <p className="mt-1 text-sm text-gray-400">Update project details and delivery milestones.</p>
-        {message && <div className={`mt-4 rounded-xl px-4 py-3 text-sm ${message.type === "success" ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>{message.text}</div>}
+        {message && <div className={`mt-4 rounded-xl px-4 py-3 text-sm ${message.type === "success" ? "bg-blue-500/15 text-blue-300" : "bg-rose-500/15 text-rose-300"}`}>{message.text}</div>}
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           <div>
             <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Project Number</label>
             <input value={form.projectNumber} onChange={(e) => updateField("projectNumber", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" placeholder="Enter project number" />
             <div className="mt-1 min-h-[1.25rem] text-sm text-rose-400">{errors.projectNumber || ""}</div>
           </div>
-          
+
           <div>
             <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">Project Name</label>
             <input value={form.projectName} onChange={(e) => updateField("projectName", e.target.value)} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" placeholder="Enter project name" />
@@ -239,7 +239,7 @@ const EditProjectPage: React.FC = () => {
 
           <div className="flex gap-3 pt-2">
             <button type="button" onClick={() => navigate(`/projects/${id}`)} className="rounded-xl border border-white/10 px-4 py-2 text-sm text-gray-300">Cancel</button>
-            <button type="submit" disabled={submitting} className="rounded-xl bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="submit" disabled={submitting} className="rounded-xl bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">
               {submitting ? "Saving..." : "Save Changes"}
             </button>
           </div>

@@ -13,7 +13,7 @@ import {
 const priorities: { value: TicketPriority; label: string; className: string }[] = [
   { value: "CRITICAL", label: "Critical", className: "border-rose-500/70 text-rose-300 bg-rose-500/10" },
   { value: "HIGH", label: "High", className: "border-amber-500/70 text-amber-300 bg-amber-500/10" },
-  { value: "MEDIUM", label: "Medium", className: "border-teal-500/70 text-teal-300 bg-teal-500/10" },
+  { value: "MEDIUM", label: "Medium", className: "border-blue-500/70 text-blue-300 bg-blue-500/10" },
   { value: "LOW", label: "Low", className: "border-slate-500/70 text-slate-300 bg-slate-500/10" },
 ];
 
@@ -94,7 +94,7 @@ const CreateSupportTicketPage: React.FC = () => {
               <select
                 value={organizationId}
                 onChange={(event) => setOrganizationId(event.target.value)}
-                className="mt-2 w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-teal-500 sm:max-w-xs"
+                className="mt-2 w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500 sm:max-w-xs"
               >
                 <option value="">Select organization</option>
                 {organizations.map((organization) => (
@@ -110,7 +110,7 @@ const CreateSupportTicketPage: React.FC = () => {
                 value={subject}
                 onChange={(event) => setSubject(event.target.value)}
                 placeholder="e.g., Payment gateway timeout during settlement"
-                className="mt-2 w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-teal-500"
+                className="mt-2 w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-blue-500"
               />
               {errors.subject && <span className="mt-1 block text-xs text-rose-300">{errors.subject}</span>}
             </label>
@@ -162,9 +162,9 @@ const CreateSupportTicketPage: React.FC = () => {
                   event.preventDefault();
                   addFiles(event.dataTransfer.files);
                 }}
-                className="mt-2 flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-teal-500/30 bg-[#0f1117] px-4 py-6 text-center transition hover:border-teal-500/60"
+                className="mt-2 flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-blue-500/30 bg-[#0f1117] px-4 py-6 text-center transition hover:border-blue-500/60"
               >
-                <CloudUpload size={30} className="text-teal-300" />
+                <CloudUpload size={30} className="text-blue-300" />
                 <span className="mt-3 text-sm font-semibold text-white">Drag and drop logs, screenshots, or error traces here</span>
                 <span className="mt-1 text-xs text-gray-500">Max file size 10MB per attachment</span>
                 <input type="file" multiple className="hidden" onChange={(event) => addFiles(event.target.files)} />
@@ -196,7 +196,7 @@ const CreateSupportTicketPage: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0d9488] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0f766e] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563eb] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Submitting..." : "Submit Support Ticket"}
               <Send size={15} />

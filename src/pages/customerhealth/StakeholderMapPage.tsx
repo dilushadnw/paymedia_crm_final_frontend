@@ -37,9 +37,9 @@ const SENTIMENT_CONFIG: Record<Sentiment, {
 }> = {
   POSITIVE: {
     label: "Positive",
-    bg: "bg-emerald-500/15",
-    text: "text-emerald-400",
-    border: "border-emerald-500/30",
+    bg: "bg-blue-500/15",
+    text: "text-blue-400",
+    border: "border-blue-500/30",
     icon: <CheckCircle size={10} />,
   },
   NEUTRAL: {
@@ -59,7 +59,7 @@ const SENTIMENT_CONFIG: Record<Sentiment, {
 };
 
 const INFLUENCE_RING: Record<InfluenceLevel, string> = {
-  CRITICAL: "ring-teal-500",
+  CRITICAL: "ring-blue-500",
   MEDIUM: "ring-gray-500",
   LOW: "ring-gray-700",
 };
@@ -115,13 +115,13 @@ function AiRiskPopover({
         <div className="grid grid-cols-2 gap-3 mb-5">
           <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 text-center">
             <p className="text-xs text-gray-500 mb-1">Engagement</p>
-            <p className={`text-base font-bold ${node.engagementScore >= 70 ? "text-emerald-400" : node.engagementScore >= 40 ? "text-amber-400" : "text-rose-400"}`}>
+            <p className={`text-base font-bold ${node.engagementScore >= 70 ? "text-blue-400" : node.engagementScore >= 40 ? "text-amber-400" : "text-rose-400"}`}>
               {node.engagementScore >= 70 ? "High" : node.engagementScore >= 40 ? "Medium" : "Low"} ({node.engagementScore}%)
             </p>
           </div>
           <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 text-center">
             <p className="text-xs text-gray-500 mb-1">Influence</p>
-            <p className={`text-base font-bold ${node.influenceLevel === "CRITICAL" ? "text-teal-400" : node.influenceLevel === "MEDIUM" ? "text-amber-400" : "text-gray-400"}`}>
+            <p className={`text-base font-bold ${node.influenceLevel === "CRITICAL" ? "text-blue-400" : node.influenceLevel === "MEDIUM" ? "text-amber-400" : "text-gray-400"}`}>
               {node.influenceLevel}
             </p>
           </div>
@@ -129,7 +129,7 @@ function AiRiskPopover({
 
         {/* CTAs */}
         <div className="space-y-2">
-          <button className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-white text-sm font-semibold transition-all shadow-lg shadow-teal-500/20">
+          <button className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-sm font-semibold transition-all shadow-lg shadow-blue-500/20">
             <Phone size={14} /> Schedule Call with {node.contactName.split(" ")[0]}
           </button>
           <button className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-sm border border-white/10 transition-all">
@@ -159,16 +159,16 @@ function StakeholderNode({ data }: NodeProps) {
     <>
       <Handle type="target" position={Position.Top} style={{ opacity: 0 }} />
       <div
-        className={`bg-[#1a1d27] border border-white/10 rounded-2xl p-4 w-52 cursor-pointer hover:border-teal-500/40 hover:shadow-xl hover:shadow-teal-500/5 transition-all group`}
+        className={`bg-[#1a1d27] border border-white/10 rounded-2xl p-4 w-52 cursor-pointer hover:border-blue-500/40 hover:shadow-xl hover:shadow-blue-500/5 transition-all group`}
         onClick={() => onSelect(s)}
       >
         {/* Avatar */}
         <div className="flex flex-col items-center gap-2 mb-3">
-          <div className={`w-14 h-14 rounded-full bg-gradient-to-br from-teal-600 to-teal-900 flex items-center justify-center text-base font-bold text-white ring-2 ${ring}`}>
+          <div className={`w-14 h-14 rounded-full bg-gradient-to-br from-blue-600 to-blue-900 flex items-center justify-center text-base font-bold text-white ring-2 ${ring}`}>
             {initials}
           </div>
           {s.isDecisionMaker && (
-            <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-teal-500/20 text-teal-400 uppercase tracking-widest">
+            <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-blue-500/20 text-blue-400 uppercase tracking-widest">
               Decision Maker
             </span>
           )}
@@ -191,7 +191,7 @@ function StakeholderNode({ data }: NodeProps) {
           </div>
           <div className="h-1 bg-white/10 rounded-full overflow-hidden">
             <div
-              className={`h-full rounded-full ${s.engagementScore >= 70 ? "bg-emerald-500" : s.engagementScore >= 40 ? "bg-amber-500" : "bg-rose-500"}`}
+              className={`h-full rounded-full ${s.engagementScore >= 70 ? "bg-blue-500" : s.engagementScore >= 40 ? "bg-amber-500" : "bg-rose-500"}`}
               style={{ width: `${s.engagementScore}%` }}
             />
           </div>
@@ -200,7 +200,7 @@ function StakeholderNode({ data }: NodeProps) {
         {/* Influence badge */}
         <div className="mt-2 flex justify-between text-[10px] text-gray-500">
           <span>Influence</span>
-          <span className={`font-semibold ${s.influenceLevel === "CRITICAL" ? "text-teal-400" : s.influenceLevel === "MEDIUM" ? "text-amber-400" : "text-gray-500"}`}>
+          <span className={`font-semibold ${s.influenceLevel === "CRITICAL" ? "text-blue-400" : s.influenceLevel === "MEDIUM" ? "text-amber-400" : "text-gray-500"}`}>
             {s.influenceLevel}
           </span>
         </div>
@@ -253,7 +253,7 @@ function buildFlowGraph(stakeholders: StakeholderRelationship[], onSelect: (s: S
         id: `${root.id}-${child.id}`,
         source: root.id,
         target: child.id,
-        style: { stroke: "rgba(20,184,166,0.3)", strokeWidth: 2 },
+        style: { stroke: "rgba(59,130,246,0.3)", strokeWidth: 2 },
         animated: child.sentiment === "FRUSTRATED_RISK",
       });
     });
@@ -309,7 +309,7 @@ export default function StakeholderMapPage() {
           <div className="flex items-center gap-4">
             <button
               onClick={() => navigate(`/accounts/${id}/health`)}
-              className="flex items-center gap-2 text-sm text-gray-400 hover:text-teal-400 transition-colors"
+              className="flex items-center gap-2 text-sm text-gray-400 hover:text-blue-400 transition-colors"
             >
               <ArrowLeft size={14} /> Account 360
             </button>
@@ -324,7 +324,7 @@ export default function StakeholderMapPage() {
           <div className="flex items-center gap-4 text-[11px] text-gray-400">
             <span className="font-medium text-gray-500">SENTIMENT:</span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" /> Positive ({sentimentCounts.POSITIVE})
+              <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" /> Positive ({sentimentCounts.POSITIVE})
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-gray-500 shrink-0" /> Neutral ({sentimentCounts.NEUTRAL})
@@ -334,7 +334,7 @@ export default function StakeholderMapPage() {
             </span>
           </div>
 
-          <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-white text-xs font-semibold transition-all">
+          <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs font-semibold transition-all">
             Log Activity
           </button>
         </div>
@@ -344,7 +344,7 @@ export default function StakeholderMapPage() {
           {loading && (
             <div className="absolute inset-0 flex items-center justify-center bg-[#0d0f16] z-10">
               <div className="flex flex-col items-center gap-3">
-                <div className="w-8 h-8 border-2 border-teal-500 border-t-transparent rounded-full animate-spin" />
+                <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
                 <p className="text-sm text-gray-400">Loading stakeholder map…</p>
               </div>
             </div>
@@ -377,7 +377,7 @@ export default function StakeholderMapPage() {
             />
             <MiniMap
               style={{ background: "#13151f", borderRadius: 12 }}
-              nodeColor={() => "#14b8a6"}
+              nodeColor={() => "#3b82f6"}
               maskColor="rgba(0,0,0,0.3)"
             />
           </ReactFlow>

@@ -78,7 +78,7 @@ const Navbar = ({ pageTitle = "Dashboard" }: NavbarProps) => {
             className="flex items-center gap-2.5 bg-white/5 hover:bg-white/10 border border-white/8 rounded-xl px-3 py-1.5 transition-all"
           >
             {/* Avatar */}
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center text-white text-xs font-bold">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-400 to-cyan-600 flex items-center justify-center text-white text-xs font-bold">
               {getInitials(user.name)}
             </div>
             <div className="hidden md:block text-left">

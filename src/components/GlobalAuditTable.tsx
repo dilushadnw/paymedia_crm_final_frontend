@@ -21,7 +21,7 @@ function getActionBadgeClass(actionType: string): string {
   switch (actionType) {
     case "CREATE":
     case "APPROVAL":
-      return "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20";
+      return "bg-blue-500/10 text-blue-300 border border-blue-500/20";
     case "UPDATE":
       return "bg-amber-500/10 text-amber-300 border border-amber-500/20";
     case "DELETE_ATTEMPT":
@@ -37,41 +37,41 @@ function getActionBadgeClass(actionType: string): string {
 
 function formatChanges(changesStr: string): React.ReactNode {
   if (!changesStr) return <span className="text-gray-500">No specific details.</span>;
-  
+
   try {
     const changesObj = JSON.parse(changesStr);
-    
+
     if (typeof changesObj !== "object" || changesObj === null) {
       return <span className="font-mono text-gray-300">{changesStr}</span>;
     }
-    
+
     const keys = Object.keys(changesObj);
     if (keys.length === 0) {
       return <span className="text-gray-500">No changes.</span>;
     }
-    
+
     return (
       <div className="space-y-1">
         {keys.map((key) => {
           const val = changesObj[key];
-          
+
           if (val && typeof val === "object" && ("old" in val || "new" in val)) {
             const oldValue = val.old !== undefined && val.old !== null ? String(val.old) : "—";
             const newValue = val.new !== undefined && val.new !== null ? String(val.new) : "—";
             return (
               <div key={key} className="flex flex-wrap items-center gap-1.5 text-xs text-gray-300">
-                <span className="font-semibold text-teal-400 font-mono">{key}:</span>
+                <span className="font-semibold text-blue-400 font-mono">{key}:</span>
                 <span className="text-rose-400 line-through truncate max-w-[150px]" title={oldValue}>{oldValue}</span>
                 <span className="text-gray-500">➔</span>
-                <span className="text-emerald-400 font-semibold truncate max-w-[150px]" title={newValue}>{newValue}</span>
+                <span className="text-blue-400 font-semibold truncate max-w-[150px]" title={newValue}>{newValue}</span>
               </div>
             );
           }
-          
+
           const stringVal = typeof val === "object" ? JSON.stringify(val) : String(val);
           return (
             <div key={key} className="text-xs text-gray-300">
-              <span className="font-semibold text-teal-400 font-mono">{key}: </span>
+              <span className="font-semibold text-blue-400 font-mono">{key}: </span>
               <span className="font-mono text-gray-400 truncate max-w-[200px]" title={stringVal}>{stringVal}</span>
             </div>
           );
@@ -180,7 +180,7 @@ const GlobalAuditTable: React.FC = () => {
         </span>
         <button
           onClick={fetchLogs}
-          className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-[#2dd4bf] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-[#60a5fa] transition-colors"
         >
           <RefreshCw className="w-3.5 h-3.5" /> Refresh
         </button>
@@ -254,7 +254,7 @@ const GlobalAuditTable: React.FC = () => {
                     <button
                       onClick={handleSeedSample}
                       disabled={seeding}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-sm"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-sm"
                     >
                       {seeding ? (
                         <>

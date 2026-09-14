@@ -169,7 +169,7 @@ export default function ProjectAllocationsTab() {
                 placeholder="Search projects by name or number..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-[#0f1117] border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-teal-500"
+                className="w-full bg-[#0f1117] border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
               />
             </div>
           </div>
@@ -202,7 +202,7 @@ export default function ProjectAllocationsTab() {
                         <tr key={proj.id} className="hover:bg-white/[0.02] transition-colors">
                           <td className="px-6 py-4">
                             <div className="font-semibold text-white">{proj.projectName}</div>
-                            <div className="text-xs text-teal-400 font-mono mt-0.5">{proj.projectNumber}</div>
+                            <div className="text-xs text-blue-400 font-mono mt-0.5">{proj.projectNumber}</div>
                           </td>
                           <td className="px-6 py-4 text-sm text-gray-300">
                             {proj.projectManagerName || "Unassigned"}
@@ -214,7 +214,7 @@ export default function ProjectAllocationsTab() {
                             <span
                               className={`px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase ${
                                 proj.status === "ACTIVE"
-                                  ? "bg-teal-500/10 text-teal-400 border border-teal-500/20"
+                                  ? "bg-blue-500/10 text-blue-400 border border-blue-500/20"
                                   : proj.status === "PLANNED"
                                   ? "bg-blue-500/10 text-blue-400 border border-blue-500/20"
                                   : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
@@ -226,7 +226,7 @@ export default function ProjectAllocationsTab() {
                           <td className="px-6 py-4 text-right">
                             <button
                               onClick={() => setSelectedProject(proj)}
-                              className="px-3.5 py-1.5 bg-teal-500/10 border border-teal-500/30 text-teal-400 hover:bg-teal-500 hover:text-white rounded-xl text-xs font-semibold transition-all"
+                              className="px-3.5 py-1.5 bg-blue-500/10 border border-blue-500/30 text-blue-400 hover:bg-blue-500 hover:text-white rounded-xl text-xs font-semibold transition-all"
                             >
                               Manage Allocations
                             </button>
@@ -254,7 +254,7 @@ export default function ProjectAllocationsTab() {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold text-white">{selectedProject.projectName}</h2>
-                <span className="text-xs bg-white/10 text-teal-400 font-mono px-2 py-0.5 rounded">
+                <span className="text-xs bg-white/10 text-blue-400 font-mono px-2 py-0.5 rounded">
                   {selectedProject.projectNumber}
                 </span>
               </div>
@@ -272,7 +272,7 @@ export default function ProjectAllocationsTab() {
             </div>
             <button
               onClick={() => setIsModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white font-medium text-sm rounded-xl transition-all shadow-lg shadow-teal-500/20"
+              className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-medium text-sm rounded-xl transition-all shadow-lg shadow-blue-500/20"
             >
               <Plus size={16} /> Allocate Resource
             </button>
@@ -317,7 +317,7 @@ export default function ProjectAllocationsTab() {
                             <div className="flex items-center gap-2">
                               <div className="w-20 bg-gray-800 rounded-full h-2 overflow-hidden">
                                 <div
-                                  className="h-full bg-teal-500"
+                                  className="h-full bg-blue-500"
                                   style={{ width: `${Math.min(100, alloc.allocationPercentage || 0)}%` }}
                                 />
                               </div>
@@ -345,7 +345,7 @@ export default function ProjectAllocationsTab() {
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                                 alloc.status === "ACTIVE"
-                                  ? "bg-teal-500/10 text-teal-400 border-teal-500/20"
+                                  ? "bg-blue-500/10 text-blue-400 border-blue-500/20"
                                   : "bg-gray-500/10 text-gray-400 border-gray-500/20"
                               }`}
                             >
@@ -393,7 +393,7 @@ export default function ProjectAllocationsTab() {
                 <select
                   value={formData.resourceId}
                   onChange={(e) => setFormData({ ...formData, resourceId: e.target.value })}
-                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-teal-500"
+                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
                   required
                 >
                   <option value="">-- Select Resource --</option>
@@ -419,7 +419,7 @@ export default function ProjectAllocationsTab() {
                     type="text"
                     value={formData.roleName}
                     onChange={(e) => setFormData({ ...formData, roleName: e.target.value })}
-                    className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-teal-500"
+                    className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
                     placeholder="e.g. Developer, QA, Lead"
                     required
                   />
@@ -428,7 +428,7 @@ export default function ProjectAllocationsTab() {
                 <div>
                   <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5 flex justify-between">
                     <span>Allocation %</span>
-                    <span className="text-teal-400 font-mono">{formData.allocationPercentage}%</span>
+                    <span className="text-blue-400 font-mono">{formData.allocationPercentage}%</span>
                   </label>
                   <input
                     type="number"
@@ -437,7 +437,7 @@ export default function ProjectAllocationsTab() {
                     step="5"
                     value={formData.allocationPercentage}
                     onChange={(e) => setFormData({ ...formData, allocationPercentage: Number(e.target.value) })}
-                    className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-teal-500"
+                    className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
                     required
                   />
                 </div>
@@ -483,7 +483,7 @@ export default function ProjectAllocationsTab() {
                     type="date"
                     value={formData.startDate}
                     onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                    className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-teal-500"
+                    className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
                     required
                   />
                 </div>
@@ -498,7 +498,7 @@ export default function ProjectAllocationsTab() {
                   type="date"
                   value={formData.endDate}
                   onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-teal-500"
+                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
                   required
                 />
               </div>
@@ -511,7 +511,7 @@ export default function ProjectAllocationsTab() {
                 <textarea
                   value={formData.overrideJustification}
                   onChange={(e) => setFormData({ ...formData, overrideJustification: e.target.value })}
-                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-teal-500 h-16 resize-none"
+                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500 h-16 resize-none"
                   placeholder="Reasoning for this resource assignment..."
                 />
               </div>
@@ -537,7 +537,7 @@ export default function ProjectAllocationsTab() {
                 <button
                   type="submit"
                   disabled={savingAllocation}
-                  className="px-5 py-2 bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-bold rounded-xl transition-all shadow-lg"
+                  className="px-5 py-2 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold rounded-xl transition-all shadow-lg"
                 >
                   {savingAllocation ? "Allocating..." : "Confirm Allocation"}
                 </button>

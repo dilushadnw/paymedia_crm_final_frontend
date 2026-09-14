@@ -73,9 +73,9 @@ const CHANNEL_CONFIG: Record<
   CALL: {
     label: "Call",
     icon: <Phone size={14} />,
-    color: "text-emerald-400",
-    bg: "bg-emerald-500/10",
-    border: "border-emerald-500/30",
+    color: "text-blue-400",
+    bg: "bg-blue-500/10",
+    border: "border-blue-500/30",
   },
   EMAIL: {
     label: "Email",
@@ -101,14 +101,14 @@ const CHANNEL_CONFIG: Record<
   WHATSAPP: {
     label: "WhatsApp",
     icon: <MessageCircle size={14} />,
-    color: "text-green-400",
-    bg: "bg-green-500/10",
-    border: "border-green-500/30",
+    color: "text-blue-400",
+    bg: "bg-blue-500/10",
+    border: "border-blue-500/30",
   },
 };
 
 const STATUS_CONFIG: Record<CommStatus, { label: string; icon: React.ReactNode; color: string }> = {
-  COMPLETED: { label: "Completed", icon: <CheckCircle2 size={12} />, color: "text-emerald-400" },
+  COMPLETED: { label: "Completed", icon: <CheckCircle2 size={12} />, color: "text-blue-400" },
   SCHEDULED: { label: "Scheduled", icon: <AlarmClock size={12} />, color: "text-amber-400" },
   CANCELLED: { label: "Cancelled", icon: <XCircle size={12} />, color: "text-red-400" },
 };
@@ -283,7 +283,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
                       onClick={() => setDirection(d)}
                       className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border text-xs font-medium transition-all ${
                         direction === d
-                          ? "bg-teal-500/10 border-teal-500/30 text-teal-400"
+                          ? "bg-blue-500/10 border-blue-500/30 text-blue-400"
                           : "bg-white/3 border-white/5 text-gray-500 hover:border-white/10"
                       }`}
                     >
@@ -299,7 +299,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
                   <select
                     value={status}
                     onChange={e => setStatus(e.target.value as CommStatus)}
-                    className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-teal-500/40"
+                    className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
                   >
                     <option value="COMPLETED">Completed</option>
                     <option value="SCHEDULED">Scheduled</option>
@@ -320,7 +320,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
                 value={subject}
                 onChange={e => setSubject(e.target.value)}
                 placeholder="e.g. Q3 Renewal Discussion Call"
-                className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-teal-500/40 placeholder-gray-600"
+                className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 placeholder-gray-600"
               />
             </div>
 
@@ -334,7 +334,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
                   <select
                     value={orgId}
                     onChange={e => handleOrgChange(e.target.value)}
-                    className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-teal-500/40"
+                    className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
                   >
                     <option value="">Select organisation…</option>
                     {organisations.map(o => (
@@ -351,7 +351,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
                     value={contactId}
                     onChange={e => handleContactChange(e.target.value)}
                     disabled={!orgId}
-                    className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-teal-500/40 disabled:opacity-40"
+                    className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 disabled:opacity-40"
                   >
                     <option value="">Select contact…</option>
                     {contacts.map(c => (
@@ -377,7 +377,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
                     ? "Attendees, agenda, decisions made, action items…"
                     : "Conversation summary, key points discussed…"
                 }
-                className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-teal-500/40 placeholder-gray-600 resize-none"
+                className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 placeholder-gray-600 resize-none"
               />
             </div>
 
@@ -391,7 +391,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
                   type="datetime-local"
                   value={commDate}
                   onChange={e => setCommDate(e.target.value)}
-                  className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-teal-500/40"
+                  className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
                 />
               </div>
               <div>
@@ -402,7 +402,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
                   type="datetime-local"
                   value={followUpDate}
                   onChange={e => setFollowUpDate(e.target.value)}
-                  className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-teal-500/40"
+                  className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
                 />
               </div>
             </div>
@@ -418,7 +418,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
                     <select
                       value={linkedEntityType}
                       onChange={e => setLinkedEntityType(e.target.value)}
-                      className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-teal-500/40"
+                      className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
                     >
                       <option value="">Entity type…</option>
                       <option value="PROPOSAL">Proposal</option>
@@ -435,7 +435,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
                     value={linkedEntityId}
                     onChange={e => setLinkedEntityId(e.target.value)}
                     placeholder="Entity UUID…"
-                    className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-teal-500/40 placeholder-gray-600"
+                    className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 placeholder-gray-600"
                   />
                 </div>
                 <div>
@@ -444,7 +444,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
                     value={linkedEntityLabel}
                     onChange={e => setLinkedEntityLabel(e.target.value)}
                     placeholder="Display label…"
-                    className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-teal-500/40 placeholder-gray-600"
+                    className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 placeholder-gray-600"
                   />
                 </div>
               </div>
@@ -469,7 +469,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-xl text-xs font-semibold bg-teal-500 text-white hover:bg-teal-400 disabled:opacity-50 transition flex items-center gap-2"
+              className="px-5 py-2 rounded-xl text-xs font-semibold bg-blue-500 text-white hover:bg-blue-400 disabled:opacity-50 transition flex items-center gap-2"
             >
               {saving ? (
                 <>
@@ -568,7 +568,7 @@ const TimelineCard: React.FC<{ entry: CommunicationEntry }> = ({ entry }) => {
           {/* Linked entity */}
           {entry.linkedEntityType && entry.linkedEntityLabel && (
             <div className="px-5 pb-3">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-medium px-2.5 py-1 rounded-lg bg-teal-500/5 border border-teal-500/15 text-teal-400">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-medium px-2.5 py-1 rounded-lg bg-blue-500/5 border border-blue-500/15 text-blue-400">
                 <Link2 size={10} />
                 Linked to {entry.linkedEntityType}: {entry.linkedEntityLabel}
               </span>
@@ -712,7 +712,7 @@ const ClientCommunicationsPage: React.FC = () => {
           <div className="flex-1" />
           <button
             onClick={() => openModal()}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-white text-xs font-semibold transition"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs font-semibold transition"
           >
             <Plus size={13} /> New Log
           </button>
@@ -725,7 +725,7 @@ const ClientCommunicationsPage: React.FC = () => {
             <select
               value={filterChannel}
               onChange={e => setFilterChannel(e.target.value)}
-              className="appearance-none bg-[#13161e] border border-white/8 rounded-xl text-xs text-white pl-3 pr-8 py-2 focus:outline-none focus:border-teal-500/40"
+              className="appearance-none bg-[#13161e] border border-white/8 rounded-xl text-xs text-white pl-3 pr-8 py-2 focus:outline-none focus:border-blue-500/40"
             >
               <option value="">All Channels</option>
               {(Object.keys(CHANNEL_CONFIG) as ChannelType[]).map(ch => (
@@ -738,7 +738,7 @@ const ClientCommunicationsPage: React.FC = () => {
             <select
               value={filterOrgId}
               onChange={e => setFilterOrgId(e.target.value)}
-              className="appearance-none bg-[#13161e] border border-white/8 rounded-xl text-xs text-white pl-3 pr-8 py-2 focus:outline-none focus:border-teal-500/40"
+              className="appearance-none bg-[#13161e] border border-white/8 rounded-xl text-xs text-white pl-3 pr-8 py-2 focus:outline-none focus:border-blue-500/40"
             >
               <option value="">All Organisations</option>
               {organisations.map(o => (
@@ -763,7 +763,7 @@ const ClientCommunicationsPage: React.FC = () => {
         {/* ── Activity Timeline Feed ── */}
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3 text-center">
-            <RefreshCw size={24} className="animate-spin text-teal-500/50" />
+            <RefreshCw size={24} className="animate-spin text-blue-500/50" />
             <p className="text-xs text-gray-500">Loading communication logs…</p>
           </div>
         ) : error ? (
@@ -783,7 +783,7 @@ const ClientCommunicationsPage: React.FC = () => {
             </div>
             <button
               onClick={() => openModal()}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-white text-xs font-semibold transition"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs font-semibold transition"
             >
               <Plus size={13} /> Log First Communication
             </button>

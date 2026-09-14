@@ -153,7 +153,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
     <DashboardLayout pageTitle="New Purchase Order">
       <div className="mx-auto max-w-3xl">
         <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#2dd4bf]">New Purchase Order</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#60a5fa]">New Purchase Order</p>
           <h1 className="mt-2 text-2xl font-bold text-white">Register Purchase Order</h1>
           <p className="mt-1 text-sm text-gray-400">
             Record the customer's official purchase order and attach the signed PDF.
@@ -161,7 +161,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
         </div>
 
         {proposal && (
-          <div className="mb-5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm text-emerald-200">
+          <div className="mb-5 rounded-xl border border-blue-500/20 bg-blue-500/10 p-4 text-sm text-blue-200">
             Linked to proposal{" "}
             <span className="font-bold">{proposal.proposalCode}</span>
             {proposal.organizationName ? ` · ${proposal.organizationName}` : ""}.
@@ -193,7 +193,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 placeholder="e.g. Purchase Order for Proposal PR-2026-001"
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#2563eb]"
               />
             </div>
 
@@ -210,7 +210,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
                 value={form.amount}
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
                 placeholder="0.00"
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#2563eb]"
               />
             </div>
 
@@ -221,7 +221,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
                 id="select-po-currency"
                 value={form.currency}
                 onChange={(e) => setForm({ ...form, currency: e.target.value })}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb]"
               >
                 {["USD", "EUR", "GBP", "AUD", "CAD", "SGD", "AED", "LKR"].map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -237,7 +237,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
                 type="date"
                 value={form.issueDate}
                 onChange={(e) => setForm({ ...form, issueDate: e.target.value })}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb]"
               />
             </div>
 
@@ -249,7 +249,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
                 type="date"
                 value={form.expiryDate}
                 onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb]"
               />
             </div>
 
@@ -268,7 +268,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
                   });
                 }}
                 disabled={!!proposalId || !!initialProjectId}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488] disabled:cursor-not-allowed disabled:opacity-70"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <option value="">
                   {projects.length === 0 ? "No active projects available" : "Select a project"}
@@ -290,7 +290,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
                 id="select-po-organization"
                 value={form.organizationId}
                 onChange={(e) => setForm({ ...form, organizationId: e.target.value })}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb]"
               >
                 <option value="">Select an organisation</option>
                 {organizations.map((o) => (
@@ -308,7 +308,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 rows={3}
                 placeholder="Brief description of this purchase order..."
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#0d9488] resize-none"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#2563eb] resize-none"
               />
             </div>
 
@@ -321,7 +321,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
                 onChange={(e) => setForm({ ...form, customerRemarks: e.target.value })}
                 rows={2}
                 placeholder="Notes from the customer..."
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#0d9488] resize-none"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#2563eb] resize-none"
               />
             </div>
 
@@ -334,7 +334,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
                 onChange={(e) => setForm({ ...form, internalRemarks: e.target.value })}
                 rows={2}
                 placeholder="Internal team notes..."
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#0d9488] resize-none"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#2563eb] resize-none"
               />
             </div>
 
@@ -345,16 +345,16 @@ const CreatePurchaseOrderPage: React.FC = () => {
               </label>
 
               {file ? (
-                <div className="flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
-                  <FileText size={18} className="shrink-0 text-emerald-400" />
+                <div className="flex items-center gap-3 rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-3">
+                  <FileText size={18} className="shrink-0 text-blue-400" />
                   <div className="flex-1 min-w-0">
-                    <p className="truncate text-sm font-semibold text-emerald-300">{file.name}</p>
-                    <p className="text-xs text-emerald-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                    <p className="truncate text-sm font-semibold text-blue-300">{file.name}</p>
+                    <p className="text-xs text-blue-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setFile(null)}
-                    className="rounded-lg p-1 text-emerald-400 hover:text-white transition"
+                    className="rounded-lg p-1 text-blue-400 hover:text-white transition"
                   >
                     <X size={16} />
                   </button>
@@ -367,8 +367,8 @@ const CreatePurchaseOrderPage: React.FC = () => {
                   onClick={() => inputRef.current?.click()}
                   className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-8 py-10 transition ${
                     dragging
-                      ? "border-[#0d9488] bg-[#0d9488]/10"
-                      : "border-white/10 hover:border-[#0d9488]/50 hover:bg-white/[0.02]"
+                      ? "border-[#2563eb] bg-[#2563eb]/10"
+                      : "border-white/10 hover:border-[#2563eb]/50 hover:bg-white/[0.02]"
                   }`}
                 >
                   <CloudUpload size={32} className="mb-3 text-gray-500" />
@@ -399,7 +399,7 @@ const CreatePurchaseOrderPage: React.FC = () => {
               id="btn-submit-po"
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-[#0d9488] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0f766e] disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-xl bg-[#2563eb] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? "Creating..." : "Create Purchase Order"}
             </button>

@@ -35,7 +35,7 @@ const VersionHistoryPage: React.FC = () => {
           </div>
           <button onClick={() => navigate(`/projects/${id}`)} className="rounded-xl border border-white/10 px-4 py-2 text-sm text-gray-300">Back</button>
         </div>
-        {message && <div className={`mt-4 rounded-xl px-4 py-3 text-sm ${message.type === "success" ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>{message.text}</div>}
+        {message && <div className={`mt-4 rounded-xl px-4 py-3 text-sm ${message.type === "success" ? "bg-blue-500/15 text-blue-300" : "bg-rose-500/15 text-rose-300"}`}>{message.text}</div>}
         {loading ? <div className="mt-4 text-center text-gray-400">Loading...</div> : <div className="mt-4 space-y-2">{versions.map((version) => <div key={version.id} className="rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-gray-300">Version {version.versionNumber} — {version.comments || "No comments"}</div>)}</div>}
       </div>
     </DashboardLayout>

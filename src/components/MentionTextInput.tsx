@@ -158,7 +158,7 @@ const MentionTextInput: React.FC<MentionTextInputProps> = ({
         disabled={disabled}
         rows={3}
         placeholder={placeholder}
-        className="w-full rounded-xl border border-white/10 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-500 focus:border-teal-500/40 focus:outline-none focus:ring-1 focus:ring-teal-500/20 resize-none transition disabled:opacity-50"
+        className="w-full rounded-xl border border-white/10 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-500 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none transition disabled:opacity-50"
       />
       {dropdownOpen && filteredUsers.length > 0 && (
         <div className="absolute bottom-full left-0 z-50 mb-1 w-72 max-h-52 overflow-y-auto rounded-xl border border-white/10 bg-[#1a1d27] shadow-2xl">
@@ -175,10 +175,10 @@ const MentionTextInput: React.FC<MentionTextInputProps> = ({
               }}
               onMouseEnter={() => setHighlightedIndex(idx)}
               className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm text-left transition ${
-                idx === highlightedIndex ? "bg-teal-500/15 text-teal-200" : "text-gray-300 hover:bg-white/5"
+                idx === highlightedIndex ? "bg-blue-500/15 text-blue-200" : "text-gray-300 hover:bg-white/5"
               }`}
             >
-              <span className="h-7 w-7 shrink-0 rounded-lg bg-teal-500/20 text-teal-300 flex items-center justify-center text-[10px] font-bold">
+              <span className="h-7 w-7 shrink-0 rounded-lg bg-blue-500/20 text-blue-300 flex items-center justify-center text-[10px] font-bold">
                 {user.fullName.split(" ").slice(0, 2).map((p) => p[0]).join("").toUpperCase()}
               </span>
               <span className="truncate font-medium">{user.fullName}</span>

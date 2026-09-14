@@ -48,7 +48,7 @@ const PERMISSION_CATEGORIES: PermissionCategory[] = [
     description:
       "Control access to client accounts, contact records, and onboarding workflows.",
     icon: <Users size={18} />,
-    accentColor: "teal",
+    accentColor: "blue",
     permissions: [
       {
         key: "MANAGE_ORGANIZATIONS",
@@ -118,7 +118,7 @@ const PERMISSION_CATEGORIES: PermissionCategory[] = [
     description:
       "Control billing record creation and financial data modifications.",
     icon: <DollarSign size={18} />,
-    accentColor: "emerald",
+    accentColor: "blue",
     permissions: [
       {
         key: "BILLING_CREATE",
@@ -235,12 +235,12 @@ const accentClasses: Record<
     selectBtn: string;
   }
 > = {
-  teal: {
-    icon: "text-teal-400",
-    border: "border-teal-500/30",
-    cardActive: "bg-teal-500/5 border-teal-500/20 hover:border-teal-500/40",
-    badge: "bg-teal-500/10 text-teal-400",
-    selectBtn: "text-teal-300 bg-teal-500/10 hover:bg-teal-500/20",
+  blue: {
+    icon: "text-blue-400",
+    border: "border-blue-500/30",
+    cardActive: "bg-blue-500/5 border-blue-500/20 hover:border-blue-500/40",
+    badge: "bg-blue-500/10 text-blue-400",
+    selectBtn: "text-blue-300 bg-blue-500/10 hover:bg-blue-500/20",
   },
   indigo: {
     icon: "text-indigo-400",
@@ -255,13 +255,6 @@ const accentClasses: Record<
     cardActive: "bg-violet-500/5 border-violet-500/20 hover:border-violet-500/40",
     badge: "bg-violet-500/10 text-violet-400",
     selectBtn: "text-violet-300 bg-violet-500/10 hover:bg-violet-500/20",
-  },
-  emerald: {
-    icon: "text-emerald-400",
-    border: "border-emerald-500/30",
-    cardActive: "bg-emerald-500/5 border-emerald-500/20 hover:border-emerald-500/40",
-    badge: "bg-emerald-500/10 text-emerald-400",
-    selectBtn: "text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20",
   },
   sky: {
     icon: "text-sky-400",
@@ -399,7 +392,7 @@ const PermissionAssignment = () => {
         {/* Loading spinner */}
         {loading && (
           <div className="flex items-center justify-center py-12">
-            <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin" />
+            <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
           </div>
         )}
 
@@ -410,7 +403,7 @@ const PermissionAssignment = () => {
           </div>
         )}
         {success && (
-          <div className="flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 p-4 rounded-2xl text-sm animate-pulse">
+          <div className="flex items-center gap-3 bg-blue-500/10 border border-blue-500/20 text-blue-400 p-4 rounded-2xl text-sm animate-pulse">
             <CheckCircle size={18} />
             Permissions updated successfully! Redirecting…
           </div>
@@ -425,7 +418,7 @@ const PermissionAssignment = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/5">
                 <div>
                   <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                    <Shield className="text-teal-400" size={18} />
+                    <Shield className="text-blue-400" size={18} />
                     Map Permissions to Role
                   </h3>
                   <p className="text-gray-500 text-xs mt-1">
@@ -455,8 +448,8 @@ const PermissionAssignment = () => {
               </div>
 
               {/* Hint banner */}
-              <div className="flex items-start gap-3 p-4 bg-teal-500/5 border border-teal-500/10 rounded-xl">
-                <Info className="text-teal-400 mt-0.5 shrink-0" size={16} />
+              <div className="flex items-start gap-3 p-4 bg-blue-500/5 border border-blue-500/10 rounded-xl">
+                <Info className="text-blue-400 mt-0.5 shrink-0" size={16} />
                 <p className="text-gray-400 text-xs leading-relaxed">
                   Tip: Permissions apply dynamically to all users assigned to the{" "}
                   <strong className="text-white">{roleName}</strong> role. Changes
@@ -474,7 +467,7 @@ const PermissionAssignment = () => {
               <div className="space-y-4">
                 {PERMISSION_CATEGORIES.map((category) => {
                   const accent =
-                    accentClasses[category.accentColor] ?? accentClasses["teal"];
+                    accentClasses[category.accentColor] ?? accentClasses["blue"];
                   const fullySelected = isCategoryFullySelected(category);
 
                   // Only render categories that have at least one permission returned by the API
@@ -587,14 +580,14 @@ const PermissionAssignment = () => {
                               flex gap-3 p-3.5 rounded-xl border transition-all duration-150 cursor-pointer select-none
                               ${
                                 isChecked
-                                  ? "bg-teal-500/5 border-teal-500/20 hover:border-teal-500/40"
+                                  ? "bg-blue-500/5 border-blue-500/20 hover:border-blue-500/40"
                                   : "bg-white/[0.02] border-white/5 hover:border-white/10 hover:bg-white/[0.04]"
                               }
                             `}
                           >
                             <div className="shrink-0 mt-0.5">
                               {isChecked ? (
-                                <CheckSquare size={16} className="text-teal-400" />
+                                <CheckSquare size={16} className="text-blue-400" />
                               ) : (
                                 <Square size={16} className="text-gray-600" />
                               )}
@@ -628,7 +621,7 @@ const PermissionAssignment = () => {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-teal-500 hover:bg-teal-400 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl shadow-lg shadow-teal-500/20 transition-all"
+                className="flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-400 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl shadow-lg shadow-blue-500/20 transition-all"
               >
                 <Save size={16} />
                 {saving ? "Saving…" : "Save Mappings"}

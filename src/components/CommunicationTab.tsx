@@ -140,9 +140,9 @@ const CommunicationTab: React.FC<CommunicationTabProps> = ({
     <div className="flex flex-col gap-0 rounded-2xl border border-white/5 bg-[#15171e] overflow-hidden">
       <div className="flex items-center justify-between border-b border-white/5 px-5 py-3.5">
         <div className="flex items-center gap-2.5">
-          <MessageSquareDot size={18} className="text-teal-400" />
+          <MessageSquareDot size={18} className="text-blue-400" />
           <h3 className="text-sm font-bold text-white">Communication Log</h3>
-          <span className="rounded-full bg-teal-500/10 border border-teal-500/20 px-2 py-0.5 text-[10px] font-bold text-teal-300">
+          <span className="rounded-full bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 text-[10px] font-bold text-blue-300">
             {logs.length}
           </span>
         </div>
@@ -165,7 +165,7 @@ const CommunicationTab: React.FC<CommunicationTabProps> = ({
       <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 max-h-[350px] min-h-[180px]">
         {loading ? (
           <div className="flex h-32 items-center justify-center">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" />
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
           </div>
         ) : logs.length === 0 ? (
           <div className="flex h-32 flex-col items-center justify-center gap-2 text-center">
@@ -174,7 +174,7 @@ const CommunicationTab: React.FC<CommunicationTabProps> = ({
         ) : (
           logs.map((entry) => (
             <div key={entry.id} className="flex gap-3 items-start">
-              <div className="h-9 w-9 shrink-0 rounded-xl bg-teal-500/15 text-teal-300 flex items-center justify-center text-[11px] font-bold border border-teal-500/15">
+              <div className="h-9 w-9 shrink-0 rounded-xl bg-blue-500/15 text-blue-300 flex items-center justify-center text-[11px] font-bold border border-blue-500/15">
                 {initials(entry.authorName)}
               </div>
               <div className="flex-1 min-w-0">
@@ -203,7 +203,7 @@ const CommunicationTab: React.FC<CommunicationTabProps> = ({
           <button
             onClick={handleSend}
             disabled={sending || !message.trim()}
-            className="flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-500 transition disabled:opacity-50"
+            className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition disabled:opacity-50"
           >
             <Send size={14} />
             {sending ? "Sending..." : "Send"}

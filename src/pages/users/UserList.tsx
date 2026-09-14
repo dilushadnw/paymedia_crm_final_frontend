@@ -82,7 +82,7 @@ const UserList: React.FC = () => {
       <div className="max-w-7xl mx-auto relative">
         {notification && (
           <div className={`fixed top-4 right-4 p-4 rounded-2xl shadow-xl flex items-center gap-3 text-white transition-all z-50 animate-bounce ${
-            notification.type === 'success' ? 'bg-teal-600 border border-teal-500/20' : 'bg-rose-600 border border-rose-500/20'
+            notification.type === 'success' ? 'bg-blue-600 border border-blue-500/20' : 'bg-rose-600 border border-rose-500/20'
           }`}>
             {notification.type === 'success' ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
             <span className="font-semibold text-sm">{notification.message}</span>
@@ -96,7 +96,7 @@ const UserList: React.FC = () => {
           </div>
           <button
             onClick={() => navigate("/users/create")}
-            className="flex items-center gap-2 bg-teal-600 text-white px-5 py-3 rounded-2xl hover:bg-teal-700 transition active:scale-[0.98] shadow-lg shadow-teal-600/10 font-semibold text-sm"
+            className="flex items-center gap-2 bg-blue-600 text-white px-5 py-3 rounded-2xl hover:bg-blue-700 transition active:scale-[0.98] shadow-lg shadow-blue-600/10 font-semibold text-sm"
           >
             <UserPlus size={16} />
             Create User
@@ -113,16 +113,16 @@ const UserList: React.FC = () => {
                 placeholder="Search name or email..."
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-                className="w-full pl-11 pr-4 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-sm text-white placeholder-gray-600"
+                className="w-full pl-11 pr-4 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-white placeholder-gray-600"
               />
             </div>
-            
+
             <div className="relative w-full sm:w-auto">
               <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" size={16} />
               <select
                 value={statusFilter}
                 onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
-                className="w-full sm:w-auto pl-11 pr-10 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-sm text-white appearance-none cursor-pointer"
+                className="w-full sm:w-auto pl-11 pr-10 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-white appearance-none cursor-pointer"
               >
                 <option value="">All Statuses</option>
                 <option value="ACTIVE">Active</option>
@@ -148,7 +148,7 @@ const UserList: React.FC = () => {
                 {loading ? (
                   <tr>
                     <td colSpan={4} className="px-6 py-16 text-center">
-                      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent"></div>
+                      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-solid border-blue-500 border-r-transparent"></div>
                       <p className="mt-3 text-sm text-gray-500">Loading system users...</p>
                     </td>
                   </tr>
@@ -163,13 +163,13 @@ const UserList: React.FC = () => {
                     <tr key={user.id} className="hover:bg-white/[0.01] transition-colors group">
                       <td className="px-6 py-4">
                         <div className="flex items-center">
-                          <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0">
+                          <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0">
                             {user.fullName.charAt(0).toUpperCase()}
                           </div>
                           <div className="ml-4">
                             <div
                               onClick={() => navigate(`/users/${user.id}`)}
-                              className="text-sm font-semibold text-white cursor-pointer hover:text-teal-400 transition"
+                              className="text-sm font-semibold text-white cursor-pointer hover:text-blue-400 transition"
                             >
                               {user.fullName}
                             </div>
@@ -184,13 +184,13 @@ const UserList: React.FC = () => {
                       </td>
                       <td className="px-6 py-4">
                         <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border ${
-                          user.status === 'ACTIVE' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 
+                          user.status === 'ACTIVE' ? 'bg-blue-500/10 text-blue-400 border-blue-500/20' :
                           user.status === 'INACTIVE' ? 'bg-white/5 text-gray-400 border-white/10' :
                           user.status === 'LOCKED' ? 'bg-red-500/10 text-red-400 border-red-500/20' :
                           'bg-amber-500/10 text-amber-400 border-amber-500/20'
                         }`}>
                           <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
-                            user.status === 'ACTIVE' ? 'bg-emerald-400' :
+                            user.status === 'ACTIVE' ? 'bg-blue-400' :
                             user.status === 'INACTIVE' ? 'bg-gray-500' :
                             user.status === 'LOCKED' ? 'bg-red-400' :
                             'bg-amber-400'
@@ -227,7 +227,7 @@ const UserList: React.FC = () => {
                                   onClick={() => handleStatusToggle(user)}
                                   className="w-full text-left px-4 py-2.5 text-xs text-gray-300 hover:bg-white/5 flex items-center gap-2 transition"
                                 >
-                                  {user.status === 'ACTIVE' ? <XCircle size={14} className="text-amber-500" /> : <CheckCircle2 size={14} className="text-emerald-500" />}
+                                  {user.status === 'ACTIVE' ? <XCircle size={14} className="text-amber-500" /> : <CheckCircle2 size={14} className="text-blue-500" />}
                                   {user.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
                                 </button>
                               </div>

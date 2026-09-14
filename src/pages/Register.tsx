@@ -1,20 +1,22 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  User,
-  Phone,
-  Mail,
-  Lock,
+  AlertCircle,
+  ArrowRight,
+  BarChart3,
+  CheckCircle2,
+  Cloud,
   Eye,
   EyeOff,
-  AlertCircle,
-  CheckCircle2,
+  Lock,
+  Mail,
+  Phone,
+  ShieldCheck,
+  User,
 } from "lucide-react";
 import { register } from "../services/authService";
 import { PasswordStrength } from "../components/PasswordStrength";
 import { type PasswordStrengthLevel } from "../utils/passwordValidator";
-
-// ─── Field component ───────────────────────────────────────────────────────
 
 interface InputFieldProps {
   id: string;
@@ -42,18 +44,11 @@ const InputField = ({
   error,
 }: InputFieldProps) => (
   <div>
-    <label
-      htmlFor={id}
-      className="block text-xs font-semibold uppercase tracking-widest text-gray-400 mb-2"
-    >
+    <label htmlFor={id} className="auth-label">
       {label}
     </label>
-    <div
-      className={`flex items-center bg-gray-100 rounded-2xl px-5 py-4 transition-all duration-200
-        focus-within:bg-white focus-within:ring-2
-        ${error ? "ring-2 ring-red-400" : "focus-within:ring-teal-500"}`}
-    >
-      <span className="text-gray-400 shrink-0">{icon}</span>
+    <div className={`auth-input-wrap ${error ? "auth-input-wrap-error" : ""}`}>
+      <span className="auth-input-icon shrink-0">{icon}</span>
       <input
         id={id}
         type={type}
@@ -61,20 +56,18 @@ const InputField = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
-        className="w-full bg-transparent outline-none ml-4 text-base text-gray-800 placeholder-gray-400"
+        className="auth-input"
       />
       {rightSlot}
     </div>
     {error && (
-      <p className="mt-1.5 text-xs text-red-500 flex items-center gap-1">
+      <p className="auth-field-error">
         <AlertCircle size={11} />
         {error}
       </p>
     )}
   </div>
 );
-
-// ─── Validation ────────────────────────────────────────────────────────────
 
 interface FormErrors {
   fullName?: string;
@@ -123,8 +116,6 @@ const validate = (
   return errors;
 };
 
-// ─── Page ──────────────────────────────────────────────────────────────────
-
 const Register = () => {
   const navigate = useNavigate();
 
@@ -133,7 +124,8 @@ const Register = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [passwordStrength, setPasswordStrength] = useState<PasswordStrengthLevel>("Weak");
+  const [passwordStrength, setPasswordStrength] =
+    useState<PasswordStrengthLevel>("Weak");
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -145,16 +137,20 @@ const Register = () => {
   const handleSubmit = async () => {
     setGlobalError(null);
 
-    const errors = validate(fullName, mobileNumber, email, password, confirmPassword, passwordStrength);
+    const errors = validate(
+      fullName,
+      mobileNumber,
+      email,
+      password,
+      confirmPassword,
+      passwordStrength
+    );
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
     try {
       setLoading(true);
-
       await register({ fullName, mobileNumber, email, password });
-
-      // Navigate to OTP page, carry email so it can be shown to the user
       navigate("/verify-otp", { state: { email } });
     } catch (err: any) {
       setGlobalError(
@@ -170,70 +166,89 @@ const Register = () => {
   };
 
   return (
-    <div id="register-page-root" className="auth-static-theme min-h-screen bg-[#1c1c1f] flex items-center justify-center p-4">
-      <div className="w-[95vw] min-h-[90vh] bg-white rounded-3xl overflow-hidden shadow-2xl flex">
+    <div id="register-page-root" className="auth-page-root">
+      <div className="auth-shell auth-shell-register">
+        <div className="auth-brand-panel">
+          <div className="auth-dot-grid auth-dot-grid-top" />
+          <div className="auth-dot-grid auth-dot-grid-bottom" />
 
-        {/* ── Left branding panel ── */}
-        <div className="hidden md:flex w-[42%] bg-gradient-to-br from-teal-600 via-teal-700 to-cyan-800 text-white p-16 flex-col justify-between shrink-0">
-          <div>
-            <span className="text-xl font-bold tracking-widest uppercase">
-              PayMedia
-            </span>
-          </div>
-
-          <div>
-            <h1 className="text-6xl font-bold leading-tight">
+          <div className="auth-brand-content">
+            <span className="auth-brand-title">PayMedia</span>
+            <span className="auth-brand-line" />
+            <h1 className="auth-brand-heading auth-brand-heading-register">
               Join the
               <br />
               PayMedia
               <br />
               Ecosystem
             </h1>
-            <p className="mt-8 text-lg text-teal-100 max-w-sm leading-relaxed">
-              Create your account to access the unified CRM platform. Manage
-              contacts, deals, and projects from one place.
+            <p className="auth-brand-copy">
+              Create your account for unified CRM access across clients,
+              opportunities, projects, billing, and delivery operations.
             </p>
-
-            {/* Feature bullets */}
-            <ul className="mt-8 space-y-3">
+            <ul className="auth-brand-list">
               {[
                 "Role-based access control",
                 "Real-time deal pipeline",
-                "Secure JWT authentication",
-              ].map((f) => (
-                <li key={f} className="flex items-center gap-3 text-teal-100 text-sm">
-                  <CheckCircle2 size={16} className="text-teal-300 shrink-0" />
-                  {f}
+                "Secure account verification",
+              ].map((feature) => (
+                <li key={feature}>
+                  <CheckCircle2 size={16} />
+                  {feature}
                 </li>
               ))}
             </ul>
           </div>
 
-          <div />
+          <div className="auth-feature-row">
+            <div className="auth-feature">
+              <span>
+                <BarChart3 size={24} />
+              </span>
+              <p>
+                Smart
+                <br />
+                Management
+              </p>
+            </div>
+            <div className="auth-feature">
+              <span>
+                <ShieldCheck size={24} />
+              </span>
+              <p>
+                Secure
+                <br />
+                Access
+              </p>
+            </div>
+            <div className="auth-feature">
+              <span>
+                <Cloud size={24} />
+              </span>
+              <p>
+                Ready for
+                <br />
+                Deployment
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* ── Right form panel ── */}
-        <div className="flex-1 flex items-center justify-center px-8 md:px-14 py-10">
-          <div className="w-full max-w-xl">
-
-            <h2 className="text-4xl font-bold text-center text-gray-900">
+        <div className="auth-form-panel auth-form-panel-register">
+          <div className="auth-form-card auth-form-card-register">
+            <h2 className="auth-form-title auth-form-title-register">
               Create Account
             </h2>
-            <p className="text-center text-gray-500 mt-2 mb-8 text-sm">
-              Fill in your details to get started
-            </p>
+            <p className="auth-form-subtitle">Fill in your details to get started</p>
 
-            {/* Global error */}
             {globalError && (
-              <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 rounded-2xl px-5 py-4 mb-6 text-sm">
+              <div className="auth-error">
                 <AlertCircle size={17} className="shrink-0" />
                 {globalError}
               </div>
             )}
 
-            <div className="space-y-4">
-
-              {/* Full Name */}
+            <div className="auth-register-grid">
               <InputField
                 id="reg-fullname"
                 label="Full Name"
@@ -245,12 +260,11 @@ const Register = () => {
                 error={fieldErrors.fullName}
               />
 
-              {/* Mobile Number */}
               <InputField
                 id="reg-mobile"
                 label="Mobile Number"
                 type="tel"
-                placeholder="+92 300 1234567"
+                placeholder="+94 77 123 4567"
                 value={mobileNumber}
                 onChange={setMobileNumber}
                 onKeyDown={handleKeyDown}
@@ -258,7 +272,6 @@ const Register = () => {
                 error={fieldErrors.mobileNumber}
               />
 
-              {/* Email */}
               <InputField
                 id="reg-email"
                 label="Email Address"
@@ -271,7 +284,6 @@ const Register = () => {
                 error={fieldErrors.email}
               />
 
-              {/* Password */}
               <InputField
                 id="reg-password"
                 label="Password"
@@ -286,66 +298,62 @@ const Register = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword((p) => !p)}
-                    className="text-gray-400 hover:text-gray-600 transition-colors ml-2"
+                    className="auth-icon-button"
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 }
               />
-
-              {/* Password Strength Indicator */}
-              <PasswordStrength
-                password={password}
-                onStrengthChange={setPasswordStrength}
-              />
-
-              {/* Confirm Password */}
-              <InputField
-                id="reg-confirm"
-                label="Confirm Password"
-                type={showConfirm ? "text" : "password"}
-                placeholder="Re-enter password"
-                value={confirmPassword}
-                onChange={setConfirmPassword}
-                onKeyDown={handleKeyDown}
-                icon={<Lock size={18} />}
-                error={fieldErrors.confirmPassword}
-                rightSlot={
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirm((p) => !p)}
-                    className="text-gray-400 hover:text-gray-600 transition-colors ml-2"
-                  >
-                    {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                }
-              />
             </div>
 
-            {/* Submit */}
+            <PasswordStrength
+              password={password}
+              onStrengthChange={setPasswordStrength}
+            />
+
+            <InputField
+              id="reg-confirm"
+              label="Confirm Password"
+              type={showConfirm ? "text" : "password"}
+              placeholder="Re-enter password"
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+              onKeyDown={handleKeyDown}
+              icon={<Lock size={18} />}
+              error={fieldErrors.confirmPassword}
+              rightSlot={
+                <button
+                  type="button"
+                  onClick={() => setShowConfirm((p) => !p)}
+                  className="auth-icon-button"
+                >
+                  {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              }
+            />
+
             <button
               id="reg-submit"
               onClick={handleSubmit}
               disabled={loading}
-              className="w-full mt-7 bg-teal-600 hover:bg-teal-700 active:scale-[0.98] transition-all duration-200 text-white py-4 rounded-2xl font-semibold text-base shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              className="auth-submit auth-submit-register"
             >
-              {loading ? "Creating Account…" : "Create Account →"}
+              <span>{loading ? "Creating Account..." : "Create Account"}</span>
+              {!loading && <ArrowRight size={20} />}
             </button>
 
-            <p className="text-center text-gray-400 mt-5 text-sm">
+            <p className="auth-switch">
               Already have an account?{" "}
               <button
                 type="button"
                 onClick={() => navigate("/")}
-                className="font-semibold text-teal-600 hover:text-teal-700 transition-colors"
+                className="auth-link"
               >
                 Sign In
               </button>
             </p>
-
           </div>
         </div>
-
       </div>
     </div>
   );

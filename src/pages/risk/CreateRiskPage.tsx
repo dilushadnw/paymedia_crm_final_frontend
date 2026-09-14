@@ -80,7 +80,7 @@ export default function CreateRiskPage() {
         <div className="bg-[#161922] p-6 rounded-xl border border-white/5 space-y-6">
           <div>
             <h1 className="text-xl font-bold text-white flex items-center gap-2">
-              <ShieldAlert className="text-teal-400" size={22} /> Log New Project / Deal Risk
+              <ShieldAlert className="text-blue-400" size={22} /> Log New Project / Deal Risk
             </h1>
             <p className="text-xs text-gray-400 mt-1">
               Score is auto-calculated ($S = P \times I$) and priority assigned automatically.
@@ -101,7 +101,7 @@ export default function CreateRiskPage() {
                 placeholder="e.g. Critical API integration performance bottleneck"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-teal-500"
+                className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 required
               />
             </div>
@@ -113,7 +113,7 @@ export default function CreateRiskPage() {
                 placeholder="Detailed description of risk exposure, triggers, and impact..."
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-teal-500"
+                className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
               />
             </div>
 
@@ -123,7 +123,7 @@ export default function CreateRiskPage() {
                 <select
                   value={formData.categoryId}
                   onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
-                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-teal-500"
+                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                   required
                 >
                   <option value="">-- Select Category --</option>
@@ -140,7 +140,7 @@ export default function CreateRiskPage() {
                 <select
                   value={formData.probability}
                   onChange={(e) => setFormData({ ...formData, probability: e.target.value })}
-                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-teal-500"
+                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 >
                   <option value="VERY_LOW">Very Low (1)</option>
                   <option value="LOW">Low (2)</option>
@@ -155,7 +155,7 @@ export default function CreateRiskPage() {
                 <select
                   value={formData.impact}
                   onChange={(e) => setFormData({ ...formData, impact: e.target.value })}
-                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-teal-500"
+                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 >
                   <option value="NEGLIGIBLE">Negligible (1)</option>
                   <option value="MINOR">Minor (2)</option>
@@ -172,7 +172,7 @@ export default function CreateRiskPage() {
                 <select
                   value={formData.ownerId}
                   onChange={(e) => setFormData({ ...formData, ownerId: e.target.value })}
-                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-teal-500"
+                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 >
                   <option value="">-- Assign Owner --</option>
                   {users.map((u) => (
@@ -188,7 +188,7 @@ export default function CreateRiskPage() {
                 <select
                   value={formData.projectId}
                   onChange={(e) => setFormData({ ...formData, projectId: e.target.value })}
-                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-teal-500"
+                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 >
                   <option value="">-- Unassigned / General --</option>
                   {projects.map((p) => (
@@ -211,7 +211,7 @@ export default function CreateRiskPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="px-5 py-2 bg-teal-500 hover:bg-teal-600 text-white text-sm font-medium rounded-xl transition-all shadow-lg shadow-teal-500/20 disabled:opacity-50"
+                className="px-5 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded-xl transition-all shadow-lg shadow-blue-500/20 disabled:opacity-50"
               >
                 {loading ? "Logging..." : "Log Risk"}
               </button>

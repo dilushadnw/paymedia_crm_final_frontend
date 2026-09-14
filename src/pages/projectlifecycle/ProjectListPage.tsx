@@ -35,14 +35,14 @@ const ProjectListPage: React.FC = () => {
             <p className="text-sm text-gray-400">Central workspace for project documentation and delivery artifacts.</p>
           </div>
           <PermissionGate anyOf={MODULE_CREATE.projects}>
-          <button onClick={() => navigate("/projects/new")} className="rounded-xl bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white">Create Project</button>
+          <button onClick={() => navigate("/projects/new")} className="rounded-xl bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white">Create Project</button>
           </PermissionGate>
         </div>
-        {message && <div className={`rounded-xl px-4 py-3 text-sm ${message.type === "success" ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>{message.text}</div>}
+        {message && <div className={`rounded-xl px-4 py-3 text-sm ${message.type === "success" ? "bg-blue-500/15 text-blue-300" : "bg-rose-500/15 text-rose-300"}`}>{message.text}</div>}
         <div className="rounded-2xl border border-white/5 bg-[#15171e] p-4">
           <div className="mb-4 flex items-center gap-3">
             <input value={search} onChange={(e) => setSearch(e.target.value)} className="flex-1 rounded-xl border border-white/5 bg-[#0f1117] px-4 py-2 text-sm text-white" placeholder="Search by project name or number" />
-            <button onClick={() => void loadProjects()} className="rounded-xl bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white">Search</button>
+            <button onClick={() => void loadProjects()} className="rounded-xl bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white">Search</button>
           </div>
           {loading ? <div className="py-10 text-center text-gray-400">Loading...</div> : projects.length === 0 ? <div className="py-10 text-center text-gray-400">No projects found.</div> : <div className="space-y-3">{projects.map((project) => <button key={project.id} onClick={() => navigate(`/projects/${project.id}`)} className="flex w-full items-center justify-between rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-left hover:bg-white/5"><div><p className="font-semibold text-white">{project.projectNumber} — {project.projectName}</p><p className="text-sm text-gray-400">{project.organizationName || "—"}</p></div><div className="text-sm text-gray-400">{project.status}</div></button>)}</div>}
         </div>

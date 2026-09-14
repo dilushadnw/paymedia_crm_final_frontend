@@ -44,7 +44,7 @@ const severities: Array<{ label: string; value: "" | NotificationSeverity; icon:
 ];
 
 const severityStyle: Record<NotificationSeverity, string> = {
-  SUCCESS: "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
+  SUCCESS: "border-blue-500/20 bg-blue-500/10 text-blue-300",
   INFO: "border-blue-500/20 bg-blue-500/10 text-blue-300",
   WARNING: "border-amber-500/20 bg-amber-500/10 text-amber-300",
   CRITICAL: "border-rose-500/20 bg-rose-500/10 text-rose-300",
@@ -54,7 +54,7 @@ const categoryStyle: Record<NotificationCategory, string> = {
   FINANCE: "bg-sky-500/10 text-sky-300",
   LEGAL: "bg-violet-500/10 text-violet-300",
   SUPPORT: "bg-amber-500/10 text-amber-300",
-  PROJECT_LIFECYCLE: "bg-emerald-500/10 text-emerald-300",
+  PROJECT_LIFECYCLE: "bg-blue-500/10 text-blue-300",
   SYSTEM: "bg-rose-500/10 text-rose-300",
 };
 
@@ -200,7 +200,7 @@ const NotificationInboxPage = () => {
                     key={item.label}
                     onClick={() => setCategory(item.value)}
                     className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition ${
-                      category === item.value ? "bg-teal-500 text-white" : "text-gray-400 hover:bg-white/5 hover:text-white"
+                      category === item.value ? "bg-blue-500 text-white" : "text-gray-400 hover:bg-white/5 hover:text-white"
                     }`}
                   >
                     {item.label}
@@ -229,7 +229,7 @@ const NotificationInboxPage = () => {
                 })}
               </div>
               <label className="mt-4 flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-gray-300">
-                <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} className="h-4 w-4 accent-teal-500" />
+                <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} className="h-4 w-4 accent-blue-500" />
                 Unread only
               </label>
             </div>
@@ -252,7 +252,7 @@ const NotificationInboxPage = () => {
                   {loading ? (
                     <tr>
                       <td colSpan={6} className="px-5 py-16 text-center">
-                        <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" />
+                        <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
                         <p className="mt-3 text-sm text-gray-500">Loading notifications...</p>
                       </td>
                     </tr>
@@ -271,7 +271,7 @@ const NotificationInboxPage = () => {
                         </td>
                         <td className="max-w-md px-5 py-4">
                           <button onClick={() => handleOpen(notification)} className="text-left">
-                            <p className="font-semibold text-white hover:text-teal-300">{notification.title}</p>
+                            <p className="font-semibold text-white hover:text-blue-300">{notification.title}</p>
                             <p className="mt-1 line-clamp-2 text-sm text-gray-400">{notification.message}</p>
                           </button>
                         </td>
@@ -281,7 +281,7 @@ const NotificationInboxPage = () => {
                           </span>
                         </td>
                         <td className="px-5 py-4">
-                          <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${notification.read ? "bg-slate-500/10 text-slate-300" : "bg-teal-500/10 text-teal-300"}`}>
+                          <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${notification.read ? "bg-slate-500/10 text-slate-300" : "bg-blue-500/10 text-blue-300"}`}>
                             {notification.read ? "Read" : "Unread"}
                           </span>
                         </td>
@@ -330,7 +330,7 @@ const NotificationInboxPage = () => {
                 <span className="text-gray-500">{formatDate(log.createdAt)}</span>
                 <span>{formatCategory(log.category)}</span>
                 <span>{log.description}</span>
-                <span className={log.delivered ? "text-emerald-300" : "text-amber-300"}>{log.deliveryChannel}</span>
+                <span className={log.delivered ? "text-blue-300" : "text-amber-300"}>{log.deliveryChannel}</span>
               </div>
             ))}
           </div>
@@ -343,7 +343,7 @@ const NotificationInboxPage = () => {
 const Metric = ({ icon, label, value, accent = "text-white" }: { icon: React.ReactNode; label: string; value: string; accent?: string }) => (
   <div className="rounded-xl border border-white/10 bg-[#15171e] p-4">
     <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-      <span className="text-teal-400">{icon}</span>
+      <span className="text-blue-400">{icon}</span>
       {label}
     </div>
     <p className={`mt-2 text-2xl font-bold ${accent}`}>{value}</p>

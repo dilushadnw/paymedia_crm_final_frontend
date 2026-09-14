@@ -150,13 +150,13 @@ const CreateAgreementPage: React.FC = () => {
     <DashboardLayout pageTitle={proposalId ? "Convert Proposal to Agreement" : "New Agreement"}>
       <div className="mx-auto max-w-3xl">
         <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#2dd4bf]">New Agreement</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#60a5fa]">New Agreement</p>
           <h1 className="mt-2 text-2xl font-bold text-white">Execute New Agreement</h1>
           <p className="mt-1 text-sm text-gray-400">Register a legal agreement and attach the signed PDF.</p>
         </div>
 
         {proposal && (
-          <div className="mb-5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm text-emerald-200">
+          <div className="mb-5 rounded-xl border border-blue-500/20 bg-blue-500/10 p-4 text-sm text-blue-200">
             Converting won proposal <span className="font-bold">{proposal.proposalCode}</span>
             {proposal.organizationName ? ` for ${proposal.organizationName}` : ""}.
           </div>
@@ -178,7 +178,7 @@ const CreateAgreementPage: React.FC = () => {
                 value={form.agreementTitle}
                 onChange={(event) => setForm({ ...form, agreementTitle: event.target.value })}
                 placeholder="e.g. Master Services Agreement 2026"
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#2563eb]"
               />
             </div>
 
@@ -187,7 +187,7 @@ const CreateAgreementPage: React.FC = () => {
               <select
                 value={form.agreementType}
                 onChange={(event) => setForm({ ...form, agreementType: event.target.value as AgreementType })}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb]"
               >
                 {AGREEMENT_TYPES.map((type) => (
                   <option key={type.value} value={type.value}>{type.label}</option>
@@ -200,7 +200,7 @@ const CreateAgreementPage: React.FC = () => {
               <select
                 value={form.status}
                 onChange={(event) => setForm({ ...form, status: event.target.value as AgreementStatus })}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb]"
               >
                 {AGREEMENT_STATUSES.map((status) => (
                   <option key={status.value} value={status.value}>{status.label}</option>
@@ -221,7 +221,7 @@ const CreateAgreementPage: React.FC = () => {
                   });
                 }}
                 disabled={!!proposalId || !!initialProjectId}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488] disabled:cursor-not-allowed disabled:opacity-70"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <option value="">Select a project</option>
                 {projects.map((project) => (
@@ -253,7 +253,7 @@ const CreateAgreementPage: React.FC = () => {
                 type="date"
                 value={form.effectiveDate}
                 onChange={(event) => setForm({ ...form, effectiveDate: event.target.value })}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb]"
               />
             </div>
 
@@ -263,7 +263,7 @@ const CreateAgreementPage: React.FC = () => {
                 type="date"
                 value={form.expirationDate}
                 onChange={(event) => setForm({ ...form, expirationDate: event.target.value })}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb]"
               />
             </div>
           </div>
@@ -277,7 +277,7 @@ const CreateAgreementPage: React.FC = () => {
               type="checkbox"
               checked={form.autoRenewal}
               onChange={(event) => setForm({ ...form, autoRenewal: event.target.checked })}
-              className="h-5 w-5 accent-[#0d9488]"
+              className="h-5 w-5 accent-[#2563eb]"
             />
           </label>
 
@@ -289,8 +289,8 @@ const CreateAgreementPage: React.FC = () => {
               onDragLeave={() => setDragging(false)}
               onDrop={handleDrop}
               className={`cursor-pointer rounded-2xl border-2 border-dashed p-8 text-center transition ${
-                dragging ? "border-[#0d9488] bg-[#0d9488]/10" : "border-white/10 bg-[#0f1117] hover:border-white/20"
-              } ${file ? "border-[#0d9488]/50 bg-[#0d9488]/5" : ""}`}
+                dragging ? "border-[#2563eb] bg-[#2563eb]/10" : "border-white/10 bg-[#0f1117] hover:border-white/20"
+              } ${file ? "border-[#2563eb]/50 bg-[#2563eb]/5" : ""}`}
             >
               <input
                 ref={inputRef}
@@ -301,7 +301,7 @@ const CreateAgreementPage: React.FC = () => {
               />
               {file ? (
                 <div className="mx-auto flex max-w-md items-center gap-4 text-left">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#0d9488]/10 text-[#2dd4bf]">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#2563eb]/10 text-[#60a5fa]">
                     <FileText size={24} />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -334,7 +334,7 @@ const CreateAgreementPage: React.FC = () => {
               onChange={(event) => setForm({ ...form, amendmentNotes: event.target.value })}
               rows={4}
               placeholder="Required for all modifications..."
-              className="w-full resize-none rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#0d9488]"
+              className="w-full resize-none rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#2563eb]"
             />
           </div>
 
@@ -349,7 +349,7 @@ const CreateAgreementPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0d9488] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-teal-900/20 transition hover:bg-[#0f766e] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#2563eb] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-900/20 transition hover:bg-[#1d4ed8] disabled:opacity-50"
             >
               <CheckCircle2 size={16} />
               {submitting ? "Saving..." : "Save & Execute Contract"}

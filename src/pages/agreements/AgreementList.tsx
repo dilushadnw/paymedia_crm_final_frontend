@@ -19,7 +19,7 @@ const TYPE_LABEL: Record<AgreementType, string> = {
 
 const STATUS_CONFIG: Record<AgreementStatus, { label: string; className: string }> = {
   DRAFT: { label: "Draft", className: "bg-slate-500/10 text-slate-300 border-slate-500/20" },
-  ACTIVE: { label: "Active", className: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20" },
+  ACTIVE: { label: "Active", className: "bg-blue-500/10 text-blue-300 border-blue-500/20" },
   UNDER_LEGAL_REVIEW: { label: "Under Legal Review", className: "bg-amber-500/10 text-amber-300 border-amber-500/20" },
   EXPIRED: { label: "Expired", className: "bg-rose-500/10 text-rose-300 border-rose-500/20" },
   TERMINATED: { label: "Terminated", className: "bg-red-500/10 text-red-300 border-red-500/20" },
@@ -63,7 +63,7 @@ const AgreementList: React.FC = () => {
           </div>
           <button
             onClick={() => navigate("/agreements/new")}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0d9488] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0f766e] transition"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#2563eb] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1d4ed8] transition"
           >
             <Plus size={16} />
             Add Agreement
@@ -77,13 +77,13 @@ const AgreementList: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by client, ID, manager..."
-              className="w-full rounded-xl bg-[#0f1117] border border-white/5 py-3 pl-11 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#0d9488]"
+              className="w-full rounded-xl bg-[#0f1117] border border-white/5 py-3 pl-11 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#2563eb]"
             />
           </div>
           <select
             value={type}
             onChange={(e) => setType(e.target.value)}
-            className="rounded-xl bg-[#0f1117] border border-white/5 px-4 py-3 text-sm text-white focus:outline-none focus:border-[#0d9488]"
+            className="rounded-xl bg-[#0f1117] border border-white/5 px-4 py-3 text-sm text-white focus:outline-none focus:border-[#2563eb]"
           >
             <option value="">Filter by Agreement Type</option>
             {Object.entries(TYPE_LABEL).map(([value, label]) => (
@@ -103,7 +103,7 @@ const AgreementList: React.FC = () => {
 
           {loading ? (
             <div className="flex justify-center py-20">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0d9488] border-t-transparent" />
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2563eb] border-t-transparent" />
             </div>
           ) : agreements.length === 0 ? (
             <div className="flex flex-col items-center py-20 text-center">
@@ -121,7 +121,7 @@ const AgreementList: React.FC = () => {
                   className="grid w-full grid-cols-[1.5fr_1.3fr_.7fr_1fr_.8fr] gap-4 border-b border-white/5 px-6 py-5 text-left hover:bg-white/[0.03] transition last:border-b-0"
                 >
                   <span className="flex items-center gap-3 min-w-0">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0d9488]/10 text-[#0d9488]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2563eb]/10 text-[#2563eb]">
                       <FileCheck2 size={17} />
                     </span>
                     <span className="min-w-0">
@@ -129,7 +129,7 @@ const AgreementList: React.FC = () => {
                       <span className="block truncate text-xs text-gray-400">{agreement.agreementTitle}</span>
                     </span>
                   </span>
-                  <span className="self-center truncate text-sm font-semibold text-[#2dd4bf]">{agreement.organizationName || "-"}</span>
+                  <span className="self-center truncate text-sm font-semibold text-[#60a5fa]">{agreement.organizationName || "-"}</span>
                   <span className="self-center">
                     <span className="rounded-full bg-white/5 px-2.5 py-1 text-xs font-semibold text-gray-300">{TYPE_LABEL[agreement.agreementType]}</span>
                   </span>
