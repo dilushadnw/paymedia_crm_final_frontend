@@ -136,14 +136,14 @@ const CreateProjectPage: React.FC = () => {
 
         {/* Banner when navigated from a Proposal */}
         {isPrefilledFromProposal && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 text-xs text-emerald-300">
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-blue-500/20 bg-blue-500/5 px-4 py-3 text-xs text-blue-300">
             <span className="font-semibold">✓</span>
             Proposal linked — this project will be associated with the winning proposal.
           </div>
         )}
 
         {message && (
-          <div className={`mt-4 rounded-xl px-4 py-3 text-sm ${message.type === "success" ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>
+          <div className={`mt-4 rounded-xl px-4 py-3 text-sm ${message.type === "success" ? "bg-blue-500/15 text-blue-300" : "bg-rose-500/15 text-rose-300"}`}>
             {message.text}
           </div>
         )}
@@ -155,7 +155,7 @@ const CreateProjectPage: React.FC = () => {
             <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">
               Opportunity <span className="text-rose-400">*</span>
               {isPrefilledFromProposal && (
-                <span className="ml-2 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 uppercase tracking-wider">
+                <span className="ml-2 rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-300 uppercase tracking-wider">
                   Pre-filled
                 </span>
               )}
@@ -189,7 +189,7 @@ const CreateProjectPage: React.FC = () => {
           <div>
             <label className="block text-xs font-semibold text-gray-400 mb-1.5 uppercase tracking-wider">
               Organization
-              <span className="ml-2 rounded-full bg-teal-500/10 px-2 py-0.5 text-[10px] font-semibold text-teal-300 uppercase tracking-wider">
+              <span className="ml-2 rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-300 uppercase tracking-wider">
                 Auto-filled
               </span>
             </label>
@@ -314,7 +314,7 @@ const CreateProjectPage: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="rounded-xl bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0d9488]/80 transition disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-xl bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2563eb]/80 transition disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Creating..." : "Create Project"}
             </button>

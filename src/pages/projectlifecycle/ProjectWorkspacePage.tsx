@@ -144,7 +144,7 @@ const ProjectWorkspacePage: React.FC = () => {
           </div>
           <button onClick={() => navigate(`/projects/${id}`)} className="rounded-xl border border-white/10 px-4 py-2 text-sm text-white">Back</button>
         </div>
-        {message && <div className={`rounded-xl px-4 py-3 text-sm ${message.type === "success" ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>{message.text}</div>}
+        {message && <div className={`rounded-xl px-4 py-3 text-sm ${message.type === "success" ? "bg-blue-500/15 text-blue-300" : "bg-rose-500/15 text-rose-300"}`}>{message.text}</div>}
         <div className="rounded-2xl border border-white/5 bg-[#15171e] p-6">
           <h2 className="text-lg font-semibold text-white">Create Document</h2>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -163,7 +163,7 @@ const ProjectWorkspacePage: React.FC = () => {
             </select>
           </div>
           <textarea value={newDocument.description || ""} onChange={(e) => setNewDocument((current) => ({ ...current, description: e.target.value }))} className="mt-3 w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" rows={3} placeholder="Description" />
-          <button onClick={handleCreateDocument} disabled={creatingDocument} className="mt-3 rounded-xl bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">{creatingDocument ? "Creating..." : "Create Document"}</button>
+          <button onClick={handleCreateDocument} disabled={creatingDocument} className="mt-3 rounded-xl bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">{creatingDocument ? "Creating..." : "Create Document"}</button>
         </div>
 
         <div className="rounded-2xl border border-white/5 bg-[#15171e] p-6">
@@ -172,8 +172,8 @@ const ProjectWorkspacePage: React.FC = () => {
           </select>
           <input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} className="mt-4 w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" />
           <div className="mt-4 flex gap-2">
-            <button onClick={handleUpload} disabled={uploading} className="rounded-xl bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">{uploading ? "Uploading..." : "Upload Version"}</button>
-            <button onClick={handleApprove} disabled={actionLoading} className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-300 disabled:cursor-not-allowed disabled:opacity-60">{actionLoading ? "Working..." : "Approve"}</button>
+            <button onClick={handleUpload} disabled={uploading} className="rounded-xl bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">{uploading ? "Uploading..." : "Upload Version"}</button>
+            <button onClick={handleApprove} disabled={actionLoading} className="rounded-xl border border-blue-500/20 bg-blue-500/10 px-4 py-2 text-sm text-blue-300 disabled:cursor-not-allowed disabled:opacity-60">{actionLoading ? "Working..." : "Approve"}</button>
             <button onClick={handleReject} disabled={actionLoading} className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-2 text-sm text-rose-300 disabled:cursor-not-allowed disabled:opacity-60">{actionLoading ? "Working..." : "Reject"}</button>
           </div>
         </div>
@@ -186,7 +186,7 @@ const ProjectWorkspacePage: React.FC = () => {
         <div className="rounded-2xl border border-white/5 bg-[#15171e] p-6">
           <h2 className="text-lg font-semibold text-white">Comments</h2>
           <textarea value={commentText} onChange={(e) => setCommentText(e.target.value)} className="mt-4 w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" rows={3} placeholder="Add a comment" />
-          <button onClick={handleCommentSubmit} disabled={commentLoading} className="mt-3 rounded-xl bg-[#0d9488] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">{commentLoading ? "Adding..." : "Add Comment"}</button>
+          <button onClick={handleCommentSubmit} disabled={commentLoading} className="mt-3 rounded-xl bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">{commentLoading ? "Adding..." : "Add Comment"}</button>
           <div className="mt-4 space-y-2">{comments.length === 0 ? <p className="text-sm text-gray-400">No comments yet.</p> : comments.map((comment) => <div key={comment.id} className="rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-gray-300">{comment.comment}</div>)}</div>
         </div>
       </div>

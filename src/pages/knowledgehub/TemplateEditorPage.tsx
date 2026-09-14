@@ -88,8 +88,8 @@ export default function TemplateEditorPage() {
 <p>PayMedia shall provide professional services as detailed in the Statement of Work attached hereto. The initial project phase is estimated to have a total budget of <strong>{{PROJECT_BUDGET}}</strong>. Any modifications to the scope must be documented in a Change Order signed by both parties.</p>
 <h3>2. Deliverables & Deadlines</h3>
 <p>The parties agree that all deliverables specified in Exhibit A must be completed and delivered no later than <strong>{{PROJECT_END_DATE}}</strong>. Failure to meet this timeline may result in a <strong>{{LATE_FEE}}</strong> reduction in total fees as outlined in the Service Level Agreement.</p>
-<div style="padding: 12px; border: 1px dashed #14b8a6; border-radius: 8px; background: rgba(20, 184, 166, 0.05); margin: 16px 0;">
-  <p style="color: #14b8a6; font-size: 13px;">[ Drag or click dynamic tokens from the right panel to customize clauses ]</p>
+<div style="padding: 12px; border: 1px dashed #3b82f6; border-radius: 8px; background: rgba(59, 130, 246, 0.05); margin: 16px 0;">
+  <p style="color: #3b82f6; font-size: 13px;">[ Drag or click dynamic tokens from the right panel to customize clauses ]</p>
 </div>
 <p style="margin-top: 40px;"><strong>PayMedia Authorized:</strong> ______________________ &nbsp;&nbsp;&nbsp;&nbsp; <strong>Client Authorized:</strong> ______________________</p>
         `.trim());
@@ -196,7 +196,7 @@ export default function TemplateEditorPage() {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="bg-transparent text-lg font-bold text-white border-b border-transparent hover:border-white/20 focus:border-teal-500 focus:outline-none px-1 py-0.5"
+                  className="bg-transparent text-lg font-bold text-white border-b border-transparent hover:border-white/20 focus:border-blue-500 focus:outline-none px-1 py-0.5"
                 />
                 <span className="flex items-center gap-1.5 text-xs text-amber-400 font-medium">
                   <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Unsaved Changes
@@ -225,7 +225,7 @@ export default function TemplateEditorPage() {
             <button
               onClick={handlePublish}
               disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-xs font-semibold text-white shadow-lg shadow-teal-500/20 transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-blue-500 hover:from-blue-600 hover:to-blue-600 text-xs font-semibold text-white shadow-lg shadow-blue-500/20 transition-all disabled:opacity-50"
             >
               <Send size={14} /> Publish Template
             </button>
@@ -303,11 +303,11 @@ export default function TemplateEditorPage() {
               <div className="mt-3 p-3 rounded-xl bg-[#13151f] border border-white/10 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   {validation.valid ? (
-                    <CheckCircle2 size={16} className="text-emerald-400" />
+                    <CheckCircle2 size={16} className="text-blue-400" />
                   ) : (
                     <AlertCircle size={16} className="text-rose-400" />
                   )}
-                  <span className={validation.valid ? "text-emerald-400 font-medium" : "text-rose-400 font-medium"}>
+                  <span className={validation.valid ? "text-blue-400 font-medium" : "text-rose-400 font-medium"}>
                     {validation.valid
                       ? `Token Validation Passed (${validation.validTokensFound.length} valid tokens detected)`
                       : `Unknown CRM tokens detected: ${validation.unknownTokensFound.join(", ")}`}
@@ -316,7 +316,7 @@ export default function TemplateEditorPage() {
 
                 <button
                   onClick={() => navigate(`/knowledge-hub/generate?templateId=${id}`)}
-                  className="text-teal-400 hover:underline flex items-center gap-1 font-semibold"
+                  className="text-blue-400 hover:underline flex items-center gap-1 font-semibold"
                 >
                   Test Auto-Population <Sparkles size={12} />
                 </button>
@@ -328,9 +328,9 @@ export default function TemplateEditorPage() {
           <div className="w-80 bg-[#13151f] border-l border-white/10 p-5 flex flex-col overflow-hidden">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Sparkles size={14} className="text-teal-400" /> CRM Dynamic Tokens
+                <Sparkles size={14} className="text-blue-400" /> CRM Dynamic Tokens
               </h3>
-              <span className="text-[10px] text-teal-400 font-semibold px-2 py-0.5 bg-teal-500/10 rounded-full border border-teal-500/20">
+              <span className="text-[10px] text-blue-400 font-semibold px-2 py-0.5 bg-blue-500/10 rounded-full border border-blue-500/20">
                 AUTO-SYNC
               </span>
             </div>
@@ -347,7 +347,7 @@ export default function TemplateEditorPage() {
                 value={tokenSearch}
                 onChange={(e) => setTokenSearch(e.target.value)}
                 placeholder="Search variables..."
-                className="w-full bg-[#161922] border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-teal-500/50"
+                className="w-full bg-[#161922] border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50"
               />
             </div>
 
@@ -365,8 +365,8 @@ export default function TemplateEditorPage() {
                       className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-gray-200 hover:bg-white/5 transition-colors"
                     >
                       <span className="flex items-center gap-2">
-                        {catName === "Client Metadata" && <Building2 size={13} className="text-teal-400" />}
-                        {catName === "Financial Variables" && <DollarSign size={13} className="text-emerald-400" />}
+                        {catName === "Client Metadata" && <Building2 size={13} className="text-blue-400" />}
+                        {catName === "Financial Variables" && <DollarSign size={13} className="text-blue-400" />}
                         {catName === "Project Timelines" && <Calendar size={13} className="text-blue-400" />}
                         {catName}
                       </span>
@@ -379,15 +379,15 @@ export default function TemplateEditorPage() {
                           <div
                             key={tok.key}
                             onClick={() => insertToken(tok.key)}
-                            className="p-2 rounded-lg bg-white/5 hover:bg-teal-500/10 border border-white/5 hover:border-teal-500/30 cursor-pointer flex items-center justify-between transition-all group"
+                            className="p-2 rounded-lg bg-white/5 hover:bg-blue-500/10 border border-white/5 hover:border-blue-500/30 cursor-pointer flex items-center justify-between transition-all group"
                           >
                             <div>
-                              <p className="text-xs font-semibold text-gray-200 group-hover:text-teal-400 transition-colors">
+                              <p className="text-xs font-semibold text-gray-200 group-hover:text-blue-400 transition-colors">
                                 {tok.displayName}
                               </p>
                               <p className="text-[10px] font-mono text-gray-500 mt-0.5">{tok.key}</p>
                             </div>
-                            <span className="text-[10px] text-gray-500 group-hover:text-teal-400 font-medium">Insert</span>
+                            <span className="text-[10px] text-gray-500 group-hover:text-blue-400 font-medium">Insert</span>
                           </div>
                         ))}
                       </div>
@@ -400,8 +400,8 @@ export default function TemplateEditorPage() {
             {/* Footer sync indicator */}
             <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-gray-500">
               <span>Last auto-saved 2 mins ago</span>
-              <span className="text-emerald-400 flex items-center gap-1 font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Live Sync
+              <span className="text-blue-400 flex items-center gap-1 font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-ping"></span> Live Sync
               </span>
             </div>
           </div>

@@ -60,7 +60,7 @@ const STATUS_CONFIG: Record<
   },
   PAID: {
     label: "Paid",
-    cls: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
+    cls: "bg-blue-500/10 text-blue-400 border border-blue-500/20",
     icon: <CheckCircle2 size={11} />,
   },
   OVERDUE: {
@@ -162,7 +162,7 @@ const InvoiceModal: React.FC<InvoiceModalProps> = ({ milestone, currency, onClos
               value={form.invoiceNumber}
               onChange={(e) => setForm((f) => ({ ...f, invoiceNumber: e.target.value }))}
               placeholder="e.g. INV-2026-001"
-              className="w-full rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:border-teal-500/50 focus:outline-none focus:ring-1 focus:ring-teal-500/30"
+              className="w-full rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/30"
             />
           </div>
 
@@ -175,7 +175,7 @@ const InvoiceModal: React.FC<InvoiceModalProps> = ({ milestone, currency, onClos
               step={0.01}
               value={form.invoiceAmount}
               onChange={(e) => setForm((f) => ({ ...f, invoiceAmount: e.target.value }))}
-              className="w-full rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:border-teal-500/50 focus:outline-none focus:ring-1 focus:ring-teal-500/30"
+              className="w-full rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/30"
             />
           </div>
 
@@ -186,7 +186,7 @@ const InvoiceModal: React.FC<InvoiceModalProps> = ({ milestone, currency, onClos
               type="date"
               value={form.invoiceDate}
               onChange={(e) => setForm((f) => ({ ...f, invoiceDate: e.target.value }))}
-              className="w-full rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:border-teal-500/50 focus:outline-none focus:ring-1 focus:ring-teal-500/30 [color-scheme:dark]"
+              className="w-full rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/30 [color-scheme:dark]"
             />
           </div>
 
@@ -203,11 +203,11 @@ const InvoiceModal: React.FC<InvoiceModalProps> = ({ milestone, currency, onClos
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="flex w-full items-center gap-3 rounded-xl border border-dashed border-white/10 bg-[#0f1117] px-4 py-3 text-sm text-gray-400 transition hover:border-teal-500/40 hover:text-teal-400"
+              className="flex w-full items-center gap-3 rounded-xl border border-dashed border-white/10 bg-[#0f1117] px-4 py-3 text-sm text-gray-400 transition hover:border-blue-500/40 hover:text-blue-400"
             >
               <Upload size={16} />
               {file ? (
-                <span className="text-teal-400 truncate max-w-xs">{file.name}</span>
+                <span className="text-blue-400 truncate max-w-xs">{file.name}</span>
               ) : (
                 "Click to select PDF file"
               )}
@@ -225,7 +225,7 @@ const InvoiceModal: React.FC<InvoiceModalProps> = ({ milestone, currency, onClos
             <button
               type="submit"
               disabled={uploading}
-              className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-teal-600 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:opacity-60"
+              className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
             >
               {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
               {uploading ? "Uploading…" : "Upload Invoice"}
@@ -304,7 +304,7 @@ const AddMilestoneModal: React.FC<AddMilestoneModalProps> = ({ projectId, curren
               value={form.milestoneName}
               onChange={(e) => setForm((f) => ({ ...f, milestoneName: e.target.value }))}
               placeholder="e.g. Phase 1 Payment"
-              className="w-full rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:border-teal-500/50 focus:outline-none focus:ring-1 focus:ring-teal-500/30"
+              className="w-full rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/30"
             />
           </div>
 
@@ -317,7 +317,7 @@ const AddMilestoneModal: React.FC<AddMilestoneModalProps> = ({ projectId, curren
               <select
                 value={form.deliverableName ?? ""}
                 onChange={(e) => setForm((f) => ({ ...f, deliverableName: e.target.value }))}
-                className="w-full appearance-none rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white focus:border-teal-500/50 focus:outline-none focus:ring-1 focus:ring-teal-500/30"
+                className="w-full appearance-none rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/30"
               >
                 <option value="">— Select deliverable —</option>
                 {DELIVERABLE_OPTIONS.map((d) => (
@@ -344,7 +344,7 @@ const AddMilestoneModal: React.FC<AddMilestoneModalProps> = ({ projectId, curren
                 value={form.amount || ""}
                 onChange={(e) => setForm((f) => ({ ...f, amount: parseFloat(e.target.value) || 0 }))}
                 placeholder="0.00"
-                className="w-full rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:border-teal-500/50 focus:outline-none focus:ring-1 focus:ring-teal-500/30"
+                className="w-full rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/30"
               />
             </div>
             <div>
@@ -353,7 +353,7 @@ const AddMilestoneModal: React.FC<AddMilestoneModalProps> = ({ projectId, curren
                 type="date"
                 value={form.dueDate ?? ""}
                 onChange={(e) => setForm((f) => ({ ...f, dueDate: e.target.value }))}
-                className="w-full rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:border-teal-500/50 focus:outline-none focus:ring-1 focus:ring-teal-500/30 [color-scheme:dark]"
+                className="w-full rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/30 [color-scheme:dark]"
               />
             </div>
           </div>
@@ -366,7 +366,7 @@ const AddMilestoneModal: React.FC<AddMilestoneModalProps> = ({ projectId, curren
               onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
               rows={2}
               placeholder="Optional notes…"
-              className="w-full resize-none rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:border-teal-500/50 focus:outline-none focus:ring-1 focus:ring-teal-500/30"
+              className="w-full resize-none rounded-xl border border-white/10 bg-[#0f1117] px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/30"
             />
           </div>
 
@@ -381,7 +381,7 @@ const AddMilestoneModal: React.FC<AddMilestoneModalProps> = ({ projectId, curren
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-teal-600 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:opacity-60"
+              className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
             >
               {saving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
               {saving ? "Creating…" : "Add Milestone"}
@@ -565,7 +565,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
           <p className="text-gray-400">{error ?? "Project not found."}</p>
           <button
             onClick={() => navigate("/payment-tracking")}
-            className="mt-4 text-sm text-teal-400 hover:underline"
+            className="mt-4 text-sm text-blue-400 hover:underline"
           >
             ← Back to Payment Tracking
           </button>
@@ -612,7 +612,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
             <span
               className={`rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider ${
                 project.status === "ACTIVE"
-                  ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+                  ? "border-blue-500/20 bg-blue-500/10 text-blue-400"
                   : "border-gray-500/20 bg-gray-500/10 text-gray-400"
               }`}
             >
@@ -632,7 +632,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
             {/* Purchase Order (cross-reference) */}
             <div>
               <p className="text-[10px] uppercase tracking-wider text-gray-600">PO Reference</p>
-              <p className="text-sm font-medium text-teal-300 mt-0.5">
+              <p className="text-sm font-medium text-blue-300 mt-0.5">
                 {project.purchaseOrderNumber ?? "—"}
               </p>
             </div>
@@ -662,11 +662,11 @@ const ProjectPaymentDetailPage: React.FC = () => {
             </div>
             <div className="text-center border-x border-white/5">
               <p className="text-xs text-gray-500">Total Invoiced</p>
-              <p className="text-lg font-bold text-teal-300 mt-0.5">{fmt(totalInvoiced, projectCurrency)}</p>
+              <p className="text-lg font-bold text-blue-300 mt-0.5">{fmt(totalInvoiced, projectCurrency)}</p>
             </div>
             <div className="text-center">
               <p className="text-xs text-gray-500">Overdue Items</p>
-              <p className={`text-lg font-bold mt-0.5 ${overdueMs.length > 0 ? "text-rose-400" : "text-emerald-400"}`}>
+              <p className={`text-lg font-bold mt-0.5 ${overdueMs.length > 0 ? "text-rose-400" : "text-blue-400"}`}>
                 {overdueMs.length}
               </p>
             </div>
@@ -685,7 +685,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
             </div>
             <button
               onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700"
+              className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
             >
               <Plus size={14} />
               Add Payment Milestone
@@ -770,7 +770,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
                       <td className="px-5 py-4">
                         {m.invoiceNumber ? (
                           <div className="space-y-0.5">
-                            <p className="text-xs font-semibold text-teal-300">{m.invoiceNumber}</p>
+                            <p className="text-xs font-semibold text-blue-300">{m.invoiceNumber}</p>
                             <p className="text-xs text-gray-500">
                               {m.invoiceDate
                                 ? new Date(m.invoiceDate).toLocaleDateString("en-GB", {
@@ -784,7 +784,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
                             {m.invoiceFileName && (
                               <button
                                 onClick={() => void handleViewInvoice(m.id)}
-                                className="block text-[10px] text-gray-400 hover:text-teal-400 hover:underline truncate max-w-[140px] text-left mt-0.5"
+                                className="block text-[10px] text-gray-400 hover:text-blue-400 hover:underline truncate max-w-[140px] text-left mt-0.5"
                                 title="View/Download Invoice PDF"
                               >
                                 📎 {m.invoiceFileName}
@@ -792,7 +792,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
                             )}
                             <button
                               onClick={() => setInvoiceTarget(m)}
-                              className="text-[10px] text-teal-500 hover:underline block mt-0.5"
+                              className="text-[10px] text-blue-500 hover:underline block mt-0.5"
                             >
                               Replace
                             </button>
@@ -800,7 +800,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
                         ) : (
                           <button
                             onClick={() => setInvoiceTarget(m)}
-                            className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-gray-300 transition hover:border-teal-500/40 hover:text-teal-400"
+                            className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-gray-300 transition hover:border-blue-500/40 hover:text-blue-400"
                           >
                             <Upload size={12} />
                             Upload Invoice
@@ -834,7 +834,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
                       No payment milestones yet.{" "}
                       <button
                         onClick={() => setShowAddModal(true)}
-                        className="text-teal-400 hover:underline"
+                        className="text-blue-400 hover:underline"
                       >
                         Add the first one.
                       </button>
@@ -852,7 +852,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
                     </td>
                     <td className="px-5 py-3 text-right font-bold text-white">{fmt(totalValue, projectCurrency)}</td>
                     <td colSpan={2} />
-                    <td className="px-5 py-3 text-xs text-teal-300 font-semibold">
+                    <td className="px-5 py-3 text-xs text-blue-300 font-semibold">
                       Invoiced: {fmt(totalInvoiced, projectCurrency)}
                     </td>
                     <td />

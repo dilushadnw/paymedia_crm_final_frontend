@@ -79,7 +79,7 @@ const ContactDetails: React.FC = () => {
 
         {loading ? (
           <div className="bg-[#15171e] border border-white/5 rounded-3xl p-16 text-center">
-            <div className="inline-block h-7 w-7 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
+            <div className="inline-block h-7 w-7 animate-spin rounded-full border-2 border-solid border-blue-500 border-r-transparent" />
             <p className="mt-3 text-sm text-gray-500">Loading contact...</p>
           </div>
         ) : contact ? (
@@ -87,17 +87,17 @@ const ContactDetails: React.FC = () => {
             <section className="bg-[#15171e] border border-white/5 rounded-3xl p-6 shadow-xl mb-6">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div className="flex items-start gap-4">
-                  <div className="h-16 w-16 rounded-2xl bg-teal-500/15 text-teal-300 flex items-center justify-center font-bold text-lg shrink-0">
+                  <div className="h-16 w-16 rounded-2xl bg-blue-500/15 text-blue-300 flex items-center justify-center font-bold text-lg shrink-0">
                     {initials(contact.fullName)}
                   </div>
                   <div>
                     <h1 className="text-3xl font-bold text-white">{contact.fullName}</h1>
                     <p className="text-gray-400 mt-1">
-                      {contact.jobTitle || "Contact"} at <span className="text-teal-300">{contact.organizationName}</span>
+                      {contact.jobTitle || "Contact"} at <span className="text-blue-300">{contact.organizationName}</span>
                     </p>
                     <div className="flex flex-wrap gap-2 mt-4">
                       {contact.roleTags.map((tag) => (
-                        <span key={tag} className="px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-300 text-xs font-semibold">
+                        <span key={tag} className="px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-300 text-xs font-semibold">
                           {tag}
                         </span>
                       ))}
@@ -113,7 +113,7 @@ const ContactDetails: React.FC = () => {
                     <Trash2 size={16} />
                     {deleting ? "Deleting..." : "Delete"}
                   </button>
-                  <button onClick={() => navigate(`/contacts/${contact.id}/history`)} className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white transition font-semibold">
+                  <button onClick={() => navigate(`/contacts/${contact.id}/history`)} className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition font-semibold">
                     <Clock size={16} />
                     View History
                   </button>

@@ -30,7 +30,7 @@ const PAGE_SIZE = 8;
 
 const priorityStyle: Record<TicketPriority, string> = {
   LOW: "bg-slate-500/10 text-slate-300 border-slate-500/20",
-  MEDIUM: "bg-teal-500/10 text-teal-300 border-teal-500/20",
+  MEDIUM: "bg-blue-500/10 text-blue-300 border-blue-500/20",
   HIGH: "bg-amber-500/10 text-amber-300 border-amber-500/20",
   CRITICAL: "bg-rose-500/10 text-rose-300 border-rose-500/20",
 };
@@ -39,7 +39,7 @@ const statusStyle: Record<TicketStatus, string> = {
   OPEN: "bg-blue-500/10 text-blue-300 border-blue-500/20",
   IN_PROGRESS: "bg-amber-500/10 text-amber-300 border-amber-500/20",
   WAITING_CLIENT: "bg-violet-500/10 text-violet-300 border-violet-500/20",
-  RESOLVED: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
+  RESOLVED: "bg-blue-500/10 text-blue-300 border-blue-500/20",
   CLOSED: "bg-slate-500/10 text-slate-300 border-slate-500/20",
 };
 
@@ -141,7 +141,7 @@ const SupportTicketDashboard: React.FC = () => {
   const summaryCards = useMemo(() => [
     { label: "Open Tickets", value: stats.openTickets, icon: Ticket, accent: "text-blue-300" },
     { label: "In Progress", value: stats.inProgress, icon: Clock3, accent: "text-amber-300" },
-    { label: "Resolved", value: stats.resolved, icon: CheckCircle2, accent: "text-emerald-300" },
+    { label: "Resolved", value: stats.resolved, icon: CheckCircle2, accent: "text-blue-300" },
     { label: "SLA Breached", value: stats.slaBreached, icon: AlertTriangle, accent: "text-rose-300" },
   ], [stats]);
 
@@ -156,7 +156,7 @@ const SupportTicketDashboard: React.FC = () => {
           </div>
           <button
             onClick={() => navigate("/support-tickets/new")}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0d9488] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0f766e]"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563eb] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8]"
           >
             <Plus size={16} />
             Raise New Support Ticket
@@ -191,13 +191,13 @@ const SupportTicketDashboard: React.FC = () => {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search tickets..."
-                  className="w-full rounded-xl border border-white/5 bg-[#0f1117] py-2.5 pl-9 pr-3 text-sm text-white outline-none transition focus:border-teal-500 sm:w-64"
+                  className="w-full rounded-xl border border-white/5 bg-[#0f1117] py-2.5 pl-9 pr-3 text-sm text-white outline-none transition focus:border-blue-500 sm:w-64"
                 />
               </div>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="rounded-xl border border-white/5 bg-[#0f1117] px-3 py-2.5 text-sm text-white outline-none focus:border-teal-500"
+                className="rounded-xl border border-white/5 bg-[#0f1117] px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500"
               >
                 <option value="">All Priorities</option>
                 <option value="CRITICAL">Critical</option>
@@ -208,7 +208,7 @@ const SupportTicketDashboard: React.FC = () => {
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="rounded-xl border border-white/5 bg-[#0f1117] px-3 py-2.5 text-sm text-white outline-none focus:border-teal-500"
+                className="rounded-xl border border-white/5 bg-[#0f1117] px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500"
               >
                 <option value="">All Statuses</option>
                 <option value="OPEN">Open</option>
@@ -255,7 +255,7 @@ const SupportTicketDashboard: React.FC = () => {
                 {loading ? (
                   <tr>
                     <td colSpan={7} className="px-5 py-16 text-center">
-                      <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" />
+                      <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
                       <p className="mt-3 text-sm text-gray-500">Loading tickets...</p>
                     </td>
                   </tr>
@@ -270,12 +270,12 @@ const SupportTicketDashboard: React.FC = () => {
                       className={`${ticket.priority === "CRITICAL" || ticket.priority === "HIGH" ? "bg-rose-500/[0.025]" : ""} hover:bg-white/[0.03]`}
                     >
                       <td className="px-5 py-4">
-                        <button onClick={() => navigate(`/support-tickets/${ticket.id}`)} className="font-bold text-white hover:text-teal-300">
+                        <button onClick={() => navigate(`/support-tickets/${ticket.id}`)} className="font-bold text-white hover:text-blue-300">
                           {ticket.ticketReference}
                         </button>
                         {ticket.slaBreached && <p className="mt-1 text-[11px] font-semibold text-rose-300">SLA breached</p>}
                       </td>
-                      <td className="px-5 py-4 text-sm font-semibold text-teal-300">{ticket.organizationName}</td>
+                      <td className="px-5 py-4 text-sm font-semibold text-blue-300">{ticket.organizationName}</td>
                       <td className="max-w-xs truncate px-5 py-4 text-sm text-gray-300">{ticket.subject}</td>
                       <td className="px-5 py-4">
                         <span className={`rounded-full border px-2.5 py-1 text-xs font-bold ${priorityStyle[ticket.priority]}`}>
@@ -286,7 +286,7 @@ const SupportTicketDashboard: React.FC = () => {
                         <select
                           value={ticket.assignedEngineerId || ""}
                           onChange={(e) => quickAssign(ticket.id, e.target.value)}
-                          className="max-w-44 rounded-lg border border-white/5 bg-[#0f1117] px-3 py-2 text-xs text-white outline-none focus:border-teal-500"
+                          className="max-w-44 rounded-lg border border-white/5 bg-[#0f1117] px-3 py-2 text-xs text-white outline-none focus:border-blue-500"
                         >
                           <option value="">Unassigned</option>
                           {engineers.map((engineer) => (
@@ -319,7 +319,7 @@ const SupportTicketDashboard: React.FC = () => {
                           {ticket.status !== "RESOLVED" && ticket.status !== "CLOSED" && (
                             <button
                               onClick={() => quickStatus(ticket.id, "RESOLVED")}
-                              className="rounded-lg border border-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/10"
+                              className="rounded-lg border border-blue-500/20 px-3 py-2 text-xs font-semibold text-blue-300 transition hover:bg-blue-500/10"
                             >
                               Resolve
                             </button>

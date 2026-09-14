@@ -72,7 +72,7 @@ export default function GeneratedDocumentsPage() {
 
             <button
               onClick={() => navigate("/knowledge-hub/generate")}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white text-sm font-semibold shadow-lg shadow-teal-500/20 transition-all"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-500 hover:from-blue-600 hover:to-blue-600 text-white text-sm font-semibold shadow-lg shadow-blue-500/20 transition-all"
             >
               <Plus size={16} /> Generate New Document
             </button>
@@ -86,7 +86,7 @@ export default function GeneratedDocumentsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search document number, title, or client..."
-              className="w-full bg-[#13151f] border border-white/10 rounded-2xl pl-11 pr-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-teal-500/50"
+              className="w-full bg-[#13151f] border border-white/10 rounded-2xl pl-11 pr-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50"
             />
           </div>
 
@@ -121,7 +121,7 @@ export default function GeneratedDocumentsPage() {
                   <tbody className="divide-y divide-white/5 text-xs text-gray-300">
                     {filtered.map((doc) => (
                       <tr key={doc.id} className="hover:bg-white/[0.02] transition-colors">
-                        <td className="py-4 px-6 font-mono font-bold text-teal-400">{doc.documentNumber}</td>
+                        <td className="py-4 px-6 font-mono font-bold text-blue-400">{doc.documentNumber}</td>
                         <td className="py-4 px-6">
                           <p className="font-semibold text-white">{doc.title}</p>
                           <p className="text-[10px] text-gray-500">{doc.templateName}</p>
@@ -131,7 +131,7 @@ export default function GeneratedDocumentsPage() {
                           {doc.projectName !== "N/A" && <p className="text-[10px] text-gray-500">{doc.projectName}</p>}
                         </td>
                         <td className="py-4 px-6">
-                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-semibold">
+                          <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-[10px] font-semibold">
                             {doc.status}
                           </span>
                         </td>
@@ -151,7 +151,7 @@ export default function GeneratedDocumentsPage() {
                             <a
                               href={`/api/v1/document-generation/documents/${doc.id}/download`}
                               download={`${doc.documentNumber}.html`}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/30 text-teal-400 font-semibold text-xs transition-all"
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-blue-400 font-semibold text-xs transition-all"
                             >
                               <Download size={12} /> Download
                             </a>
@@ -195,7 +195,7 @@ export default function GeneratedDocumentsPage() {
               <a
                 href={`/api/v1/document-generation/documents/${selectedDoc.id}/download`}
                 download={`${selectedDoc.documentNumber}.html`}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-600 text-xs font-bold text-white shadow-lg shadow-teal-500/20"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 text-xs font-bold text-white shadow-lg shadow-blue-500/20"
               >
                 <Download size={14} /> Download Document File
               </a>

@@ -72,7 +72,7 @@ export default function CreateResourcePage() {
         <div className="bg-[#161922] p-6 rounded-xl border border-white/5 space-y-6">
           <div>
             <h1 className="text-xl font-bold text-white flex items-center gap-2">
-              <UserCheck className="text-teal-400" size={22} /> Register Employee Resource
+              <UserCheck className="text-blue-400" size={22} /> Register Employee Resource
             </h1>
             <p className="text-xs text-gray-400 mt-1">Create a new resource profile for PSA staffing & billing.</p>
           </div>
@@ -89,7 +89,7 @@ export default function CreateResourcePage() {
               <select
                 value={formData.userId}
                 onChange={(e) => setFormData({ ...formData, userId: e.target.value })}
-                className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-teal-500"
+                className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 required
               >
                 <option value="">-- Select User --</option>
@@ -107,7 +107,7 @@ export default function CreateResourcePage() {
                 <select
                   value={formData.employmentType}
                   onChange={(e) => setFormData({ ...formData, employmentType: e.target.value })}
-                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-teal-500"
+                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 >
                   <option value="FULL_TIME">Full Time</option>
                   <option value="PART_TIME">Part Time</option>
@@ -122,7 +122,7 @@ export default function CreateResourcePage() {
                   type="number"
                   value={formData.weeklyCapacityHours}
                   onChange={(e) => setFormData({ ...formData, weeklyCapacityHours: Number(e.target.value) })}
-                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-teal-500"
+                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 />
               </div>
             </div>
@@ -134,7 +134,7 @@ export default function CreateResourcePage() {
                   type="number"
                   value={formData.costRate}
                   onChange={(e) => setFormData({ ...formData, costRate: Number(e.target.value) })}
-                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-teal-500"
+                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 />
               </div>
 
@@ -144,7 +144,7 @@ export default function CreateResourcePage() {
                   type="number"
                   value={formData.billingRate}
                   onChange={(e) => setFormData({ ...formData, billingRate: Number(e.target.value) })}
-                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-teal-500"
+                  className="w-full bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 />
               </div>
             </div>
@@ -160,7 +160,7 @@ export default function CreateResourcePage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="px-5 py-2 bg-teal-500 hover:bg-teal-600 text-white text-sm font-medium rounded-xl transition-all shadow-lg shadow-teal-500/20 disabled:opacity-50"
+                className="px-5 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded-xl transition-all shadow-lg shadow-blue-500/20 disabled:opacity-50"
               >
                 {loading ? "Creating..." : "Save Profile"}
               </button>

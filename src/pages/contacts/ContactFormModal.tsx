@@ -115,7 +115,7 @@ const ContactFormModal: React.FC<ContactFormModalProps> = ({
                   onClick={() => toggleRole(role)}
                   className={`px-3 py-2 rounded-xl text-sm font-semibold border transition ${
                     contactForm.roleTags.includes(role)
-                      ? "bg-teal-500/15 text-teal-300 border-teal-500/30"
+                      ? "bg-blue-500/15 text-blue-300 border-blue-500/30"
                       : "bg-white/5 text-gray-400 border-white/10 hover:text-white"
                   }`}
                 >
@@ -130,7 +130,7 @@ const ContactFormModal: React.FC<ContactFormModalProps> = ({
           <button type="button" onClick={onClose} className="px-5 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition font-semibold">
             Cancel
           </button>
-          <button type="submit" disabled={saving} className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white transition font-semibold disabled:opacity-50">
+          <button type="submit" disabled={saving} className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition font-semibold disabled:opacity-50">
             <Save size={16} />
             {saving ? "Saving..." : "Save Contact"}
           </button>
@@ -148,6 +148,6 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 );
 
 const inputClass = () =>
-  "w-full px-4 py-3 bg-[#1e2028] border border-white/5 rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all";
+  "w-full px-4 py-3 bg-[#1e2028] border border-white/5 rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all";
 
 export default ContactFormModal;

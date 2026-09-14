@@ -20,7 +20,7 @@ const Section: React.FC<{
 }> = ({ icon, label, children }) => (
   <div className="bg-[#15171e] border border-white/5 rounded-2xl overflow-hidden">
     <div className="flex items-center gap-2 px-6 py-4 border-b border-white/5 bg-white/[0.01]">
-      <span className="text-teal-400">{icon}</span>
+      <span className="text-blue-400">{icon}</span>
       <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{label}</span>
     </div>
     <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -49,7 +49,7 @@ const Field: React.FC<{
 );
 
 const inputCls =
-  "w-full px-4 py-3 bg-[#1e2028] border border-white/8 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-sm text-white placeholder-gray-600";
+  "w-full px-4 py-3 bg-[#1e2028] border border-white/8 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-white placeholder-gray-600";
 
 const selectCls = inputCls + " appearance-none cursor-pointer";
 
@@ -249,7 +249,7 @@ const LeadCreate: React.FC = () => {
           {/* ── QUALIFICATION & VALUE ─────────────────────────────────── */}
           <div className="bg-[#15171e] border border-white/5 rounded-2xl overflow-hidden">
             <div className="flex items-center gap-2 px-6 py-4 border-b border-white/5 bg-white/[0.01]">
-              <span className="text-teal-400"><Star size={15} /></span>
+              <span className="text-blue-400"><Star size={15} /></span>
               <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Qualification &amp; Value</span>
             </div>
             <div className="p-6 space-y-5">
@@ -328,7 +328,7 @@ const LeadCreate: React.FC = () => {
               type="submit"
               id="lead-save-btn"
               disabled={submitting}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-teal-600 hover:bg-teal-500 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-lg shadow-teal-600/20"
+              className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-lg shadow-blue-600/20"
             >
               <Save size={16} />
               {submitting ? "Saving..." : "Save Lead"}

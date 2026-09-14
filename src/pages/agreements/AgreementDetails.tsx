@@ -25,7 +25,7 @@ const TYPE_LABEL: Record<AgreementType, string> = {
 
 const STATUS_CONFIG: Record<AgreementStatus, { label: string; className: string }> = {
   DRAFT: { label: "Draft", className: "bg-slate-500/10 text-slate-300 border-slate-500/20" },
-  ACTIVE: { label: "Active / Executed", className: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20" },
+  ACTIVE: { label: "Active / Executed", className: "bg-blue-500/10 text-blue-300 border-blue-500/20" },
   UNDER_LEGAL_REVIEW: { label: "Under Legal Review", className: "bg-amber-500/10 text-amber-300 border-amber-500/20" },
   EXPIRED: { label: "Expired", className: "bg-rose-500/10 text-rose-300 border-rose-500/20" },
   TERMINATED: { label: "Terminated", className: "bg-red-500/10 text-red-300 border-red-500/20" },
@@ -196,10 +196,10 @@ const AgreementDetails: React.FC = () => {
       const updated = await uploadAgreementVersion(agreement.id, file);
       setAgreement(updated);
       showToast("New version uploaded successfully.", "success");
-      
+
       const historyList = await getAgreementVersions(agreement.id);
       setVersions(historyList);
-      
+
       if (historyList.length > 0) {
         setSelectedVersion(historyList[0]);
       }
@@ -220,7 +220,7 @@ const AgreementDetails: React.FC = () => {
     return (
       <DashboardLayout pageTitle="Agreement View">
         <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0d9488] border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2563eb] border-t-transparent" />
         </div>
       </DashboardLayout>
     );
@@ -232,7 +232,7 @@ const AgreementDetails: React.FC = () => {
         <div className="py-20 text-center">
           <AlertTriangle size={32} className="mx-auto mb-3 text-rose-400" />
           <p className="text-gray-400">{error ?? "Agreement not found."}</p>
-          <button onClick={() => navigate("/agreements")} className="mt-4 text-sm text-[#2dd4bf] hover:underline">
+          <button onClick={() => navigate("/agreements")} className="mt-4 text-sm text-[#60a5fa] hover:underline">
             Back to agreements
           </button>
         </div>
@@ -250,8 +250,8 @@ const AgreementDetails: React.FC = () => {
       <div className="space-y-5">
         {toast && (
           <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl border text-sm font-semibold shadow-2xl ${
-            toast.type === "success" 
-              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" 
+            toast.type === "success"
+              ? "bg-blue-500/10 border-blue-500/30 text-blue-300"
               : "bg-rose-500/10 border-rose-500/30 text-rose-300"
           }`}>
             <CheckCircle2 size={16} />
@@ -270,7 +270,7 @@ const AgreementDetails: React.FC = () => {
 
         <div className="flex flex-col gap-4 border-b border-white/5 pb-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
-            <div className="hidden rounded-sm bg-[#99f6e4] px-3 py-2 text-[10px] font-black uppercase tracking-widest text-[#064e3b] sm:block">
+            <div className="hidden rounded-sm bg-[#bfdbfe] px-3 py-2 text-[10px] font-black uppercase tracking-widest text-[#1e3a8a] sm:block">
               {TYPE_LABEL[agreement.agreementType]}
             </div>
             <div>
@@ -297,7 +297,7 @@ const AgreementDetails: React.FC = () => {
             <button
               onClick={handleAccept}
               disabled={saving || agreement.status === "ACTIVE" || agreement.status === "TERMINATED" || agreement.status === "EXPIRED"}
-              className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 px-4 py-2.5 text-sm font-bold text-emerald-300 transition hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-blue-500/40 px-4 py-2.5 text-sm font-bold text-blue-300 transition hover:bg-blue-500/10 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <CheckCircle2 size={16} />
               Accept Agreement
@@ -313,7 +313,7 @@ const AgreementDetails: React.FC = () => {
             <button
               onClick={handleAmendment}
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0d9488] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#0f766e] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#2563eb] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1d4ed8] disabled:opacity-50"
             >
               <GitBranch size={16} />
               Create Amendment
@@ -336,12 +336,12 @@ const AgreementDetails: React.FC = () => {
                 >
                   {uploading ? (
                     <>
-                      <div className="h-4 w-4 animate-spin rounded-full border border-teal-400 border-t-transparent" />
+                      <div className="h-4 w-4 animate-spin rounded-full border border-blue-400 border-t-transparent" />
                       Uploading...
                     </>
                   ) : (
                     <>
-                      <CloudUpload size={16} className="text-[#2dd4bf]" />
+                      <CloudUpload size={16} className="text-[#60a5fa]" />
                       Upload New Version
                     </>
                   )}
@@ -383,7 +383,7 @@ const AgreementDetails: React.FC = () => {
                             <div className="flex items-center justify-between">
                               <span className="font-semibold text-sm text-white">Version {ver.versionNumber}.0</span>
                               {isLatest && (
-                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
                                   Active
                                 </span>
                               )}
@@ -428,7 +428,7 @@ const AgreementDetails: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate(`/projects/${agreement.projectId}`)}
-                className="mt-2 inline-flex items-center gap-2 rounded-lg border border-teal-500/30 bg-teal-500/10 px-3 py-2 text-sm font-semibold text-teal-200 transition hover:bg-teal-500/15"
+                className="mt-2 inline-flex items-center gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm font-semibold text-blue-200 transition hover:bg-blue-500/15"
               >
                 {agreement.projectName || "View Project"}
                 <ExternalLink size={14} />
@@ -440,7 +440,7 @@ const AgreementDetails: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate(`/opportunities/${agreement.opportunityId}`)}
-                className="mt-2 inline-flex items-center gap-2 rounded-lg border border-teal-500/30 bg-teal-500/10 px-3 py-2 text-sm font-semibold text-teal-200 transition hover:bg-teal-500/15"
+                className="mt-2 inline-flex items-center gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm font-semibold text-blue-200 transition hover:bg-blue-500/15"
               >
                 {agreement.opportunityName || "View Opportunity"}
                 <ExternalLink size={14} />
@@ -457,7 +457,7 @@ const AgreementDetails: React.FC = () => {
         <div className="overflow-hidden rounded-2xl border border-white/5 bg-[#15171e]">
           <div className="flex items-center justify-between border-b border-white/5 bg-[#1e2028] px-4 py-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-300">
-              <ShieldCheck size={16} className="text-[#2dd4bf]" />
+              <ShieldCheck size={16} className="text-[#60a5fa]" />
               {selectedVersion ? selectedVersion.fileName : (agreement.fileName || "Agreement PDF")}
             </div>
             <div className="flex items-center gap-2">
@@ -475,7 +475,7 @@ const AgreementDetails: React.FC = () => {
           <div className="min-h-[650px] bg-[#0f1117]">
             {pdfLoading ? (
               <div className="flex min-h-[650px] items-center justify-center">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0d9488] border-t-transparent" />
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2563eb] border-t-transparent" />
               </div>
             ) : pdfBlobUrl && !pdfError ? (
               <iframe src={pdfBlobUrl} title="Agreement PDF" className="h-[650px] w-full border-0" />

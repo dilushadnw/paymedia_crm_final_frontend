@@ -78,7 +78,7 @@ const CreateClientOnboardingPage: React.FC = () => {
     <DashboardLayout pageTitle="New Client Onboarding">
       <div className="mx-auto max-w-3xl">
         <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#2dd4bf]">New Client Onboarding</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#60a5fa]">New Client Onboarding</p>
           <h1 className="mt-2 text-2xl font-bold text-white">Register onboarding handoff</h1>
           <p className="mt-1 text-sm text-gray-400">Create the onboarding record for a purchase order that is ready for implementation.</p>
         </div>
@@ -150,7 +150,7 @@ const CreateClientOnboardingPage: React.FC = () => {
           </div>
           <div className="mt-6 flex items-center justify-end gap-3">
             <button type="button" onClick={() => navigate("/client-onboardings")} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-gray-300 hover:bg-white/5">Cancel</button>
-            <button type="submit" disabled={submitting} className="rounded-xl bg-[#0d9488] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0f766e] disabled:opacity-60">{submitting ? "Creating..." : "Create Onboarding"}</button>
+            <button type="submit" disabled={submitting} className="rounded-xl bg-[#2563eb] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-60">{submitting ? "Creating..." : "Create Onboarding"}</button>
           </div>
         </form>
       </div>

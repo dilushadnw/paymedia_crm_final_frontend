@@ -18,7 +18,7 @@ const severityIcon: Record<NotificationSeverity, typeof Info> = {
 };
 
 const severityStyle: Record<NotificationSeverity, string> = {
-  SUCCESS: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
+  SUCCESS: "bg-blue-500/10 text-blue-300 border-blue-500/20",
   INFO: "bg-blue-500/10 text-blue-300 border-blue-500/20",
   WARNING: "bg-amber-500/10 text-amber-300 border-amber-500/20",
   CRITICAL: "bg-rose-500/10 text-rose-300 border-rose-500/20",
@@ -151,7 +151,7 @@ const NotificationBell = () => {
               <button onClick={() => navigate("/notification-settings")} title="Notification settings" className="rounded-lg p-1.5 text-gray-400 hover:bg-white/5 hover:text-white">
                 <Settings size={15} />
               </button>
-              <button onClick={handleMarkAll} className="text-xs font-semibold text-teal-300 hover:text-teal-200">
+              <button onClick={handleMarkAll} className="text-xs font-semibold text-blue-300 hover:text-blue-200">
                 Mark all as read
               </button>
             </div>
@@ -160,7 +160,7 @@ const NotificationBell = () => {
           <div className="max-h-[24rem] overflow-y-auto">
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <div className="h-6 w-6 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" />
+                <div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
               </div>
             ) : notifications.length === 0 ? (
               <p className="px-4 py-10 text-center text-sm text-gray-500">No notifications yet.</p>
@@ -181,7 +181,7 @@ const NotificationBell = () => {
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
                         <span className="truncate text-sm font-bold text-white">{notification.title}</span>
-                        {!notification.read && <Circle size={8} className="shrink-0 fill-teal-400 text-teal-400" />}
+                        {!notification.read && <Circle size={8} className="shrink-0 fill-blue-400 text-blue-400" />}
                       </span>
                       <span className="mt-1 line-clamp-2 text-xs text-gray-400">{notification.message}</span>
                       <span className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-gray-500">
@@ -203,7 +203,7 @@ const NotificationBell = () => {
               setOpen(false);
               navigate("/notifications");
             }}
-            className="w-full border-t border-white/10 px-4 py-3 text-center text-xs font-bold uppercase tracking-wide text-teal-300 transition hover:bg-white/[0.04]"
+            className="w-full border-t border-white/10 px-4 py-3 text-center text-xs font-bold uppercase tracking-wide text-blue-300 transition hover:bg-white/[0.04]"
           >
             View all notifications
           </button>

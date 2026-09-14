@@ -176,7 +176,7 @@ const Sidebar = () => {
                       `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium
                        transition-all duration-150
                        ${isActive
-                         ? "bg-teal-500/15 text-teal-400"
+                         ? "bg-blue-500/15 text-blue-400"
                          : "text-gray-400 hover:bg-white/5 hover:text-white"
                        }`
                     }
@@ -203,7 +203,7 @@ const Sidebar = () => {
             `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium
              transition-all duration-150 flex-1
              ${isActive
-               ? "bg-teal-500/15 text-teal-400"
+               ? "bg-blue-500/15 text-blue-400"
                : "text-gray-400 hover:bg-white/5 hover:text-white"
              }`
           }
@@ -236,7 +236,7 @@ const Sidebar = () => {
           absolute -right-3 top-1/2 -translate-y-1/2
           w-6 h-6 rounded-full bg-[#1e2028] border border-white/10
           flex items-center justify-center text-gray-400
-          hover:text-white hover:border-teal-500/50
+          hover:text-white hover:border-blue-500/50
           transition-all duration-150 z-10
         "
         aria-label="Toggle sidebar"

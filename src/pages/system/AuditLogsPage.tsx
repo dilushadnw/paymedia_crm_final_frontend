@@ -10,7 +10,7 @@ const AuditLogsPage: React.FC = () => {
         <div className="bg-[#15171e] p-6 rounded-2xl border border-white/5 flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-white flex items-center gap-2">
-              <ShieldAlert className="text-[#2dd4bf]" />
+              <ShieldAlert className="text-[#60a5fa]" />
               System Audit Trail
             </h1>
             <p className="text-sm text-gray-400 mt-1">

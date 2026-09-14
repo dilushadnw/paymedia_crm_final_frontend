@@ -45,7 +45,7 @@ export default function ResourceProfilesTab() {
         </div>
         <Link
           to="/resources/new"
-          className="flex items-center gap-2 px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white font-medium text-sm rounded-xl transition-all shadow-lg shadow-teal-500/20"
+          className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-medium text-sm rounded-xl transition-all shadow-lg shadow-blue-500/20"
         >
           <Plus size={16} /> Register Resource
         </Link>
@@ -60,7 +60,7 @@ export default function ResourceProfilesTab() {
             placeholder="Search by name, code, or department..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-[#0f1117] border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-teal-500"
+            className="w-full bg-[#0f1117] border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
           />
         </div>
       </div>
@@ -101,13 +101,13 @@ export default function ResourceProfilesTab() {
                         <div>{item.userFullName || "N/A"}</div>
                         <div className="text-xs text-gray-400">{item.designationTitle || "Team Member"}</div>
                       </td>
-                      <td className="px-6 py-4 font-mono text-xs text-teal-400">{item.employeeCode}</td>
+                      <td className="px-6 py-4 font-mono text-xs text-blue-400">{item.employeeCode}</td>
                       <td className="px-6 py-4">{item.departmentName || "Unassigned"}</td>
                       <td className="px-6 py-4">
                         <span
                           className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
                             item.status === "ACTIVE"
-                              ? "bg-teal-500/10 text-teal-400 border border-teal-500/20"
+                              ? "bg-blue-500/10 text-blue-400 border border-blue-500/20"
                               : item.status === "BENCH"
                               ? "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"
                               : "bg-gray-500/10 text-gray-400 border border-gray-500/20"
@@ -124,7 +124,7 @@ export default function ResourceProfilesTab() {
                                 (item.currentAllocationPercentage || 0) > 100
                                   ? "bg-red-500"
                                   : (item.currentAllocationPercentage || 0) >= 80
-                                  ? "bg-teal-500"
+                                  ? "bg-blue-500"
                                   : "bg-yellow-500"
                               }`}
                               style={{ width: `${Math.min(100, item.currentAllocationPercentage || 0)}%` }}

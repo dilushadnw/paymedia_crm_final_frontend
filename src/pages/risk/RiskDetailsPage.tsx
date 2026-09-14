@@ -114,8 +114,8 @@ export default function RiskDetailsPage() {
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-sm font-bold text-teal-400">{risk.riskCode}</span>
-                    <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-teal-500/10 text-teal-400 border border-teal-500/20">
+                    <span className="font-mono text-sm font-bold text-blue-400">{risk.riskCode}</span>
+                    <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">
                       Score: {risk.score} ({risk.priority})
                     </span>
                   </div>
@@ -127,7 +127,7 @@ export default function RiskDetailsPage() {
                   <select
                     value={risk.status}
                     onChange={(e) => handleStatusChange(e.target.value)}
-                    className="bg-[#0f1117] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-teal-500"
+                    className="bg-[#0f1117] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
                   >
                     <option value="OPEN">OPEN</option>
                     <option value="MITIGATING">MITIGATING</option>
@@ -161,11 +161,11 @@ export default function RiskDetailsPage() {
             <div className="bg-[#161922] p-6 rounded-xl border border-white/5 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <CheckCircle2 size={18} className="text-teal-400" /> Mitigation Strategies ({mitigations.length})
+                  <CheckCircle2 size={18} className="text-blue-400" /> Mitigation Strategies ({mitigations.length})
                 </h2>
                 <button
                   onClick={() => setShowMitigationForm(!showMitigationForm)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-teal-500/10 text-teal-400 hover:bg-teal-500/20 text-xs font-medium rounded-xl transition-all"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 text-xs font-medium rounded-xl transition-all"
                 >
                   <Plus size={14} /> Add Strategy
                 </button>
@@ -204,7 +204,7 @@ export default function RiskDetailsPage() {
                     >
                       Cancel
                     </button>
-                    <button type="submit" className="px-4 py-1.5 bg-teal-500 text-white text-xs font-medium rounded-xl">
+                    <button type="submit" className="px-4 py-1.5 bg-blue-500 text-white text-xs font-medium rounded-xl">
                       Save Strategy
                     </button>
                   </div>
@@ -218,7 +218,7 @@ export default function RiskDetailsPage() {
                   mitigations.map((m) => (
                     <div key={m.id} className="p-3 bg-[#0f1117] rounded-xl border border-white/5 space-y-1">
                       <div className="flex justify-between items-center text-xs">
-                        <span className="font-bold text-teal-400">{m.strategy}</span>
+                        <span className="font-bold text-blue-400">{m.strategy}</span>
                         <span className="text-gray-400">{m.progressPercentage}% Progress</span>
                       </div>
                       <p className="text-xs text-gray-300">{m.responsePlan}</p>
@@ -232,11 +232,11 @@ export default function RiskDetailsPage() {
             <div className="bg-[#161922] p-6 rounded-xl border border-white/5 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <Clock size={18} className="text-teal-400" /> Review History Log ({reviews.length})
+                  <Clock size={18} className="text-blue-400" /> Review History Log ({reviews.length})
                 </h2>
                 <button
                   onClick={() => setShowReviewForm(!showReviewForm)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-teal-500/10 text-teal-400 hover:bg-teal-500/20 text-xs font-medium rounded-xl transition-all"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 text-xs font-medium rounded-xl transition-all"
                 >
                   <Plus size={14} /> Log Review
                 </button>
@@ -261,7 +261,7 @@ export default function RiskDetailsPage() {
                     >
                       Cancel
                     </button>
-                    <button type="submit" className="px-4 py-1.5 bg-teal-500 text-white text-xs font-medium rounded-xl">
+                    <button type="submit" className="px-4 py-1.5 bg-blue-500 text-white text-xs font-medium rounded-xl">
                       Save Review
                     </button>
                   </div>

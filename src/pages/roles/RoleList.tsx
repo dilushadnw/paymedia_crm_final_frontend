@@ -13,10 +13,10 @@ const ROLE_THEMES: Record<string, { gradient: string; text: string; bg: string; 
     iconBg: "bg-red-500/20 text-red-400",
   },
   SALES: {
-    gradient: "from-emerald-500/20 to-teal-500/20 hover:border-emerald-500/40",
-    text: "text-emerald-400",
-    bg: "bg-emerald-500/10",
-    iconBg: "bg-emerald-500/20 text-emerald-400",
+    gradient: "from-blue-500/20 to-blue-500/20 hover:border-blue-500/40",
+    text: "text-blue-400",
+    bg: "bg-blue-500/10",
+    iconBg: "bg-blue-500/20 text-blue-400",
   },
   LEGAL: {
     gradient: "from-blue-500/20 to-cyan-500/20 hover:border-blue-500/40",
@@ -71,7 +71,7 @@ const RoleList = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-white flex items-center gap-2">
-              <Shield className="text-teal-400" size={22} />
+              <Shield className="text-blue-400" size={22} />
               System Access Roles
             </h2>
             <p className="text-gray-500 text-sm mt-1">
@@ -83,7 +83,7 @@ const RoleList = () => {
         {/* Loading / Error States */}
         {loading && (
           <div className="flex items-center justify-center py-12">
-            <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin"></div>
+            <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
           </div>
         )}
 
@@ -125,7 +125,7 @@ const RoleList = () => {
 
                     {/* Content */}
                     <div>
-                      <h3 className="text-white text-lg font-bold group-hover:text-teal-400 transition-colors">
+                      <h3 className="text-white text-lg font-bold group-hover:text-blue-400 transition-colors">
                         {role.name}
                       </h3>
                       <p className="text-gray-400 text-sm mt-2 line-clamp-3 leading-relaxed">
@@ -145,7 +145,7 @@ const RoleList = () => {
                     </Link>
                     <Link
                       to={`/roles/${role.name}/permissions`}
-                      className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-teal-400 hover:text-white bg-teal-500/10 hover:bg-teal-500 rounded-xl transition-all"
+                      className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-blue-400 hover:text-white bg-blue-500/10 hover:bg-blue-500 rounded-xl transition-all"
                     >
                       <Settings2 size={14} />
                       Manage

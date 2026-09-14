@@ -34,12 +34,12 @@ import { formatCompactCurrency } from "../../utils/currency";
 const PROPOSAL_STATUS_CONFIG: Record<ProposalStatus, { label: string; dot: string; bg: string; border: string }> = {
   DRAFT:        { label: "Draft",        dot: "bg-slate-400",   bg: "bg-slate-500/10 text-slate-300",  border: "border-slate-500/20" },
   UNDER_REVIEW: { label: "Under Review", dot: "bg-amber-400",   bg: "bg-amber-500/10 text-amber-300",  border: "border-amber-500/20" },
-  APPROVED:     { label: "Approved",     dot: "bg-teal-400",    bg: "bg-teal-500/10 text-teal-300",    border: "border-teal-500/20" },
+  APPROVED:     { label: "Approved",     dot: "bg-blue-400",    bg: "bg-blue-500/10 text-blue-300",    border: "border-blue-500/20" },
   SUBMITTED:    { label: "Sent",         dot: "bg-blue-400",    bg: "bg-blue-500/10 text-blue-300",    border: "border-blue-500/20" },
   REVISED:      { label: "Revised",      dot: "bg-violet-400",  bg: "bg-violet-500/10 text-violet-300", border: "border-violet-500/20" },
-  ACCEPTED:     { label: "Accepted",     dot: "bg-emerald-400", bg: "bg-emerald-500/10 text-emerald-300",border: "border-emerald-500/20" },
+  ACCEPTED:     { label: "Accepted",     dot: "bg-blue-400", bg: "bg-blue-500/10 text-blue-300",border: "border-blue-500/20" },
   REJECTED:     { label: "Rejected",     dot: "bg-rose-400",    bg: "bg-rose-500/10 text-rose-300",    border: "border-rose-500/20" },
-  WON:          { label: "Won",          dot: "bg-emerald-400", bg: "bg-emerald-500/10 text-emerald-300",border: "border-emerald-500/20" },
+  WON:          { label: "Won",          dot: "bg-blue-400", bg: "bg-blue-500/10 text-blue-300",border: "border-blue-500/20" },
   LOST:         { label: "Lost",         dot: "bg-gray-500",    bg: "bg-gray-500/10 text-gray-400",    border: "border-gray-500/20" },
 };
 
@@ -176,7 +176,7 @@ const OpportunityDetails: React.FC = () => {
   if (loading) return (
     <DashboardLayout pageTitle="Opportunity Details">
       <div className="flex items-center justify-center h-64">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-solid border-blue-500 border-r-transparent" />
       </div>
     </DashboardLayout>
   );
@@ -188,7 +188,7 @@ const OpportunityDetails: React.FC = () => {
         <p className="text-gray-400">{error ?? "Opportunity not found."}</p>
         <button
           onClick={() => navigate("/opportunities")}
-          className="mt-4 text-teal-400 text-sm hover:underline"
+          className="mt-4 text-blue-400 text-sm hover:underline"
         >
           ← Back to Opportunities
         </button>
@@ -206,7 +206,7 @@ const OpportunityDetails: React.FC = () => {
 
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
-          <button onClick={() => navigate("/opportunities")} className="hover:text-teal-400 transition">
+          <button onClick={() => navigate("/opportunities")} className="hover:text-blue-400 transition">
             Opportunities
           </button>
           <ChevronRight size={12} />
@@ -222,7 +222,7 @@ const OpportunityDetails: React.FC = () => {
               </h1>
               <div className="flex items-center gap-3 mt-2 flex-wrap">
                 {opp.projectType && (
-                  <span className="px-2.5 py-1 rounded-lg text-xs font-bold border bg-teal-500/10 text-teal-300 border-teal-500/20 uppercase tracking-wider">
+                  <span className="px-2.5 py-1 rounded-lg text-xs font-bold border bg-blue-500/10 text-blue-300 border-blue-500/20 uppercase tracking-wider">
                     {opp.projectType}
                   </span>
                 )}
@@ -270,15 +270,15 @@ const OpportunityDetails: React.FC = () => {
                   disabled={stageSaving || isLocked}
                   className={`flex-1 flex items-center justify-center gap-2 py-3.5 text-sm font-semibold transition relative
                     ${isActive
-                      ? "bg-teal-600 text-white"
+                      ? "bg-blue-600 text-white"
                       : isCompleted
-                        ? "bg-teal-500/10 text-teal-300 hover:bg-teal-500/15"
+                        ? "bg-blue-500/10 text-blue-300 hover:bg-blue-500/15"
                         : "bg-transparent text-gray-400 hover:bg-white/5"}
                     ${idx > 0 ? "border-l border-white/5" : ""}
                     ${isLocked ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
                 >
                   {isCompleted ? (
-                    <div className="w-5 h-5 rounded-full bg-teal-500 flex items-center justify-center">
+                    <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center">
                       <Check size={12} className="text-white" />
                     </div>
                   ) : isLocked ? (
@@ -304,10 +304,10 @@ const OpportunityDetails: React.FC = () => {
             <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-3">
               Target Value
             </p>
-            <p className="text-5xl font-extrabold text-[#0d9488] leading-none mb-2">
+            <p className="text-5xl font-extrabold text-[#2563eb] leading-none mb-2">
               {formatValue(opp.targetValue, opp.currency)}
             </p>
-            <div className="h-1 w-16 bg-[#0d9488] rounded-full mt-4" />
+            <div className="h-1 w-16 bg-[#2563eb] rounded-full mt-4" />
           </div>
 
           {/* Expected Close Date */}
@@ -318,8 +318,8 @@ const OpportunityDetails: React.FC = () => {
             {opp.expectedCloseDate ? (
               <div className="flex items-start gap-4">
                 {/* Calendar widget */}
-                <div className="bg-[#0d9488] rounded-xl overflow-hidden text-center shrink-0 w-14">
-                  <div className="bg-[#0f766e] text-white text-[10px] font-bold py-0.5 uppercase tracking-widest">
+                <div className="bg-[#2563eb] rounded-xl overflow-hidden text-center shrink-0 w-14">
+                  <div className="bg-[#1d4ed8] text-white text-[10px] font-bold py-0.5 uppercase tracking-widest">
                     {new Date(opp.expectedCloseDate).toLocaleString("en-US", { month: "short" })}
                   </div>
                   <div className="text-white text-2xl font-extrabold py-1">
@@ -336,7 +336,7 @@ const OpportunityDetails: React.FC = () => {
                   {days != null && (
                     <p className="text-xs text-gray-400 mt-2">
                       Probability of slippage:{" "}
-                      <span className={`font-semibold ${days > 30 ? "text-teal-400" : days > 7 ? "text-amber-400" : "text-rose-400"}`}>
+                      <span className={`font-semibold ${days > 30 ? "text-blue-400" : days > 7 ? "text-amber-400" : "text-rose-400"}`}>
                         {days > 30 ? "Low" : days > 7 ? "Medium" : "High"}
                       </span>
                     </p>
@@ -359,7 +359,7 @@ const OpportunityDetails: React.FC = () => {
         {/* ── Proposals & BoQ Section ──────────────────────────── */}
         <div className="bg-[#15171e] rounded-2xl shadow-sm border border-white/5 p-6 mt-6">
           <div className="border-b border-white/5 pb-2 mb-6 flex gap-8">
-            <button className="text-teal-400 font-bold border-b-2 border-teal-400 pb-2 -mb-2.5 px-1">Proposals & BoQ</button>
+            <button className="text-blue-400 font-bold border-b-2 border-blue-400 pb-2 -mb-2.5 px-1">Proposals & BoQ</button>
             <button className="text-gray-500 font-semibold pb-2 px-1 hover:text-gray-300 transition">Documents</button>
             <button className="text-gray-500 font-semibold pb-2 px-1 hover:text-gray-300 transition">Team</button>
           </div>
@@ -368,7 +368,7 @@ const OpportunityDetails: React.FC = () => {
             <h3 className="text-sm font-semibold text-gray-300">Generated Proposals</h3>
             <button
               onClick={() => navigate(`/proposals/new?opportunityId=${id}`)}
-              className="flex items-center gap-2 bg-[#0d9488] hover:bg-[#0f766e] text-white px-4 py-2 rounded-xl font-semibold text-sm transition shadow-sm"
+              className="flex items-center gap-2 bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-4 py-2 rounded-xl font-semibold text-sm transition shadow-sm"
             >
               <Plus size={16} />
               New Proposal
@@ -402,7 +402,7 @@ const OpportunityDetails: React.FC = () => {
                   proposals.map((p) => (
                     <tr key={p.id} className="hover:bg-white/5 transition cursor-pointer" onClick={() => navigate(`/proposals/${p.id}`)}>
                       <td className="px-5 py-4">
-                        <span className="text-sm font-semibold text-[#0d9488]">{p.proposalCode}</span>
+                        <span className="text-sm font-semibold text-[#2563eb]">{p.proposalCode}</span>
                         <p className="text-xs text-gray-400 mt-0.5">{p.proposalName}</p>
                       </td>
                       <td className="px-5 py-4 text-sm text-gray-300">
@@ -425,7 +425,7 @@ const OpportunityDetails: React.FC = () => {
         {/* Meta footer */}
         <div className="mt-5 px-2 flex gap-6 text-xs text-gray-600">
           <span>Created: {new Date(opp.createdAt).toLocaleString()}</span>
-          {opp.leadId && <span className="text-teal-500">Converted from Lead</span>}
+          {opp.leadId && <span className="text-blue-500">Converted from Lead</span>}
         </div>
       </div>
 
@@ -487,7 +487,7 @@ const OpportunityDetails: React.FC = () => {
               <button type="button" onClick={() => setEditOpen(false)} className="px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition">
                 Cancel
               </button>
-              <button type="submit" disabled={stageSaving} className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-teal-700 hover:bg-teal-600 disabled:opacity-50 transition">
+              <button type="submit" disabled={stageSaving} className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-700 hover:bg-blue-600 disabled:opacity-50 transition">
                 <Save size={14} />
                 {stageSaving ? "Saving..." : "Save Opportunity"}
               </button>
@@ -507,6 +507,6 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 );
 
 const inputClass =
-  "w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition text-sm text-gray-800";
+  "w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition text-sm text-gray-800";
 
 export default OpportunityDetails;

@@ -9,7 +9,7 @@ const ResetSuccess = () => {
       <div className="w-[95vw] min-h-[90vh] bg-white rounded-3xl overflow-hidden shadow-2xl flex">
 
         {/* ── Left branding panel ── */}
-        <div className="hidden md:flex w-[42%] bg-gradient-to-br from-teal-600 via-teal-700 to-cyan-800 text-white p-16 flex-col justify-between shrink-0">
+        <div className="hidden md:flex w-[42%] bg-gradient-to-br from-blue-600 via-blue-700 to-cyan-800 text-white p-16 flex-col justify-between shrink-0">
           <div>
             <span className="text-xl font-bold tracking-widest uppercase">
               PayMedia
@@ -22,7 +22,7 @@ const ResetSuccess = () => {
               <br />
               Updated
             </h1>
-            <p className="mt-8 text-lg text-teal-100 max-w-sm leading-relaxed">
+            <p className="mt-8 text-lg text-blue-100 max-w-sm leading-relaxed">
               Your password has been successfully reset. You can now use your new credentials to log into the PayMedia CRM.
             </p>
           </div>
@@ -35,7 +35,7 @@ const ResetSuccess = () => {
           <div className="w-full max-w-xl text-center md:text-left">
 
             {/* Circular Check Icon */}
-            <div className="mx-auto md:mx-0 w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-500 mb-8 border border-emerald-100 shadow-sm">
+            <div className="mx-auto md:mx-0 w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center text-blue-500 mb-8 border border-blue-100 shadow-sm">
               <CheckCircle2 size={38} />
             </div>
 
@@ -49,7 +49,7 @@ const ResetSuccess = () => {
             {/* Back to login */}
             <button
               onClick={() => navigate("/")}
-              className="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.98] transition-all duration-200 text-white py-4 rounded-2xl font-semibold text-base shadow-lg"
+              className="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] transition-all duration-200 text-white py-4 rounded-2xl font-semibold text-base shadow-lg"
             >
               Sign In to Your Account
             </button>

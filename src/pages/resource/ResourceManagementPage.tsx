@@ -15,7 +15,7 @@ export default function ResourceManagementPage() {
         {/* Page Header */}
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <Layers className="text-teal-400" size={24} /> Resource Management
+            <Layers className="text-blue-400" size={24} /> Resource Management
           </h1>
           <p className="text-sm text-gray-400 mt-1">
             Enterprise PSA hub for resource profiles and project allocations.
@@ -28,7 +28,7 @@ export default function ResourceManagementPage() {
             onClick={() => setActiveTab("profiles")}
             className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all ${
               activeTab === "profiles"
-                ? "border-teal-400 text-teal-400 bg-teal-500/10 rounded-t-xl"
+                ? "border-blue-400 text-blue-400 bg-blue-500/10 rounded-t-xl"
                 : "border-transparent text-gray-400 hover:text-white hover:bg-white/5 rounded-t-xl"
             }`}
           >
@@ -39,7 +39,7 @@ export default function ResourceManagementPage() {
             onClick={() => setActiveTab("allocations")}
             className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all ${
               activeTab === "allocations"
-                ? "border-teal-400 text-teal-400 bg-teal-500/10 rounded-t-xl"
+                ? "border-blue-400 text-blue-400 bg-blue-500/10 rounded-t-xl"
                 : "border-transparent text-gray-400 hover:text-white hover:bg-white/5 rounded-t-xl"
             }`}
           >

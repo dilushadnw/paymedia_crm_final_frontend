@@ -30,13 +30,13 @@ const ACTION_CONFIG: Record<ActionType, { icon: JSX.Element; iconBg: string; cta
     icon: <Phone size={14} />,
     iconBg: "bg-sky-500/15 text-sky-400",
     cta: "Draft Email via AI",
-    ctaStyle: "bg-teal-500 hover:bg-teal-400 text-white shadow-teal-500/20",
+    ctaStyle: "bg-blue-500 hover:bg-blue-400 text-white shadow-blue-500/20",
   },
   DEPLOY_TASKFORCE: {
     icon: <Zap size={14} />,
     iconBg: "bg-violet-500/15 text-violet-400",
     cta: "Trigger Retention Workflow",
-    ctaStyle: "bg-emerald-500 hover:bg-emerald-400 text-white shadow-emerald-500/20",
+    ctaStyle: "bg-blue-500 hover:bg-blue-400 text-white shadow-blue-500/20",
   },
   APPLY_CREDIT: {
     icon: <CreditCard size={14} />,
@@ -49,13 +49,13 @@ const ACTION_CONFIG: Record<ActionType, { icon: JSX.Element; iconBg: string; cta
 const STATUS_BADGE: Record<ActionStatus, { label: string; style: string; icon: JSX.Element }> = {
   PENDING:     { label: "Pending",     style: "bg-gray-500/15 text-gray-400",   icon: <Clock size={10} /> },
   IN_PROGRESS: { label: "In Progress", style: "bg-amber-500/15 text-amber-400", icon: <Activity size={10} /> },
-  RESOLVED:    { label: "Resolved",    style: "bg-emerald-500/15 text-emerald-400", icon: <CheckCircle size={10} /> },
+  RESOLVED:    { label: "Resolved",    style: "bg-blue-500/15 text-blue-400", icon: <CheckCircle size={10} /> },
 };
 
 function getRiskColor(prob: number): string {
   if (prob >= 0.75) return "bg-rose-500";
   if (prob >= 0.55) return "bg-amber-500";
-  return "bg-emerald-500";
+  return "bg-blue-500";
 }
 
 // ── Playbook Card ─────────────────────────────────────────────────────────────
@@ -193,7 +193,7 @@ export default function ChurnPredictionPage() {
                   ))
                 ) : accounts.length === 0 ? (
                   <div className="p-8 text-center text-gray-500">
-                    <CheckCircle size={32} className="mx-auto text-emerald-400 mb-2" />
+                    <CheckCircle size={32} className="mx-auto text-blue-400 mb-2" />
                     <p className="text-sm font-semibold text-gray-300">No High-Risk Customers Currently Detected</p>
                     <p className="text-xs text-gray-500 mt-1">All accounts are currently operating with stable retention profiles.</p>
                   </div>
@@ -208,7 +208,7 @@ export default function ChurnPredictionPage() {
                           onClick={() => setSelectedAccount(acc)}
                           className={`w-full flex items-center gap-3 p-4 rounded-2xl text-left transition-all ${
                             isSelected
-                              ? "bg-teal-500/10 border border-teal-500/20"
+                              ? "bg-blue-500/10 border border-blue-500/20"
                               : "hover:bg-white/[0.03] border border-transparent"
                           }`}
                         >
@@ -218,8 +218,8 @@ export default function ChurnPredictionPage() {
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-semibold text-gray-100 truncate">{acc.accountName}</p>
                             <p className="text-[11px] text-gray-500 mt-0.5 flex items-center gap-1">
-                              {isUp ? <TrendingUp size={10} className="text-rose-400" /> : <TrendingDown size={10} className="text-emerald-400" />}
-                              <span className={isUp ? "text-rose-400" : "text-emerald-400"}>
+                              {isUp ? <TrendingUp size={10} className="text-rose-400" /> : <TrendingDown size={10} className="text-blue-400" />}
+                              <span className={isUp ? "text-rose-400" : "text-blue-400"}>
                                 {isUp ? "+" : ""}{acc.riskChangePercent}% this week
                               </span>
                             </p>

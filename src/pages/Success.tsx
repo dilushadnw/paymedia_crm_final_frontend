@@ -42,7 +42,7 @@ const Success = () => {
 
             {/* Success icon */}
             <div className="w-24 h-24 rounded-full bg-white shadow-md flex items-center justify-center mb-8">
-              <CheckCircle2 size={48} className="text-teal-500" />
+              <CheckCircle2 size={48} className="text-blue-500" />
             </div>
 
             {/* Heading */}
@@ -56,13 +56,13 @@ const Success = () => {
             {/* Progress bar */}
             <div className="w-[220px] mt-12 h-2 bg-gray-200 rounded-full overflow-hidden">
               <div
-                className="h-full bg-teal-500 rounded-full transition-all duration-1000 ease-linear"
+                className="h-full bg-blue-500 rounded-full transition-all duration-1000 ease-linear"
                 style={{
                   width: `${((REDIRECT_DELAY - countdown) / REDIRECT_DELAY) * 100}%`,
                 }}
               />
             </div>
-            
+
             <p className="text-gray-400 text-xs mt-4">
               Redirecting to sign in automatically...
             </p>

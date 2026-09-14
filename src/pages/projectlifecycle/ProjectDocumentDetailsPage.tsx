@@ -34,7 +34,7 @@ const STATUS_CONFIG: Record<DocumentStatus, { label: string; dot: string; bg: st
   NOT_STARTED: { label: "Not Started", dot: "bg-slate-400", bg: "bg-slate-500/10", text: "text-slate-300", border: "border-slate-500/20" },
   DRAFT:       { label: "Draft",       dot: "bg-blue-400",    bg: "bg-blue-500/10",    text: "text-blue-300",   border: "border-blue-500/20" },
   IN_REVIEW:   { label: "In Review",   dot: "bg-amber-400",   bg: "bg-amber-500/10",   text: "text-amber-300",  border: "border-amber-500/20" },
-  APPROVED:    { label: "Approved",    dot: "bg-emerald-400", bg: "bg-emerald-500/10", text: "text-emerald-300",border: "border-emerald-500/20" },
+  APPROVED:    { label: "Approved",    dot: "bg-blue-400", bg: "bg-blue-500/10", text: "text-blue-300",border: "border-blue-500/20" },
   SUPERSEDED:  { label: "Superseded",  dot: "bg-purple-400",  bg: "bg-purple-500/10",  text: "text-purple-300", border: "border-purple-500/20" },
 };
 
@@ -49,7 +49,7 @@ const ProjectDocumentDetailsPage: React.FC = () => {
   const [document, setDocument] = useState<ProjectDocumentResponse | null>(null);
   const [versions, setVersions] = useState<DocumentVersionResponse[]>([]);
   const [selectedVersion, setSelectedVersion] = useState<DocumentVersionResponse | null>(null);
-  
+
   // UI states
   const [loading, setLoading] = useState(true);
   const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null);
@@ -81,7 +81,7 @@ const ProjectDocumentDetailsPage: React.FC = () => {
   // Fetch initial data
   useEffect(() => {
     if (!projectId || !docType) return;
-    
+
     const loadData = async () => {
       setLoading(true);
       try {
@@ -115,7 +115,7 @@ const ProjectDocumentDetailsPage: React.FC = () => {
       setPdfBlobUrl(null);
       return;
     }
-    
+
     let active = true;
     setPdfLoading(true);
     setPdfError(false);
@@ -176,7 +176,7 @@ const ProjectDocumentDetailsPage: React.FC = () => {
     try {
       const newVersion = await uploadNewVersion(projectId, docType, file);
       showToast("New version uploaded successfully.", "success");
-      
+
       // Refresh document & history
       const docData = await getDocumentByType(projectId, docType);
       setDocument(docData);
@@ -199,7 +199,7 @@ const ProjectDocumentDetailsPage: React.FC = () => {
     return (
       <DashboardLayout pageTitle="Loading Document Details...">
         <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0d9488] border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2563eb] border-t-transparent" />
         </div>
       </DashboardLayout>
     );
@@ -230,12 +230,12 @@ const ProjectDocumentDetailsPage: React.FC = () => {
   return (
     <DashboardLayout pageTitle={`${document.title} - Details`}>
       <div className="space-y-6 flex flex-col min-h-[calc(100vh-80px)]">
-        
+
         {/* Toast Notification */}
         {toast && (
           <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl border text-sm font-semibold shadow-2xl ${
-            toast.type === "success" 
-              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" 
+            toast.type === "success"
+              ? "bg-blue-500/10 border-blue-500/30 text-blue-300"
               : "bg-rose-500/10 border-rose-500/30 text-rose-300"
           }`}>
             <CheckCircle size={16} />
@@ -257,7 +257,7 @@ const ProjectDocumentDetailsPage: React.FC = () => {
         {/* Header Section */}
         <div className="flex flex-col gap-4 border-b border-white/5 pb-5 md:flex-row md:items-center md:justify-between">
           <div className="flex items-start gap-4">
-            <div className="hidden rounded-xl bg-[#0d9488]/10 p-3 text-[#0d9488] sm:flex">
+            <div className="hidden rounded-xl bg-[#2563eb]/10 p-3 text-[#2563eb] sm:flex">
               <FileText size={24} />
             </div>
             <div>
@@ -277,7 +277,7 @@ const ProjectDocumentDetailsPage: React.FC = () => {
 
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center gap-3">
-            
+
             {/* Update Status Dropdown */}
             <div ref={statusRef} className="relative">
               <button
@@ -287,7 +287,7 @@ const ProjectDocumentDetailsPage: React.FC = () => {
                 Update Status
                 <ChevronDown size={16} className={`text-gray-400 transition-transform ${statusDropdownOpen ? "rotate-180" : ""}`} />
               </button>
-              
+
               {statusDropdownOpen && (
                 <div className="absolute right-0 top-12 z-30 bg-[#1e2028] border border-white/10 rounded-xl shadow-2xl py-1 w-52">
                   {STATUS_OPTIONS.map((statusVal) => {
@@ -348,13 +348,13 @@ const ProjectDocumentDetailsPage: React.FC = () => {
                         setHistoryDropdownOpen(false);
                       }}
                       className={`w-full text-left px-4 py-2.5 text-sm flex flex-col gap-1 border-b border-white/5 last:border-0 hover:bg-white/5 transition ${
-                        selectedVersion?.id === v.id ? "bg-[#0d9488]/10 text-white font-medium" : "text-gray-300"
+                        selectedVersion?.id === v.id ? "bg-[#2563eb]/10 text-white font-medium" : "text-gray-300"
                       }`}
                     >
                       <div className="flex justify-between items-center w-full">
                         <span>Version {v.versionNumber}.0</span>
                         {v.versionNumber === document.currentVersion && (
-                          <span className="text-[10px] bg-[#0d9488]/20 text-[#2dd4bf] px-1.5 py-0.5 rounded">Active</span>
+                          <span className="text-[10px] bg-[#2563eb]/20 text-[#60a5fa] px-1.5 py-0.5 rounded">Active</span>
                         )}
                       </div>
                       <span className="text-xs text-gray-500">
@@ -419,7 +419,7 @@ const ProjectDocumentDetailsPage: React.FC = () => {
         <div className="flex-1 min-h-[500px] flex flex-col overflow-hidden rounded-2xl border border-white/5 bg-[#15171e]">
           <div className="flex items-center justify-between border-b border-white/5 bg-[#1e2028] px-4 py-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-300">
-              <FileText size={16} className="text-[#2dd4bf]" />
+              <FileText size={16} className="text-[#60a5fa]" />
               {selectedVersion ? `Viewing Version ${selectedVersion.versionNumber}.0` : "No Document Selected"}
             </div>
             {pdfBlobUrl && (
@@ -448,7 +448,7 @@ const ProjectDocumentDetailsPage: React.FC = () => {
           <div className="flex-1 min-h-[500px] w-full bg-[#0f1117] flex items-center justify-center relative">
             {pdfLoading ? (
               <div className="flex flex-col items-center justify-center gap-3">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0d9488] border-t-transparent" />
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2563eb] border-t-transparent" />
                 <span className="text-sm text-gray-400">Loading document...</span>
               </div>
             ) : pdfBlobUrl && !pdfError ? (
@@ -470,7 +470,7 @@ const ProjectDocumentDetailsPage: React.FC = () => {
                 </p>
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 bg-[#0d9488] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#0f766e] transition"
+                  className="inline-flex items-center gap-2 bg-[#2563eb] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#1d4ed8] transition"
                 >
                   <CloudUpload size={16} /> Upload Now
                 </button>

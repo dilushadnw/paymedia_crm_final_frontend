@@ -71,7 +71,7 @@ const CreateChangeRequestPage: React.FC = () => {
   return (
     <DashboardLayout pageTitle="Create Change Request">
       <form onSubmit={submit} className="mx-auto max-w-5xl rounded-xl border border-white/10 bg-[#15171e] p-5">
-        <div className="mb-5 flex items-center gap-2 text-lg font-bold text-white"><FilePlus2 className="text-teal-400" size={18} /> New Change Request</div>
+        <div className="mb-5 flex items-center gap-2 text-lg font-bold text-white"><FilePlus2 className="text-blue-400" size={18} /> New Change Request</div>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Project"><select className="input" value={form.projectId} onChange={(e) => setForm({ ...form, projectId: e.target.value })}><option value="">Select project</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.projectName} ({project.projectNumber})</option>)}</select></Field>
           <Field label="Approval Required By"><input className="input" value={form.approvalRequiredBy} onChange={(e) => setForm({ ...form, approvalRequiredBy: e.target.value })} /></Field>

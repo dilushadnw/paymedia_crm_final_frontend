@@ -46,7 +46,7 @@ export default function CapacityPlannerTab() {
 
             <div className="bg-[#161922] p-5 rounded-xl border border-white/5 space-y-2">
               <div className="text-xs font-semibold uppercase text-gray-400">Allocated Capacity</div>
-              <div className="text-2xl font-bold text-teal-400">{data.allocatedCapacityHours} hrs/wk</div>
+              <div className="text-2xl font-bold text-blue-400">{data.allocatedCapacityHours} hrs/wk</div>
               <div className="text-xs text-gray-400">{data.overallUtilizationPercentage}% Overall Utilization</div>
             </div>
 
@@ -69,7 +69,7 @@ export default function CapacityPlannerTab() {
           {/* Department Breakdown */}
           <div className="bg-[#161922] p-6 rounded-xl border border-white/5 space-y-4">
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <Users size={20} className="text-teal-400" /> Departmental Capacity Breakdown
+              <Users size={20} className="text-blue-400" /> Departmental Capacity Breakdown
             </h3>
 
             <div className="overflow-x-auto">
@@ -97,13 +97,13 @@ export default function CapacityPlannerTab() {
                         <td className="px-6 py-4 font-medium text-white">{dept.departmentName}</td>
                         <td className="px-6 py-4">{dept.totalResources}</td>
                         <td className="px-6 py-4 font-mono">{dept.totalCapacityHours} hrs</td>
-                        <td className="px-6 py-4 font-mono text-teal-400">{dept.allocatedHours} hrs</td>
+                        <td className="px-6 py-4 font-mono text-blue-400">{dept.allocatedHours} hrs</td>
                         <td className="px-6 py-4 font-mono text-blue-400">{dept.availableHours} hrs</td>
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-2">
                             <div className="w-20 bg-gray-800 rounded-full h-2 overflow-hidden">
                               <div
-                                className="h-full bg-teal-500"
+                                className="h-full bg-blue-500"
                                 style={{ width: `${Math.min(100, dept.utilizationPercentage || 0)}%` }}
                               />
                             </div>

@@ -86,7 +86,7 @@ const EditClientOnboardingPage: React.FC = () => {
   };
 
   if (loading) {
-    return <DashboardLayout pageTitle="Edit Client Onboarding"><div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0d9488] border-t-transparent" /></div></DashboardLayout>;
+    return <DashboardLayout pageTitle="Edit Client Onboarding"><div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2563eb] border-t-transparent" /></div></DashboardLayout>;
   }
 
   return (
@@ -107,7 +107,7 @@ const EditClientOnboardingPage: React.FC = () => {
             <div><label className="mb-2 block text-sm font-semibold text-gray-300">Active</label><select value={String(form.active)} onChange={(e) => setForm({ ...form, active: e.target.value === "true" })} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white"><option value="true">Yes</option><option value="false">No</option></select></div>
             <div className="md:col-span-2"><label className="mb-2 block text-sm font-semibold text-gray-300">Notes</label><textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={4} className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white" /></div>
           </div>
-          <div className="mt-6 flex items-center justify-end gap-3"><button type="button" onClick={() => navigate("/client-onboardings")} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-gray-300 hover:bg-white/5">Cancel</button><button type="submit" disabled={submitting} className="rounded-xl bg-[#0d9488] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0f766e] disabled:opacity-60">{submitting ? "Saving..." : "Save Changes"}</button></div>
+          <div className="mt-6 flex items-center justify-end gap-3"><button type="button" onClick={() => navigate("/client-onboardings")} className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-gray-300 hover:bg-white/5">Cancel</button><button type="submit" disabled={submitting} className="rounded-xl bg-[#2563eb] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-60">{submitting ? "Saving..." : "Save Changes"}</button></div>
         </form>
       </div>
     </DashboardLayout>

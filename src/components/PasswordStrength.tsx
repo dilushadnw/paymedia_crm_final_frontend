@@ -39,15 +39,15 @@ export const PasswordStrength = ({
       case "Strong":
         return {
           label: "Strong",
-          colorClass: "text-emerald-500 font-bold",
-          barColorClass: "bg-emerald-500",
+          colorClass: "text-blue-500 font-bold",
+          barColorClass: "bg-blue-500",
           filledBars: 4,
         };
       case "Good":
         return {
           label: "Good",
-          colorClass: "text-teal-600 font-semibold",
-          barColorClass: "bg-teal-500",
+          colorClass: "text-blue-600 font-semibold",
+          barColorClass: "bg-blue-500",
           filledBars: 3,
         };
       case "Fair":
@@ -130,7 +130,7 @@ export const PasswordStrength = ({
                 <div
                   className={`w-4 h-4 rounded-full flex items-center justify-center transition-all duration-300 border ${
                     isPassed
-                      ? "bg-emerald-500 border-emerald-500 text-white"
+                      ? "bg-blue-500 border-blue-500 text-white"
                       : "border-gray-300 text-transparent bg-white"
                   }`}
                 >

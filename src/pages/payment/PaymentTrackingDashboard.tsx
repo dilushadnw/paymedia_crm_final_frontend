@@ -65,7 +65,7 @@ const StatCard: React.FC<StatCardProps> = ({ label, value, sub, icon, accent, pr
       <div className="space-y-1">
         <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
           <div
-            className={`h-full rounded-full ${progressColor ?? "bg-teal-500"} transition-all duration-700`}
+            className={`h-full rounded-full ${progressColor ?? "bg-blue-500"} transition-all duration-700`}
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -122,7 +122,7 @@ const PaymentTrackingDashboard: React.FC = () => {
 
   // ── Status badge colours ──────────────────────────────────────────────────
   const overdueClass = "bg-rose-500/10 text-rose-400 border border-rose-500/20";
-  const okClass = "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+  const okClass = "bg-blue-500/10 text-blue-400 border border-blue-500/20";
   const neutralClass = "bg-gray-500/10 text-gray-400 border border-gray-500/20";
 
   return (
@@ -178,9 +178,9 @@ const PaymentTrackingDashboard: React.FC = () => {
               value={fmt(revenue.totalInvoiced)}
               sub={`${revenue.invoicedCount} invoices raised`}
               icon={<FileText size={18} />}
-              accent="bg-teal-500"
+              accent="bg-blue-500"
               progress={pct(revenue.totalInvoiced, revenue.totalContractValue)}
-              progressColor="bg-teal-500"
+              progressColor="bg-blue-500"
             />
 
             {/* Total Paid */}
@@ -189,9 +189,9 @@ const PaymentTrackingDashboard: React.FC = () => {
               value={fmt(revenue.totalPaid)}
               sub={`${revenue.paidCount} milestones fully paid`}
               icon={<CheckCircle2 size={18} />}
-              accent="bg-emerald-500"
+              accent="bg-blue-500"
               progress={pct(revenue.totalPaid, revenue.totalContractValue)}
-              progressColor="bg-emerald-500"
+              progressColor="bg-blue-500"
             />
 
             {/* Overdue */}
@@ -223,7 +223,7 @@ const PaymentTrackingDashboard: React.FC = () => {
                 placeholder="Search projects…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="h-9 rounded-xl border border-white/10 bg-[#0f1117] pl-9 pr-4 text-sm text-white placeholder-gray-600 focus:border-teal-500/50 focus:outline-none focus:ring-1 focus:ring-teal-500/30"
+                className="h-9 rounded-xl border border-white/10 bg-[#0f1117] pl-9 pr-4 text-sm text-white placeholder-gray-600 focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/30"
               />
             </div>
           </div>
@@ -277,7 +277,7 @@ const PaymentTrackingDashboard: React.FC = () => {
                               <p className="font-medium text-white">{proj.projectName}</p>
                               <p className="text-xs text-gray-500">{proj.projectNumber}</p>
                               {proj.purchaseOrderNumber && (
-                                <p className="text-[10px] text-teal-500/80 mt-0.5">
+                                <p className="text-[10px] text-blue-500/80 mt-0.5">
                                   PO: {proj.purchaseOrderNumber}
                                 </p>
                               )}
@@ -297,12 +297,12 @@ const PaymentTrackingDashboard: React.FC = () => {
                           {/* Invoiced — with mini progress bar */}
                           <td className="px-5 py-4 text-right">
                             <div className="flex flex-col items-end gap-1">
-                              <span className="font-medium text-teal-300">
+                              <span className="font-medium text-blue-300">
                                 {fmt(proj.totalInvoiced, proj.currency)}
                               </span>
                               <div className="h-1 w-20 rounded-full bg-white/5">
                                 <div
-                                  className="h-full rounded-full bg-teal-500/70"
+                                  className="h-full rounded-full bg-blue-500/70"
                                   style={{ width: `${invoicedPct}%` }}
                                 />
                               </div>
@@ -312,7 +312,7 @@ const PaymentTrackingDashboard: React.FC = () => {
                           {/* Milestone count */}
                           <td className="px-5 py-4 text-center">
                             {proj.milestoneCount === 0 ? (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-teal-500/30 bg-teal-500/5 px-2.5 py-0.5 text-[10px] font-medium text-teal-500">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-blue-500/30 bg-blue-500/5 px-2.5 py-0.5 text-[10px] font-medium text-blue-500">
                                 <Plus size={9} /> Add
                               </span>
                             ) : (

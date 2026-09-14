@@ -69,7 +69,7 @@ export default function KnowledgeArticlePage() {
 def authenticate_request(api_key, secret):
     timestamp = get_current_ms()
     signature = generate_hmac(secret, timestamp)
-    
+
     return {
         'X-PM-KEY': api_key,
         'X-PM-SIG': signature,
@@ -94,7 +94,7 @@ def authenticate_request(api_key, secret):
             <div className="flex items-center gap-2 text-xs text-gray-400">
               <span>Internal Docs</span>
               <ChevronRight size={12} />
-              <span className="text-teal-400 font-semibold">{selectedArticle?.categoryName || "API Integration Guide"}</span>
+              <span className="text-blue-400 font-semibold">{selectedArticle?.categoryName || "API Integration Guide"}</span>
             </div>
           </div>
 
@@ -112,7 +112,7 @@ def authenticate_request(api_key, secret):
 
             <button
               onClick={() => navigate("/knowledge-hub/articles/new")}
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-xs font-semibold text-white shadow-lg shadow-teal-500/20"
+              className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-500 hover:from-blue-600 hover:to-blue-600 text-xs font-semibold text-white shadow-lg shadow-blue-500/20"
             >
               <Plus size={14} /> Publish Article
             </button>
@@ -134,12 +134,12 @@ def authenticate_request(api_key, secret):
                 }}
                 className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
                   selectedArticle?.id === art.id
-                    ? "bg-teal-500/10 border-teal-500/40 text-white shadow-lg"
+                    ? "bg-blue-500/10 border-blue-500/40 text-white shadow-lg"
                     : "bg-[#161922] border-white/5 text-gray-300 hover:bg-white/5"
                 }`}
               >
                 <div className="flex items-center justify-between text-[10px] text-gray-500 mb-1">
-                  <span className="font-semibold text-teal-400">{art.categoryName || "Guide"}</span>
+                  <span className="font-semibold text-blue-400">{art.categoryName || "Guide"}</span>
                   <span>{art.visibility}</span>
                 </div>
                 <h4 className="text-sm font-bold truncate">{art.title}</h4>
@@ -154,7 +154,7 @@ def authenticate_request(api_key, secret):
               <>
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-teal-500/10 text-teal-400 text-xs font-semibold border border-teal-500/20">
+                    <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-400 text-xs font-semibold border border-blue-500/20">
                       Internal Only (Employees)
                     </span>
                     <span className="text-xs text-gray-500">Updated {new Date(selectedArticle.createdAt).toLocaleDateString()}</span>
@@ -169,7 +169,7 @@ def authenticate_request(api_key, secret):
                 {/* Dark Code Block Box (Matching Screenshot 4) */}
                 <div className="bg-[#0a0c10] border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
                   <div className="bg-[#141720] px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
-                    <span className="text-xs font-mono font-bold text-teal-400 flex items-center gap-2">
+                    <span className="text-xs font-mono font-bold text-blue-400 flex items-center gap-2">
                       <FileCode size={14} /> security_auth.py
                     </span>
 
@@ -177,12 +177,12 @@ def authenticate_request(api_key, secret):
                       onClick={() => handleCopyCode(sampleCodeSnippet)}
                       className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-white transition-colors"
                     >
-                      {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+                      {copied ? <Check size={14} className="text-blue-400" /> : <Copy size={14} />}
                       {copied ? "Copied" : "Copy"}
                     </button>
                   </div>
 
-                  <pre className="p-5 text-xs font-mono text-emerald-400/90 leading-relaxed overflow-x-auto">
+                  <pre className="p-5 text-xs font-mono text-blue-400/90 leading-relaxed overflow-x-auto">
                     <code>{sampleCodeSnippet}</code>
                   </pre>
                 </div>

@@ -43,7 +43,7 @@ const UserDetails: React.FC = () => {
     return (
       <DashboardLayout pageTitle="User Details">
         <div className="flex items-center justify-center min-h-[300px]">
-          <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent"></div>
+          <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-solid border-blue-500 border-r-transparent"></div>
           <span className="ml-3 text-gray-400">Loading user details...</span>
         </div>
       </DashboardLayout>
@@ -57,7 +57,7 @@ const UserDetails: React.FC = () => {
           <div className="text-red-500 mb-4 font-semibold">{error || "User not found"}</div>
           <button
             onClick={() => navigate("/users")}
-            className="inline-flex items-center gap-2 text-teal-500 hover:underline"
+            className="inline-flex items-center gap-2 text-blue-500 hover:underline"
           >
             <ArrowLeft size={16} /> Back to Users
           </button>
@@ -80,7 +80,7 @@ const UserDetails: React.FC = () => {
 
           <button
             onClick={() => navigate(`/users/${user.id}/edit`)}
-            className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl transition text-sm font-medium"
+            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl transition text-sm font-medium"
           >
             <Edit size={16} />
             Edit User
@@ -89,9 +89,9 @@ const UserDetails: React.FC = () => {
 
         <div className="bg-[#15171e] border border-white/5 rounded-3xl overflow-hidden shadow-xl">
           {/* Header Banner */}
-          <div className="h-32 bg-gradient-to-r from-teal-500/20 to-cyan-600/20 border-b border-white/5 relative">
+          <div className="h-32 bg-gradient-to-r from-blue-500/20 to-cyan-600/20 border-b border-white/5 relative">
             <div className="absolute -bottom-12 left-8">
-              <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white text-3xl font-bold border-4 border-[#15171e] shadow-lg">
+              <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center text-white text-3xl font-bold border-4 border-[#15171e] shadow-lg">
                 {user.fullName.charAt(0).toUpperCase()}
               </div>
             </div>
@@ -108,7 +108,7 @@ const UserDetails: React.FC = () => {
               </div>
               <div className="mt-4 md:mt-0">
                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
-                  user.status === 'ACTIVE' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 
+                  user.status === 'ACTIVE' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' :
                   user.status === 'INACTIVE' ? 'bg-white/5 text-gray-400 border border-white/10' :
                   user.status === 'LOCKED' ? 'bg-red-500/10 text-red-400 border border-red-500/20' :
                   'bg-amber-500/10 text-amber-400 border border-amber-500/20'
@@ -169,7 +169,7 @@ const UserDetails: React.FC = () => {
             <div className="pt-6">
               <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">Account Security</h3>
               <div className="flex items-center gap-3 bg-white/5 border border-white/5 p-4 rounded-2xl">
-                <Shield size={18} className="text-teal-400 shrink-0" />
+                <Shield size={18} className="text-blue-400 shrink-0" />
                 <p className="text-xs text-gray-400 leading-relaxed">
                   This user has role-based access mapped to the <strong className="text-white">{user.role}</strong> schema. Changing the user's role or access parameters will affect their application permissions directly.
                 </p>

@@ -30,7 +30,7 @@ const CheckInbox = () => {
       <div className="w-[95vw] min-h-[90vh] bg-white rounded-3xl overflow-hidden shadow-2xl flex">
 
         {/* ── Left branding panel ── */}
-        <div className="hidden md:flex w-[42%] bg-gradient-to-br from-teal-600 via-teal-700 to-cyan-800 text-white p-16 flex-col justify-between shrink-0">
+        <div className="hidden md:flex w-[42%] bg-gradient-to-br from-blue-600 via-blue-700 to-cyan-800 text-white p-16 flex-col justify-between shrink-0">
           <div>
             <span className="text-xl font-bold tracking-widest uppercase">
               PayMedia
@@ -45,7 +45,7 @@ const CheckInbox = () => {
               <br />
               Inbox
             </h1>
-            <p className="mt-8 text-lg text-teal-100 max-w-sm leading-relaxed">
+            <p className="mt-8 text-lg text-blue-100 max-w-sm leading-relaxed">
               We've dispatched a unique link to your mailbox. Please follow the instructions to reset your system password.
             </p>
           </div>
@@ -58,7 +58,7 @@ const CheckInbox = () => {
           <div className="w-full max-w-xl text-center md:text-left">
 
             {/* Circular Mail Icon */}
-            <div className="mx-auto md:mx-0 w-20 h-20 bg-teal-50 rounded-full flex items-center justify-center text-teal-600 mb-8 border border-teal-100 shadow-sm animate-pulse">
+            <div className="mx-auto md:mx-0 w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 mb-8 border border-blue-100 shadow-sm animate-pulse">
               <Mail size={36} />
             </div>
 
@@ -70,7 +70,7 @@ const CheckInbox = () => {
             </p>
 
             {message && (
-              <p className="text-sm font-semibold text-teal-600 mb-6 flex items-center justify-center md:justify-start gap-2">
+              <p className="text-sm font-semibold text-blue-600 mb-6 flex items-center justify-center md:justify-start gap-2">
                 {message}
               </p>
             )}
@@ -79,7 +79,7 @@ const CheckInbox = () => {
             <div className="flex flex-col gap-4">
               <button
                 onClick={() => navigate("/")}
-                className="w-full bg-teal-600 hover:bg-teal-700 active:scale-[0.98] transition-all duration-200 text-white py-4 rounded-2xl font-semibold text-base shadow-lg"
+                className="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] transition-all duration-200 text-white py-4 rounded-2xl font-semibold text-base shadow-lg"
               >
                 Go to Sign In
               </button>
@@ -87,7 +87,7 @@ const CheckInbox = () => {
               <button
                 onClick={handleResend}
                 disabled={resending}
-                className="flex items-center justify-center gap-2 text-sm text-teal-600 hover:text-teal-700 transition-colors py-2 font-semibold disabled:opacity-55"
+                className="flex items-center justify-center gap-2 text-sm text-blue-600 hover:text-blue-700 transition-colors py-2 font-semibold disabled:opacity-55"
               >
                 <RefreshCw size={15} className={resending ? "animate-spin" : ""} />
                 {resending ? "Resending..." : "Did not receive the email? Click to resend"}

@@ -35,7 +35,7 @@ const STATUS_COLORS = {
   NOT_STARTED: "bg-slate-500/10 text-slate-300 border-slate-500/20",
   DRAFT:       "bg-blue-500/10 text-blue-300 border-blue-500/20",
   IN_REVIEW:   "bg-amber-500/10 text-amber-300 border-amber-500/20",
-  APPROVED:    "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
+  APPROVED:    "bg-blue-500/10 text-blue-300 border-blue-500/20",
   SUPERSEDED:  "bg-purple-500/10 text-purple-300 border-purple-500/20",
 };
 
@@ -213,7 +213,7 @@ export default function TemplateLibraryPage() {
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-teal-400 font-semibold uppercase tracking-wider">Knowledge Hub</span>
+                <span className="text-xs text-blue-400 font-semibold uppercase tracking-wider">Knowledge Hub</span>
                 <ChevronRight size={14} className="text-gray-600" />
                 <h1 className="text-2xl font-bold tracking-tight text-white">
                   {selectedCategory ? `${CATEGORY_NAMES[selectedCategory] || "Category"} Library` : "Documents Library"}
@@ -226,7 +226,7 @@ export default function TemplateLibraryPage() {
 
             <button
               onClick={handleAddDocument}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white text-sm font-semibold shadow-lg shadow-teal-500/20 transition-all"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-500 hover:from-blue-600 hover:to-blue-600 text-white text-sm font-semibold shadow-lg shadow-blue-500/20 transition-all"
             >
               <Plus size={16} /> Add Document
             </button>
@@ -241,7 +241,7 @@ export default function TemplateLibraryPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search document name..."
-                className="w-full bg-[#1a1d27] border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-teal-500/50"
+                className="w-full bg-[#1a1d27] border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50"
               />
             </div>
 
@@ -252,7 +252,7 @@ export default function TemplateLibraryPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="bg-[#1a1d27] border border-white/10 rounded-xl px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-teal-500/50"
+                className="bg-[#1a1d27] border border-white/10 rounded-xl px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-blue-500/50"
               >
                 <option value="">All Categories</option>
                 {Object.entries(CATEGORY_NAMES).map(([id, name]) => (
@@ -296,7 +296,7 @@ export default function TemplateLibraryPage() {
                     </span>
                     <button
                       onClick={() => navigate(`/knowledge-hub/document-details/${doc.id}`)}
-                      className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:border-[#0d9488]/40 hover:bg-[#0d9488]/10 hover:text-[#0d9488]"
+                      className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:border-[#2563eb]/40 hover:bg-[#2563eb]/10 hover:text-[#2563eb]"
                     >
                       <Eye size={12} />
                       Upload/View
@@ -329,7 +329,7 @@ export default function TemplateLibraryPage() {
                   placeholder="e.g. Finance Audit Checklist"
                   value={newDocName}
                   onChange={(e) => setNewDocName(e.target.value)}
-                  className="w-full bg-[#1a1d27] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-teal-500/50"
+                  className="w-full bg-[#1a1d27] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50"
                 />
               </div>
 
@@ -343,7 +343,7 @@ export default function TemplateLibraryPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-xs font-semibold text-white transition"
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-semibold text-white transition"
                 >
                   Create Document
                 </button>

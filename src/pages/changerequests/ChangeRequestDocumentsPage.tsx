@@ -68,7 +68,7 @@ const ChangeRequestDocumentsPage: React.FC = () => {
       <div className="mx-auto max-w-6xl space-y-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <Link to={`/change-requests/${id}`} className="text-sm text-teal-300">Back to change request</Link>
+            <Link to={`/change-requests/${id}`} className="text-sm text-blue-300">Back to change request</Link>
             <h1 className="mt-2 text-2xl font-bold text-white">{item?.requestNumber ?? "Change Request"} Documents</h1>
             <p className="text-sm text-gray-400">Version timeline, reasons, tags, downloads, comparison, and export.</p>
           </div>
@@ -76,7 +76,7 @@ const ChangeRequestDocumentsPage: React.FC = () => {
         </div>
 
         <form onSubmit={submit} className="rounded-xl border border-white/10 bg-[#15171e] p-5">
-          <div className="mb-4 flex items-center gap-2 text-lg font-bold text-white"><Upload className="text-teal-400" size={18} /> Add Document Version</div>
+          <div className="mb-4 flex items-center gap-2 text-lg font-bold text-white"><Upload className="text-blue-400" size={18} /> Add Document Version</div>
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="Document Name"><input className="input" value={form.documentName} onChange={(e) => setForm({ ...form, documentName: e.target.value })} /></Field>
             <Field label="Version Number"><input className="input" placeholder="v2.4" value={form.versionNumber} onChange={(e) => setForm({ ...form, versionNumber: e.target.value })} /></Field>
@@ -91,18 +91,18 @@ const ChangeRequestDocumentsPage: React.FC = () => {
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="rounded-xl border border-white/10 bg-[#15171e] p-5">
-            <div className="mb-5 flex items-center justify-between"><h2 className="text-lg font-bold text-white">Version History & Audit Trail</h2><span className="text-sm text-teal-300">Compare Versions</span></div>
+            <div className="mb-5 flex items-center justify-between"><h2 className="text-lg font-bold text-white">Version History & Audit Trail</h2><span className="text-sm text-blue-300">Compare Versions</span></div>
             <div className="space-y-4">
               {versions.map((version, index) => (
                 <div key={version.id} className="relative border-l border-white/10 pl-6">
-                  <span className={`absolute -left-2 top-4 h-4 w-4 rounded-full border-2 ${index === 0 ? "border-teal-300 bg-teal-500" : "border-gray-600 bg-[#15171e]"}`} />
-                  <div className={`${index === 0 ? "border-teal-500/30 bg-teal-500/10" : "border-white/10 bg-[#0f1117]"} rounded-lg border p-4`}>
+                  <span className={`absolute -left-2 top-4 h-4 w-4 rounded-full border-2 ${index === 0 ? "border-blue-300 bg-blue-500" : "border-gray-600 bg-[#15171e]"}`} />
+                  <div className={`${index === 0 ? "border-blue-500/30 bg-blue-500/10" : "border-white/10 bg-[#0f1117]"} rounded-lg border p-4`}>
                     <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                       <div>
                         <p className="font-bold text-white">{version.versionNumber} <span className="ml-2 text-xs font-medium text-gray-500">{version.updatedDate}</span></p>
                         <p className="mt-2 text-sm text-gray-300">Reason: {version.changeReason || "No reason captured."}</p>
                         <p className="mt-1 text-xs text-gray-500">Updated by {version.updatedBy ?? "Unknown"}</p>
-                        <div className="mt-3 flex flex-wrap gap-2">{version.tags.map((tag) => <span key={tag} className="rounded bg-teal-500/15 px-2 py-1 text-[10px] font-bold text-teal-300">{tag}</span>)}</div>
+                        <div className="mt-3 flex flex-wrap gap-2">{version.tags.map((tag) => <span key={tag} className="rounded bg-blue-500/15 px-2 py-1 text-[10px] font-bold text-blue-300">{tag}</span>)}</div>
                       </div>
                       <div className="flex gap-2">
                         <label className="btn-secondary cursor-pointer"><input type="checkbox" className="mr-1" checked={selected.includes(version.id)} onChange={(e) => setSelected((current) => e.target.checked ? [...current.slice(-1), version.id] : current.filter((value) => value !== version.id))} /> Compare</label>
@@ -116,13 +116,13 @@ const ChangeRequestDocumentsPage: React.FC = () => {
             </div>
           </div>
           <div className="rounded-xl border border-white/10 bg-[#15171e] p-5">
-            <div className="mb-4 flex items-center gap-2 text-lg font-bold text-white"><GitCompareArrows className="text-teal-400" size={18} /> Compare</div>
+            <div className="mb-4 flex items-center gap-2 text-lg font-bold text-white"><GitCompareArrows className="text-blue-400" size={18} /> Compare</div>
             <p className="rounded-lg border border-white/10 bg-[#0f1117] p-4 text-sm leading-6 text-gray-300">{compareText}</p>
             <div className="mt-5 flex items-center gap-2 text-sm text-gray-400"><FileClock size={16} /> Previous versions remain available for download.</div>
           </div>
         </div>
       </div>
-      {toast && <div className="fixed bottom-6 right-6 rounded-lg border border-teal-500/30 bg-teal-500/10 px-4 py-3 text-sm font-semibold text-teal-200">{toast}</div>}
+      {toast && <div className="fixed bottom-6 right-6 rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm font-semibold text-blue-200">{toast}</div>}
     </DashboardLayout>
   );
 };

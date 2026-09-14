@@ -94,7 +94,7 @@ const EditPurchaseOrderPage: React.FC = () => {
     return (
       <DashboardLayout pageTitle="Edit Purchase Order">
         <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0d9488] border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2563eb] border-t-transparent" />
         </div>
       </DashboardLayout>
     );
@@ -107,7 +107,7 @@ const EditPurchaseOrderPage: React.FC = () => {
           <p className="text-rose-400">{error}</p>
           <button
             onClick={() => navigate("/purchase-orders")}
-            className="mt-4 text-sm text-[#2dd4bf] hover:underline"
+            className="mt-4 text-sm text-[#60a5fa] hover:underline"
           >
             Back to Purchase Orders
           </button>
@@ -129,7 +129,7 @@ const EditPurchaseOrderPage: React.FC = () => {
             <ArrowLeft size={15} />
             Back to Purchase Order
           </button>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#2dd4bf]">Edit</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#60a5fa]">Edit</p>
           <h1 className="mt-2 text-2xl font-bold text-white">Edit Purchase Order</h1>
           <p className="mt-1 text-sm text-gray-400">
             Update the details of this purchase order.
@@ -162,7 +162,7 @@ const EditPurchaseOrderPage: React.FC = () => {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 placeholder="e.g. Purchase Order for Service Agreement"
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#2563eb]"
               />
             </div>
 
@@ -177,7 +177,7 @@ const EditPurchaseOrderPage: React.FC = () => {
                 value={form.amount}
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
                 placeholder="0.00"
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#2563eb]"
               />
             </div>
 
@@ -188,7 +188,7 @@ const EditPurchaseOrderPage: React.FC = () => {
                 id="select-edit-po-currency"
                 value={form.currency}
                 onChange={(e) => setForm({ ...form, currency: e.target.value })}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb]"
               >
                 {["USD", "EUR", "GBP", "AUD", "CAD", "SGD", "AED", "LKR"].map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -204,7 +204,7 @@ const EditPurchaseOrderPage: React.FC = () => {
                 type="date"
                 value={form.issueDate}
                 onChange={(e) => setForm({ ...form, issueDate: e.target.value })}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb]"
               />
             </div>
 
@@ -216,7 +216,7 @@ const EditPurchaseOrderPage: React.FC = () => {
                 type="date"
                 value={form.expiryDate}
                 onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb]"
               />
             </div>
 
@@ -228,7 +228,7 @@ const EditPurchaseOrderPage: React.FC = () => {
                 type="date"
                 value={form.receivedDate}
                 onChange={(e) => setForm({ ...form, receivedDate: e.target.value })}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#0d9488]"
+                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb]"
               />
             </div>
 
@@ -241,7 +241,7 @@ const EditPurchaseOrderPage: React.FC = () => {
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 rows={3}
                 placeholder="Brief description of this purchase order..."
-                className="w-full resize-none rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#0d9488]"
+                className="w-full resize-none rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#2563eb]"
               />
             </div>
 
@@ -254,7 +254,7 @@ const EditPurchaseOrderPage: React.FC = () => {
                 onChange={(e) => setForm({ ...form, customerRemarks: e.target.value })}
                 rows={3}
                 placeholder="Notes from the customer..."
-                className="w-full resize-none rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#0d9488]"
+                className="w-full resize-none rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#2563eb]"
               />
             </div>
 
@@ -267,7 +267,7 @@ const EditPurchaseOrderPage: React.FC = () => {
                 onChange={(e) => setForm({ ...form, internalRemarks: e.target.value })}
                 rows={3}
                 placeholder="Internal team notes..."
-                className="w-full resize-none rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#0d9488]"
+                className="w-full resize-none rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#2563eb]"
               />
             </div>
           </div>
@@ -285,7 +285,7 @@ const EditPurchaseOrderPage: React.FC = () => {
               id="btn-save-po"
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0d9488] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0f766e] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#2563eb] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? (
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />

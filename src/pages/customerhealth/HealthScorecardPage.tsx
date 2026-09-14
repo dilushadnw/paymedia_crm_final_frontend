@@ -36,13 +36,13 @@ import type {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const STATUS_CONFIG: Record<HealthStatus, { label: string; color: string; bg: string; ring: string }> = {
-  HEALTHY:  { label: "Healthy",  color: "text-emerald-400", bg: "bg-emerald-400/10", ring: "ring-emerald-500/30" },
+  HEALTHY:  { label: "Healthy",  color: "text-blue-400", bg: "bg-blue-400/10", ring: "ring-blue-500/30" },
   AT_RISK:  { label: "At Risk",  color: "text-amber-400",   bg: "bg-amber-400/10",   ring: "ring-amber-500/30"  },
   CRITICAL: { label: "Critical", color: "text-rose-400",    bg: "bg-rose-400/10",    ring: "ring-rose-500/30"   },
 };
 
 function getHealthBarColor(score: number): string {
-  if (score > 70) return "bg-emerald-500";
+  if (score > 70) return "bg-blue-500";
   if (score >= 50) return "bg-amber-500";
   return "bg-rose-500";
 }
@@ -169,7 +169,7 @@ export default function HealthScorecardPage() {
                     ))}
                     <div className="pt-3 border-t border-white/5 grid grid-cols-3 gap-2 text-center">
                       <div>
-                        <p className="text-lg font-bold text-emerald-400">{healthy}</p>
+                        <p className="text-lg font-bold text-blue-400">{healthy}</p>
                         <p className="text-[10px] text-gray-500">Healthy</p>
                       </div>
                       <div>
@@ -195,7 +195,7 @@ export default function HealthScorecardPage() {
                     <p className="text-xs text-gray-500 mt-0.5">Rolling 6-month aggregate</p>
                   </div>
                   <div className="text-right">
-                    <span className="text-base font-bold text-emerald-400">+4.2%</span>
+                    <span className="text-base font-bold text-blue-400">+4.2%</span>
                     <p className="text-[10px] text-gray-500">vs. Prev. Period</p>
                   </div>
                 </div>
@@ -204,8 +204,8 @@ export default function HealthScorecardPage() {
                     <AreaChart data={overview?.trendline ?? []} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
                       <defs>
                         <linearGradient id="healthGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.3} />
-                          <stop offset="95%" stopColor="#14b8a6" stopOpacity={0} />
+                          <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                          <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
@@ -214,15 +214,15 @@ export default function HealthScorecardPage() {
                       <Tooltip
                         contentStyle={{ background: "#1a1d27", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12 }}
                         labelStyle={{ color: "#9ca3af" }}
-                        itemStyle={{ color: "#14b8a6" }}
+                        itemStyle={{ color: "#3b82f6" }}
                       />
                       <Area
                         type="monotone"
                         dataKey="averageScore"
-                        stroke="#14b8a6"
+                        stroke="#3b82f6"
                         strokeWidth={2.5}
                         fill="url(#healthGrad)"
-                        dot={{ fill: "#14b8a6", r: 3 }}
+                        dot={{ fill: "#3b82f6", r: 3 }}
                         activeDot={{ r: 5 }}
                       />
                     </AreaChart>
@@ -244,7 +244,7 @@ export default function HealthScorecardPage() {
                   {(atRisk + critical)} High Priority Alerts
                 </div>
               ) : (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium">
                   <CheckCircle size={12} />
                   Portfolio Fully Healthy ({total} Accounts)
                 </div>
@@ -259,7 +259,7 @@ export default function HealthScorecardPage() {
               </div>
             ) : pageRows.length === 0 ? (
               <div className="p-12 text-center text-gray-400">
-                <CheckCircle size={36} className="mx-auto text-emerald-400 mb-3" />
+                <CheckCircle size={36} className="mx-auto text-blue-400 mb-3" />
                 <p className="text-base font-semibold text-gray-200">No High-Risk Customer Accounts Currently Detected</p>
                 <p className="text-xs text-gray-500 mt-1">
                   {total === 0
@@ -298,7 +298,7 @@ export default function HealthScorecardPage() {
                             </td>
                             <td className="px-4 py-4">
                               <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 rounded-full bg-teal-500/20 border border-teal-500/30 flex items-center justify-center text-[10px] font-bold text-teal-400">
+                                <div className="w-7 h-7 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-[10px] font-bold text-blue-400">
                                   {acc.assignedManager?.split(" ").map(w => w[0]).join("").slice(0, 2) ?? "??"}
                                 </div>
                                 <span className="text-gray-300 text-xs">{acc.assignedManager}</span>
@@ -328,7 +328,7 @@ export default function HealthScorecardPage() {
                             <td className="px-4 py-4">
                               <button
                                 onClick={() => navigate(`/accounts/${acc.accountId}/health`)}
-                                className="px-4 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-white text-xs font-semibold transition-all shadow-lg shadow-teal-500/20 hover:shadow-teal-400/30"
+                                className="px-4 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-400 text-white text-xs font-semibold transition-all shadow-lg shadow-blue-500/20 hover:shadow-blue-400/30"
                               >
                                 Deep Dive
                               </button>

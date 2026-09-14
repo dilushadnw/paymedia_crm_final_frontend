@@ -66,7 +66,7 @@ const CreateProposalPage: React.FC = () => {
       return;
     }
     if (!form.proposalName && !isRevision) {
-      // Allow revision without a new name if we're just uploading a new PDF, 
+      // Allow revision without a new name if we're just uploading a new PDF,
       // but for simplicity, we require it or could fetch existing.
       setError("Proposal Name is required.");
       return;
@@ -99,7 +99,7 @@ const CreateProposalPage: React.FC = () => {
   return (
     <DashboardLayout pageTitle="Create Proposal">
       <div className="flex flex-col h-full max-w-4xl mx-auto space-y-6">
-        
+
         {/* Header */}
         <div className="border-b border-white/5 pb-4">
           <h1 className="text-xl font-bold text-white tracking-tight">Proposal Builder</h1>
@@ -116,7 +116,7 @@ const CreateProposalPage: React.FC = () => {
         )}
 
         <form onSubmit={handleSubmit} className="flex flex-col space-y-8 flex-1">
-          
+
           {/* File Upload Zone */}
           <div>
             <label className="block text-sm font-semibold text-gray-300 mb-3">
@@ -124,8 +124,8 @@ const CreateProposalPage: React.FC = () => {
             </label>
             <div
               className={`relative border-2 border-dashed rounded-2xl p-10 flex flex-col items-center justify-center transition-colors cursor-pointer text-center
-                ${dragging ? "border-[#0d9488] bg-[#0d9488]/10" : "border-white/10 bg-[#15171e] hover:border-white/20"}
-                ${file ? "border-[#0d9488]/50 bg-[#0d9488]/5" : ""}
+                ${dragging ? "border-[#2563eb] bg-[#2563eb]/10" : "border-white/10 bg-[#15171e] hover:border-white/20"}
+                ${file ? "border-[#2563eb]/50 bg-[#2563eb]/5" : ""}
               `}
               onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
               onDragLeave={() => setDragging(false)}
@@ -139,11 +139,11 @@ const CreateProposalPage: React.FC = () => {
                 className="hidden"
                 onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
               />
-              
+
               {file ? (
                 <div className="flex items-center gap-4 w-full max-w-md mx-auto text-left">
-                  <div className="w-12 h-12 rounded-xl bg-[#0d9488]/10 flex items-center justify-center shrink-0">
-                    <FileText size={24} className="text-[#0d9488]" />
+                  <div className="w-12 h-12 rounded-xl bg-[#2563eb]/10 flex items-center justify-center shrink-0">
+                    <FileText size={24} className="text-[#2563eb]" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-white font-semibold truncate">{file.name}</p>
@@ -178,7 +178,7 @@ const CreateProposalPage: React.FC = () => {
                     required
                     value={form.proposalName}
                     onChange={(e) => setForm({ ...form, proposalName: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-[#15171e] border border-white/5 text-white placeholder-gray-600 focus:outline-none focus:border-[#0d9488] transition"
+                    className="w-full px-4 py-3 rounded-xl bg-[#15171e] border border-white/5 text-white placeholder-gray-600 focus:outline-none focus:border-[#2563eb] transition"
                     placeholder="e.g. Q3 Cloud Expansion"
                   />
                 </div>
@@ -189,7 +189,7 @@ const CreateProposalPage: React.FC = () => {
                     value={form.opportunityId}
                     onChange={(e) => setForm({ ...form, opportunityId: e.target.value })}
                     disabled={!!opportunityIdParam}
-                    className={`w-full px-4 py-3 rounded-xl bg-[#15171e] border border-white/5 text-white focus:outline-none focus:border-[#0d9488] transition cursor-pointer ${!!opportunityIdParam ? 'opacity-70 cursor-not-allowed' : ''}`}
+                    className={`w-full px-4 py-3 rounded-xl bg-[#15171e] border border-white/5 text-white focus:outline-none focus:border-[#2563eb] transition cursor-pointer ${!!opportunityIdParam ? 'opacity-70 cursor-not-allowed' : ''}`}
                   >
                     <option value="" disabled className="text-gray-500">
                       {loadingOpps ? "Loading opportunities..." : "Select an opportunity"}
@@ -207,7 +207,7 @@ const CreateProposalPage: React.FC = () => {
                     type="number"
                     value={form.totalValue}
                     onChange={(e) => setForm({ ...form, totalValue: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-[#15171e] border border-white/5 text-white placeholder-gray-600 focus:outline-none focus:border-[#0d9488] transition"
+                    className="w-full px-4 py-3 rounded-xl bg-[#15171e] border border-white/5 text-white placeholder-gray-600 focus:outline-none focus:border-[#2563eb] transition"
                     placeholder="0.00"
                   />
                 </div>
@@ -217,7 +217,7 @@ const CreateProposalPage: React.FC = () => {
                     type="date"
                     value={form.expiryDate}
                     onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-[#15171e] border border-white/5 text-white focus:outline-none focus:border-[#0d9488] transition"
+                    className="w-full px-4 py-3 rounded-xl bg-[#15171e] border border-white/5 text-white focus:outline-none focus:border-[#2563eb] transition"
                   />
                 </div>
               </>
@@ -232,7 +232,7 @@ const CreateProposalPage: React.FC = () => {
               required={isRevision}
               value={form.amendmentNotes}
               onChange={(e) => setForm({ ...form, amendmentNotes: e.target.value })}
-              className="w-full px-4 py-3 rounded-xl bg-[#15171e] border border-white/5 text-white placeholder-gray-600 focus:outline-none focus:border-[#0d9488] transition resize-none"
+              className="w-full px-4 py-3 rounded-xl bg-[#15171e] border border-white/5 text-white placeholder-gray-600 focus:outline-none focus:border-[#2563eb] transition resize-none"
               rows={4}
               placeholder="Required for all modifications..."
             />
@@ -250,7 +250,7 @@ const CreateProposalPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-sm font-bold shadow-lg shadow-teal-900/20 transition disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-bold shadow-lg shadow-blue-900/20 transition disabled:opacity-50"
             >
               <Upload size={16} />
               {submitting ? "Uploading..." : "Create Proposal"}

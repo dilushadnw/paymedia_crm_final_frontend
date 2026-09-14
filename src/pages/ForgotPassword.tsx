@@ -45,7 +45,7 @@ const ForgotPassword = () => {
       <div className="w-[95vw] min-h-[90vh] bg-white rounded-3xl overflow-hidden shadow-2xl flex">
 
         {/* ── Left branding panel ── */}
-        <div className="hidden md:flex w-[42%] bg-gradient-to-br from-teal-600 via-teal-700 to-cyan-800 text-white p-16 flex-col justify-between shrink-0">
+        <div className="hidden md:flex w-[42%] bg-gradient-to-br from-blue-600 via-blue-700 to-cyan-800 text-white p-16 flex-col justify-between shrink-0">
           <div>
             <span className="text-xl font-bold tracking-widest uppercase">
               PayMedia
@@ -60,7 +60,7 @@ const ForgotPassword = () => {
               <br />
               Password
             </h1>
-            <p className="mt-8 text-lg text-teal-100 max-w-sm leading-relaxed">
+            <p className="mt-8 text-lg text-blue-100 max-w-sm leading-relaxed">
               We'll send you an email with a secure link to update your credentials and regain access to your dashboard.
             </p>
           </div>
@@ -105,7 +105,7 @@ const ForgotPassword = () => {
                 >
                   Email Address
                 </label>
-                <div className="flex items-center bg-gray-100 rounded-2xl px-5 py-4 transition-all duration-200 focus-within:bg-white focus-within:ring-2 focus-within:ring-teal-500">
+                <div className="flex items-center bg-gray-100 rounded-2xl px-5 py-4 transition-all duration-200 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500">
                   <Mail size={18} className="text-gray-400 shrink-0" />
                   <input
                     id="forgot-email"
@@ -124,7 +124,7 @@ const ForgotPassword = () => {
             <button
               onClick={handleSubmit}
               disabled={loading}
-              className="w-full mt-8 bg-teal-600 hover:bg-teal-700 active:scale-[0.98] transition-all duration-200 text-white py-4 rounded-2xl font-semibold text-base shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full mt-8 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] transition-all duration-200 text-white py-4 rounded-2xl font-semibold text-base shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? "Sending link..." : "Send Reset Link →"}
             </button>

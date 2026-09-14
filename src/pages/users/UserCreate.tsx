@@ -18,7 +18,7 @@ const UserCreate: React.FC = () => {
   const [mobileNumber, setMobileNumber] = useState("");
   const [status, setStatus] = useState("ACTIVE");
   const [role, setRole] = useState("SALES");
-  
+
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [globalError, setGlobalError] = useState<string | null>(null);
@@ -27,7 +27,7 @@ const UserCreate: React.FC = () => {
   const validate = (): boolean => {
     const errs: FormErrors = {};
     if (!fullName.trim()) errs.fullName = "Full name is required";
-    
+
     if (!email.trim()) {
       errs.email = "Email is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -80,7 +80,7 @@ const UserCreate: React.FC = () => {
         </button>
 
         {success && (
-          <div className="bg-teal-500/10 border border-teal-500/20 text-teal-400 p-4 rounded-2xl flex items-center gap-3 mb-6">
+          <div className="bg-blue-500/10 border border-blue-500/20 text-blue-400 p-4 rounded-2xl flex items-center gap-3 mb-6">
             <CheckCircle2 size={20} className="shrink-0" />
             <span className="text-sm font-semibold">User created successfully! Redirecting...</span>
           </div>
@@ -95,7 +95,7 @@ const UserCreate: React.FC = () => {
 
         <div className="bg-[#15171e] border border-white/5 rounded-3xl p-8 shadow-xl">
           <h2 className="text-xl font-bold text-white mb-6">User Details</h2>
-          
+
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label htmlFor="fullName" className="block text-xs font-semibold uppercase tracking-widest text-gray-500 mb-2">
@@ -109,7 +109,7 @@ const UserCreate: React.FC = () => {
                   placeholder="John Doe"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className={`w-full pl-12 pr-4 py-3 bg-[#1e2028] border rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all ${
+                  className={`w-full pl-12 pr-4 py-3 bg-[#1e2028] border rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all ${
                     errors.fullName ? "border-red-500/50 focus:border-red-500" : "border-white/5"
                   }`}
                 />
@@ -129,7 +129,7 @@ const UserCreate: React.FC = () => {
                   placeholder="john@company.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className={`w-full pl-12 pr-4 py-3 bg-[#1e2028] border rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all ${
+                  className={`w-full pl-12 pr-4 py-3 bg-[#1e2028] border rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all ${
                     errors.email ? "border-red-500/50 focus:border-red-500" : "border-white/5"
                   }`}
                 />
@@ -149,7 +149,7 @@ const UserCreate: React.FC = () => {
                   placeholder="+1 (555) 000-0000"
                   value={mobileNumber}
                   onChange={(e) => setMobileNumber(e.target.value)}
-                  className={`w-full pl-12 pr-4 py-3 bg-[#1e2028] border rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all ${
+                  className={`w-full pl-12 pr-4 py-3 bg-[#1e2028] border rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all ${
                     errors.mobileNumber ? "border-red-500/50 focus:border-red-500" : "border-white/5"
                   }`}
                 />
@@ -165,7 +165,7 @@ const UserCreate: React.FC = () => {
                 id="status"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="w-full px-4 py-3 bg-[#1e2028] border border-white/5 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all appearance-none"
+                className="w-full px-4 py-3 bg-[#1e2028] border border-white/5 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all appearance-none"
               >
                 <option value="ACTIVE">Active</option>
                 <option value="INACTIVE">Inactive</option>
@@ -180,7 +180,7 @@ const UserCreate: React.FC = () => {
                 id="role"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full px-4 py-3 bg-[#1e2028] border border-white/5 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all appearance-none"
+                className="w-full px-4 py-3 bg-[#1e2028] border border-white/5 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all appearance-none"
               >
                 <option value="ADMIN">Admin</option>
                 <option value="SALES">Sales</option>
@@ -202,7 +202,7 @@ const UserCreate: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 bg-teal-600 hover:bg-teal-700 text-white py-4 rounded-2xl font-semibold transition active:scale-[0.98] disabled:opacity-50"
+                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-semibold transition active:scale-[0.98] disabled:opacity-50"
               >
                 {loading ? "Creating User..." : "Create User"}
               </button>

@@ -82,7 +82,7 @@ const ContactList: React.FC = () => {
                 placeholder="Search by name, department, job title, organization..."
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                className="w-full pl-11 pr-4 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-sm text-white placeholder-gray-600"
+                className="w-full pl-11 pr-4 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-white placeholder-gray-600"
               />
             </div>
           </div>
@@ -102,7 +102,7 @@ const ContactList: React.FC = () => {
                 {loading ? (
                   <tr>
                     <td colSpan={5} className="px-6 py-16 text-center">
-                      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
+                      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-solid border-blue-500 border-r-transparent" />
                       <p className="mt-3 text-sm text-gray-500">Loading contacts...</p>
                     </td>
                   </tr>
@@ -129,7 +129,7 @@ const ContactList: React.FC = () => {
                     >
                       <td className="px-6 py-4">
                         <div className="flex items-center">
-                          <div className="h-10 w-10 rounded-2xl bg-teal-500/15 text-teal-300 flex items-center justify-center font-bold text-sm shrink-0">
+                          <div className="h-10 w-10 rounded-2xl bg-blue-500/15 text-blue-300 flex items-center justify-center font-bold text-sm shrink-0">
                             {initials(contact.fullName)}
                           </div>
                           <div className="ml-4">
@@ -146,7 +146,7 @@ const ContactList: React.FC = () => {
                             event.stopPropagation();
                             navigate(`/organizations/${contact.organizationId}`);
                           }}
-                          className="flex items-center gap-2 text-sm text-gray-300 hover:text-teal-300 transition"
+                          className="flex items-center gap-2 text-sm text-gray-300 hover:text-blue-300 transition"
                         >
                           <Building2 size={14} className="text-gray-500" />
                           {contact.organizationName}
@@ -155,7 +155,7 @@ const ContactList: React.FC = () => {
                       <td className="px-6 py-4">
                         <div className="flex flex-wrap gap-2">
                           {contact.roleTags.length > 0 ? contact.roleTags.map((tag) => (
-                            <span key={tag} className="px-2 py-1 rounded-lg bg-teal-500/10 text-teal-300 text-xs font-semibold">
+                            <span key={tag} className="px-2 py-1 rounded-lg bg-blue-500/10 text-blue-300 text-xs font-semibold">
                               {tag}
                             </span>
                           )) : <span className="text-sm text-gray-500">-</span>}

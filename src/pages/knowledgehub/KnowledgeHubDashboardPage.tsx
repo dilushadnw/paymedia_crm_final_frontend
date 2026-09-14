@@ -35,13 +35,13 @@ export default function KnowledgeHubDashboardPage() {
 
   function getCategoryIcon(name: string) {
     if (name.includes("Legal")) return <FileText size={20} className="text-indigo-400" />;
-    if (name.includes("Sales")) return <TrendingUp size={20} className="text-emerald-400" />;
+    if (name.includes("Sales")) return <TrendingUp size={20} className="text-blue-400" />;
     if (name.includes("Technical")) return <Code size={20} className="text-blue-400" />;
     if (name.includes("HR")) return <Users size={20} className="text-purple-400" />;
     if (name.includes("Finance")) return <DollarSign size={20} className="text-amber-400" />;
-    if (name.includes("Project")) return <Rocket size={20} className="text-teal-400" />;
+    if (name.includes("Project")) return <Rocket size={20} className="text-blue-400" />;
     if (name.includes("Communication")) return <MessageSquare size={20} className="text-rose-400" />;
-    return <Folder size={20} className="text-teal-400" />;
+    return <Folder size={20} className="text-blue-400" />;
   }
 
   return (
@@ -57,7 +57,7 @@ export default function KnowledgeHubDashboardPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold tracking-tight text-white">Knowledge Hub</h1>
-                <span className="px-2.5 py-0.5 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-semibold">
+                <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold">
                   Institutional Intelligence
                 </span>
               </div>
@@ -80,26 +80,26 @@ export default function KnowledgeHubDashboardPage() {
                   <div
                     key={cat.id}
                     onClick={() => navigate(`/knowledge-hub/templates?category=${cat.id}`)}
-                    className="bg-[#13151f] border border-white/5 hover:border-teal-500/40 rounded-2xl p-5 cursor-pointer transition-all duration-200 hover:translate-y-[-2px] group"
+                    className="bg-[#13151f] border border-white/5 hover:border-blue-500/40 rounded-2xl p-5 cursor-pointer transition-all duration-200 hover:translate-y-[-2px] group"
                   >
                     <div className="flex items-center justify-between mb-3">
-                      <div className="p-3 rounded-xl bg-white/5 group-hover:bg-teal-500/10 transition-colors">
+                      <div className="p-3 rounded-xl bg-white/5 group-hover:bg-blue-500/10 transition-colors">
                         {getCategoryIcon(cat.name)}
                       </div>
                       {cat.frequent && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-semibold border border-emerald-500/20">
+                        <span className="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 text-[10px] font-semibold border border-blue-500/20">
                           FREQUENT
                         </span>
                       )}
                     </div>
 
-                    <h3 className="text-base font-bold text-white group-hover:text-teal-400 transition-colors">
+                    <h3 className="text-base font-bold text-white group-hover:text-blue-400 transition-colors">
                       {cat.name}
                     </h3>
                     <p className="text-xs text-gray-400 mt-1 line-clamp-2">{cat.description}</p>
 
                     <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-end text-xs text-gray-500">
-                      <ArrowUpRight size={14} className="group-hover:text-teal-400 transition-colors" />
+                      <ArrowUpRight size={14} className="group-hover:text-blue-400 transition-colors" />
                     </div>
                   </div>
                 );

@@ -28,7 +28,7 @@ export default function RiskReviewsTab() {
     <div className="space-y-6">
       <div>
         <h2 className="text-lg font-bold text-white flex items-center gap-2">
-          <Clock className="text-teal-400" size={20} /> Periodic Risk Review Schedule
+          <Clock className="text-blue-400" size={20} /> Periodic Risk Review Schedule
         </h2>
         <p className="text-xs text-gray-400 mt-1">Monitor upcoming review cycles, reviewer logs, and overdue reviews.</p>
       </div>
@@ -63,10 +63,10 @@ export default function RiskReviewsTab() {
                 ) : (
                   risks.map((item) => (
                     <tr key={item.id} className="hover:bg-white/[0.02]">
-                      <td className="px-6 py-4 font-mono text-xs text-teal-400 font-bold">{item.riskCode}</td>
+                      <td className="px-6 py-4 font-mono text-xs text-blue-400 font-bold">{item.riskCode}</td>
                       <td className="px-6 py-4 font-medium text-white">{item.title}</td>
                       <td className="px-6 py-4">
-                        <span className="px-2 py-0.5 rounded text-xs font-bold bg-teal-500/10 text-teal-400">
+                        <span className="px-2 py-0.5 rounded text-xs font-bold bg-blue-500/10 text-blue-400">
                           {item.priority}
                         </span>
                       </td>

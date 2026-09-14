@@ -112,7 +112,7 @@ export default function KnowledgeArticleEditorPage() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-xs font-bold text-white shadow-lg transition-all disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-blue-500 hover:from-blue-600 hover:to-blue-600 text-xs font-bold text-white shadow-lg transition-all disabled:opacity-50"
           >
             <Send size={14} /> Publish Article
           </button>
@@ -125,7 +125,7 @@ export default function KnowledgeArticleEditorPage() {
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-[#13151f] border border-white/10 rounded-xl px-4 py-2.5 text-base font-bold text-white focus:outline-none focus:border-teal-500/50"
+              className="w-full bg-[#13151f] border border-white/10 rounded-xl px-4 py-2.5 text-base font-bold text-white focus:outline-none focus:border-blue-500/50"
             />
           </div>
 
@@ -182,7 +182,7 @@ export default function KnowledgeArticleEditorPage() {
 
           <div className="bg-[#13151f] border border-white/10 rounded-2xl overflow-hidden">
             <div className="bg-[#161922] px-4 py-2 border-b border-white/10 flex items-center gap-2 text-xs text-gray-400">
-              <span className="font-semibold text-teal-400">HTML Editor</span>
+              <span className="font-semibold text-blue-400">HTML Editor</span>
             </div>
             <textarea
               value={content}

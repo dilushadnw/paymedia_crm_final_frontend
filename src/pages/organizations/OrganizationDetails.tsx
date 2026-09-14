@@ -40,13 +40,13 @@ const emptyContact: ContactCreateRequest = {
 const roleOptions = ["Technical", "Decision Maker", "Finance", "Legal", "Operations", "Exec. Sponsor", "Other"];
 
 const tierClass: Record<string, string> = {
-  Strategic: "bg-teal-500/15 text-teal-300 border-teal-500/30",
+  Strategic: "bg-blue-500/15 text-blue-300 border-blue-500/30",
   Enterprise: "bg-blue-500/15 text-blue-300 border-blue-500/30",
   Growth: "bg-amber-500/15 text-amber-300 border-amber-500/30",
 };
 
 const healthClass: Record<string, string> = {
-  Healthy: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  Healthy: "bg-blue-500/15 text-blue-300 border-blue-500/30",
   Monitor: "bg-amber-500/15 text-amber-300 border-amber-500/30",
   "At Risk": "bg-rose-500/15 text-rose-300 border-rose-500/30",
 };
@@ -219,7 +219,7 @@ const OrganizationDetails: React.FC = () => {
 
         {loading ? (
           <div className="bg-[#15171e] border border-white/5 rounded-3xl p-16 text-center">
-            <div className="inline-block h-7 w-7 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
+            <div className="inline-block h-7 w-7 animate-spin rounded-full border-2 border-solid border-blue-500 border-r-transparent" />
             <p className="mt-3 text-sm text-gray-500">Loading organization...</p>
           </div>
         ) : organization ? (
@@ -227,7 +227,7 @@ const OrganizationDetails: React.FC = () => {
             <section className="bg-[#15171e] border border-white/5 rounded-3xl p-6 shadow-xl mb-6">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div className="flex items-start gap-4">
-                  <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white shrink-0">
+                  <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center text-white shrink-0">
                     <Building2 size={28} />
                   </div>
                   <div>
@@ -280,7 +280,7 @@ const OrganizationDetails: React.FC = () => {
                 </div>
                 <button
                   onClick={openAddContact}
-                  className="flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition active:scale-[0.98]"
+                  className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition active:scale-[0.98]"
                 >
                   <Plus size={16} />
                   Add Contact
@@ -310,7 +310,7 @@ const OrganizationDetails: React.FC = () => {
                         className="bg-[#1e2028] border border-white/5 rounded-2xl p-5 hover:bg-white/[0.04] focus:bg-white/[0.04] focus:outline-none transition cursor-pointer"
                       >
                         <div className="flex items-start gap-3">
-                          <div className="h-10 w-10 rounded-xl bg-teal-500/15 text-teal-300 flex items-center justify-center font-bold text-sm shrink-0">
+                          <div className="h-10 w-10 rounded-xl bg-blue-500/15 text-blue-300 flex items-center justify-center font-bold text-sm shrink-0">
                             {initials(contact.fullName)}
                           </div>
                           <div className="min-w-0">
@@ -436,7 +436,7 @@ const OrganizationDetails: React.FC = () => {
                       onClick={() => toggleRole(role)}
                       className={`px-3 py-2 rounded-xl text-sm font-semibold border transition ${
                         contactForm.roleTags.includes(role)
-                          ? "bg-teal-500/15 text-teal-300 border-teal-500/30"
+                          ? "bg-blue-500/15 text-blue-300 border-blue-500/30"
                           : "bg-white/5 text-gray-400 border-white/10 hover:text-white"
                       }`}
                     >
@@ -458,7 +458,7 @@ const OrganizationDetails: React.FC = () => {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white transition font-semibold disabled:opacity-50"
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition font-semibold disabled:opacity-50"
               >
                 <Save size={16} />
                 {saving ? "Saving..." : "Save Contact"}
@@ -557,7 +557,7 @@ const OrganizationDetails: React.FC = () => {
               <button type="button" onClick={() => setEditOpen(false)} className="px-5 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition font-semibold">
                 Cancel
               </button>
-              <button type="submit" disabled={actionLoading} className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white transition font-semibold disabled:opacity-50">
+              <button type="submit" disabled={actionLoading} className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition font-semibold disabled:opacity-50">
                 <Save size={16} />
                 {actionLoading ? "Saving..." : "Save Organization"}
               </button>
@@ -584,7 +584,7 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 );
 
 const inputClass = () =>
-  "w-full px-4 py-3 bg-[#1e2028] border border-white/5 rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all";
+  "w-full px-4 py-3 bg-[#1e2028] border border-white/5 rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all";
 
 const initials = (name: string) =>
   name

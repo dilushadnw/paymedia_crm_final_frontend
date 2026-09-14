@@ -65,7 +65,7 @@ const OrganizationCreate: React.FC = () => {
         </button>
 
         {success && (
-          <div className="bg-teal-500/10 border border-teal-500/20 text-teal-400 p-4 rounded-2xl flex items-center gap-3 mb-6">
+          <div className="bg-blue-500/10 border border-blue-500/20 text-blue-400 p-4 rounded-2xl flex items-center gap-3 mb-6">
             <CheckCircle2 size={20} className="shrink-0" />
             <span className="text-sm font-semibold">Organization created successfully! Redirecting...</span>
           </div>
@@ -84,11 +84,11 @@ const OrganizationCreate: React.FC = () => {
               <h2 className="text-xl font-bold text-white">Organization Details</h2>
               <p className="text-gray-500 text-sm mt-1">Configure core profile, segmentation, and insights</p>
             </div>
-            <Building2 className="text-teal-400 shrink-0" size={24} />
+            <Building2 className="text-blue-400 shrink-0" size={24} />
           </div>
 
           <section className="space-y-5">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-teal-400">Section 1: Core Profile</h3>
+            <h3 className="text-xs font-bold uppercase tracking-widest text-blue-400">Section 1: Core Profile</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Field label="Organization Name" error={nameError}>
                 <input
@@ -187,7 +187,7 @@ const OrganizationCreate: React.FC = () => {
           </section>
 
           <section className="space-y-5 mt-8 pt-8 border-t border-white/5">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-teal-400">Section 2: Segmentation</h3>
+            <h3 className="text-xs font-bold uppercase tracking-widest text-blue-400">Section 2: Segmentation</h3>
             <div className="flex flex-wrap gap-3">
               {["Strategic", "Enterprise", "Growth"].map((tier) => (
                 <button
@@ -196,7 +196,7 @@ const OrganizationCreate: React.FC = () => {
                   onClick={() => updateField("accountTier", tier)}
                   className={`px-4 py-2 rounded-xl text-sm font-semibold border transition ${
                     form.accountTier === tier
-                      ? "bg-teal-500/15 text-teal-300 border-teal-500/30"
+                      ? "bg-blue-500/15 text-blue-300 border-blue-500/30"
                       : "bg-white/5 text-gray-400 border-white/10 hover:text-white"
                   }`}
                 >
@@ -207,7 +207,7 @@ const OrganizationCreate: React.FC = () => {
           </section>
 
           <section className="space-y-5 mt-8 pt-8 border-t border-white/5">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-teal-400">Section 3: Insights</h3>
+            <h3 className="text-xs font-bold uppercase tracking-widest text-blue-400">Section 3: Insights</h3>
             <Field label="Internal Pinned Notes">
               <textarea
                 value={form.notes}
@@ -229,7 +229,7 @@ const OrganizationCreate: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="sm:flex-1 flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 text-white py-4 rounded-2xl font-semibold transition active:scale-[0.98] disabled:opacity-50"
+              className="sm:flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-semibold transition active:scale-[0.98] disabled:opacity-50"
             >
               <Plus size={16} />
               {loading ? "Creating Organization..." : "Create Organization"}
@@ -260,7 +260,7 @@ const Field = ({ label, children, error, icon }: FieldProps) => (
 );
 
 const inputClass = (hasError = false, hasIcon = false) =>
-  `w-full ${hasIcon ? "pl-12" : "px-4"} pr-4 py-3 bg-[#1e2028] border rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all ${
+  `w-full ${hasIcon ? "pl-12" : "px-4"} pr-4 py-3 bg-[#1e2028] border rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all ${
     hasError ? "border-red-500/50 focus:border-red-500" : "border-white/5"
   }`;
 

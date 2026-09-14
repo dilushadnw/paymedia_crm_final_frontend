@@ -35,7 +35,7 @@ const STATUS_CONFIG = {
   NOT_STARTED: { label: "Not Started", dot: "bg-slate-400", bg: "bg-slate-500/10", text: "text-slate-300", border: "border-slate-500/20" },
   DRAFT:       { label: "Draft",       dot: "bg-blue-400",    bg: "bg-blue-500/10",    text: "text-blue-300",   border: "border-blue-500/20" },
   IN_REVIEW:   { label: "In Review",   dot: "bg-amber-400",   bg: "bg-amber-500/10",   text: "text-amber-300",  border: "border-amber-500/20" },
-  APPROVED:    { label: "Approved",    dot: "bg-emerald-400", bg: "bg-emerald-500/10", text: "text-emerald-300",border: "border-emerald-500/20" },
+  APPROVED:    { label: "Approved",    dot: "bg-blue-400", bg: "bg-blue-500/10", text: "text-blue-300",border: "border-blue-500/20" },
   SUPERSEDED:  { label: "Superseded",  dot: "bg-purple-400",  bg: "bg-purple-500/10",  text: "text-purple-300", border: "border-purple-500/20" },
 };
 
@@ -177,12 +177,12 @@ export default function KnowledgeDocumentDetailsPage() {
   return (
     <DashboardLayout pageTitle={`${doc.title} - Details`}>
       <div className="space-y-6 flex flex-col min-h-[calc(100vh-80px)]">
-        
+
         {/* Toast Notification */}
         {toast && (
           <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl border text-sm font-semibold shadow-2xl ${
-            toast.type === "success" 
-              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" 
+            toast.type === "success"
+              ? "bg-blue-500/10 border-blue-500/30 text-blue-300"
               : "bg-rose-500/10 border-rose-500/30 text-rose-300"
           }`}>
             <CheckCircle2 size={16} />
@@ -204,7 +204,7 @@ export default function KnowledgeDocumentDetailsPage() {
         {/* Header Section */}
         <div className="flex flex-col gap-4 border-b border-white/5 pb-5 md:flex-row md:items-center md:justify-between">
           <div className="flex items-start gap-4">
-            <div className="hidden rounded-xl bg-[#0d9488]/10 p-3 text-[#0d9488] sm:flex">
+            <div className="hidden rounded-xl bg-[#2563eb]/10 p-3 text-[#2563eb] sm:flex">
               <FileText size={24} />
             </div>
             <div>
@@ -224,7 +224,7 @@ export default function KnowledgeDocumentDetailsPage() {
 
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center gap-3">
-            
+
             {/* Update Status Dropdown */}
             <div ref={statusRef} className="relative">
               <button
@@ -234,7 +234,7 @@ export default function KnowledgeDocumentDetailsPage() {
                 Update Status
                 <ChevronDown size={16} className={`text-gray-400 transition-transform ${statusDropdownOpen ? "rotate-180" : ""}`} />
               </button>
-              
+
               {statusDropdownOpen && (
                 <div className="absolute right-0 top-12 z-30 bg-[#1e2028] border border-white/10 rounded-xl shadow-2xl py-1 w-52">
                   {STATUS_OPTIONS.map((statusVal) => {
@@ -270,12 +270,12 @@ export default function KnowledgeDocumentDetailsPage() {
               >
                 {uploading ? (
                   <>
-                    <div className="h-4 w-4 animate-spin rounded-full border border-teal-500 border-t-transparent" />
+                    <div className="h-4 w-4 animate-spin rounded-full border border-blue-500 border-t-transparent" />
                     Uploading...
                   </>
                 ) : (
                   <>
-                    <CloudUpload size={16} className="text-[#2dd4bf]" />
+                    <CloudUpload size={16} className="text-[#60a5fa]" />
                     Upload New Version
                   </>
                 )}
@@ -317,7 +317,7 @@ export default function KnowledgeDocumentDetailsPage() {
                             <div className="flex items-center justify-between">
                               <span className="font-semibold text-sm text-white">Version {ver.versionNumber}.0</span>
                               {isLatest && (
-                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
                                   Active
                                 </span>
                               )}
@@ -358,7 +358,7 @@ export default function KnowledgeDocumentDetailsPage() {
         <div className="flex-1 overflow-hidden rounded-2xl border border-white/5 bg-[#15171e] flex flex-col">
           <div className="flex items-center justify-between border-b border-white/5 bg-[#1e2028] px-4 py-3 shrink-0">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-300">
-              <ShieldCheck size={16} className="text-[#2dd4bf]" />
+              <ShieldCheck size={16} className="text-[#60a5fa]" />
               {selectedVersion ? selectedVersion.fileName : "Document File"}
             </div>
             <div className="flex items-center gap-2">

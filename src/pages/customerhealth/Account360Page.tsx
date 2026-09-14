@@ -78,7 +78,7 @@ const SEVERITY_CONFIG: Record<EventSeverity, { dot: string; border: string; icon
   CRITICAL: { dot: "bg-rose-500", border: "border-rose-500/30", badge: "bg-rose-500/15 text-rose-400", icon: <AlertTriangle size={14} className="text-rose-400" /> },
   WARNING:  { dot: "bg-amber-500", border: "border-amber-500/30", badge: "bg-amber-500/15 text-amber-400", icon: <AlertCircle size={14} className="text-amber-400" /> },
   INFO:     { dot: "bg-sky-500", border: "border-sky-500/30", badge: "bg-sky-500/15 text-sky-400", icon: <Info size={14} className="text-sky-400" /> },
-  SUCCESS:  { dot: "bg-emerald-500", border: "border-emerald-500/30", badge: "bg-emerald-500/15 text-emerald-400", icon: <CheckCircle size={14} className="text-emerald-400" /> },
+  SUCCESS:  { dot: "bg-blue-500", border: "border-blue-500/30", badge: "bg-blue-500/15 text-blue-400", icon: <CheckCircle size={14} className="text-blue-400" /> },
 };
 
 function formatRelativeTime(iso: string): string {
@@ -133,7 +133,7 @@ function TimelineCard({ event, onNavigate }: { event: EngagementTimelineEvent; o
           {route && label && (
             <button
               onClick={() => onNavigate(route)}
-              className="px-3 py-1.5 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 text-teal-400 text-xs font-semibold border border-teal-500/20 transition-all flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 text-xs font-semibold border border-blue-500/20 transition-all flex items-center gap-1.5"
             >
               {label} →
             </button>
@@ -160,7 +160,7 @@ function OrgPicker({ orgs, selectedId, onSelect }: {
         onClick={() => setOpen(v => !v)}
         className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm text-gray-300 transition-all"
       >
-        <Building2 size={14} className="text-teal-400" />
+        <Building2 size={14} className="text-blue-400" />
         {selected?.organizationName ?? "Select Organization"}
         <ChevronDown size={13} className={`ml-1 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -171,7 +171,7 @@ function OrgPicker({ orgs, selectedId, onSelect }: {
               <button
                 key={org.id}
                 onClick={() => { onSelect(org.id); setOpen(false); }}
-                className={`w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-white/5 transition-colors ${org.id === selectedId ? "text-teal-400" : "text-gray-300"}`}
+                className={`w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-white/5 transition-colors ${org.id === selectedId ? "text-blue-400" : "text-gray-300"}`}
               >
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center text-xs font-bold text-white shrink-0">
                   {org.organizationName.charAt(0)}
@@ -244,7 +244,7 @@ export default function Account360Page() {
   const statusColors: Record<string, string> = {
     "CRITICAL": "bg-rose-500/15 text-rose-400 border-rose-500/30",
     "AT RISK":  "bg-amber-500/15 text-amber-400 border-amber-500/30",
-    "HEALTHY":  "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+    "HEALTHY":  "bg-blue-500/15 text-blue-400 border-blue-500/30",
   };
 
   return (
@@ -255,7 +255,7 @@ export default function Account360Page() {
         <main className="flex-1 overflow-y-auto p-6">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-sm text-gray-500 mb-5">
-            <button onClick={() => navigate("/health-scorecard")} className="flex items-center gap-1.5 hover:text-teal-400 transition-colors">
+            <button onClick={() => navigate("/health-scorecard")} className="flex items-center gap-1.5 hover:text-blue-400 transition-colors">
               <ArrowLeft size={14} /> Health Scorecard
             </button>
             <span>/</span>
@@ -278,7 +278,7 @@ export default function Account360Page() {
               </button>
               <button
                 onClick={() => navigate(`/accounts/${currentId}/stakeholder-map`)}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-white text-sm font-semibold transition-all shadow-lg shadow-teal-500/20"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-sm font-semibold transition-all shadow-lg shadow-blue-500/20"
               >
                 <Map size={14} /> View Account Map
               </button>
@@ -360,15 +360,15 @@ export default function Account360Page() {
                       <div key={c.id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-white/[0.03] transition-all group">
                         <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0
                           ${c.sentiment === "FRUSTRATED_RISK" ? "bg-gradient-to-br from-rose-600 to-rose-800"
-                            : c.sentiment === "POSITIVE" ? "bg-gradient-to-br from-emerald-600 to-emerald-800"
-                            : "bg-gradient-to-br from-teal-600 to-teal-800"}`}>
+                            : c.sentiment === "POSITIVE" ? "bg-gradient-to-br from-blue-600 to-blue-800"
+                            : "bg-gradient-to-br from-blue-600 to-blue-800"}`}>
                           {c.contactName.split(" ").map(w => w[0]).join("").slice(0, 2)}
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-gray-200 truncate">{c.contactName}</p>
                           <p className="text-[11px] text-gray-500 truncate">{c.designation}</p>
                         </div>
-                        <button className="opacity-0 group-hover:opacity-100 w-7 h-7 rounded-lg flex items-center justify-center bg-white/5 hover:bg-teal-500/20 hover:text-teal-400 text-gray-400 transition-all">
+                        <button className="opacity-0 group-hover:opacity-100 w-7 h-7 rounded-lg flex items-center justify-center bg-white/5 hover:bg-blue-500/20 hover:text-blue-400 text-gray-400 transition-all">
                           <Mail size={13} />
                         </button>
                       </div>

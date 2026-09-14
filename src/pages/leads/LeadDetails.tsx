@@ -40,10 +40,10 @@ const CURRENCIES = [
 
 const STAGE_STYLES: Record<LeadStage, string> = {
   NEW:           "bg-slate-500/15 text-slate-300 border-slate-500/20",
-  QUALIFIED:     "bg-teal-500/15 text-teal-300 border-teal-500/20",
+  QUALIFIED:     "bg-blue-500/15 text-blue-300 border-blue-500/20",
   IN_DISCUSSION: "bg-violet-500/15 text-violet-300 border-violet-500/20",
   PROPOSAL_SENT: "bg-blue-500/15 text-blue-300 border-blue-500/20",
-  WON:           "bg-emerald-500/15 text-emerald-300 border-emerald-500/20",
+  WON:           "bg-blue-500/15 text-blue-300 border-blue-500/20",
   LOST:          "bg-rose-500/15 text-rose-300 border-rose-500/20",
   DORMANT:       "bg-amber-500/15 text-amber-300 border-amber-500/20",
 };
@@ -188,7 +188,7 @@ const LeadDetails: React.FC = () => {
   if (loading) return (
     <DashboardLayout pageTitle="Lead Details">
       <div className="flex items-center justify-center h-64">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-solid border-blue-500 border-r-transparent" />
       </div>
     </DashboardLayout>
   );
@@ -200,7 +200,7 @@ const LeadDetails: React.FC = () => {
         <p className="text-gray-400">{error ?? "Lead not found."}</p>
         <button
           onClick={() => navigate("/leads")}
-          className="mt-4 text-teal-400 text-sm hover:underline"
+          className="mt-4 text-blue-400 text-sm hover:underline"
         >
           ← Back to Leads
         </button>
@@ -226,7 +226,7 @@ const LeadDetails: React.FC = () => {
 
         {/* ── Feedback banners ─────────────────────────────────────── */}
         {actionSuccess && (
-          <div className="mb-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 p-4 rounded-2xl text-sm font-semibold">
+          <div className="mb-4 bg-blue-500/10 border border-blue-500/20 text-blue-400 p-4 rounded-2xl text-sm font-semibold">
             {actionSuccess}
           </div>
         )}
@@ -243,7 +243,7 @@ const LeadDetails: React.FC = () => {
 
             {/* Avatar + Names */}
             <div className="flex items-center gap-4 flex-1">
-              <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shrink-0">
+              <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shrink-0">
                 <Building2 size={24} />
               </div>
               <div>
@@ -299,7 +299,7 @@ const LeadDetails: React.FC = () => {
                 <button
                   id="lead-convert-btn"
                   onClick={openConvertModal}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-teal-600 hover:bg-teal-500 transition shadow-lg shadow-teal-600/20"
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 transition shadow-lg shadow-blue-600/20"
                 >
                   <Rocket size={14} />
                   Convert to Opportunity
@@ -307,7 +307,7 @@ const LeadDetails: React.FC = () => {
               )}
 
               {isWon && (
-                <span className="px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/20">
+                <span className="px-3 py-1.5 rounded-xl text-xs font-bold text-blue-300 bg-blue-500/10 border border-blue-500/20">
                   ✓ Converted to Opportunity
                 </span>
               )}
@@ -340,7 +340,7 @@ const LeadDetails: React.FC = () => {
                 <h2 className="text-sm font-bold text-white">Contact Details</h2>
                 <button
                   onClick={() => navigate(`/leads/${id}/edit`)}
-                  className="p-1.5 rounded-lg text-gray-500 hover:text-teal-400 hover:bg-teal-500/10 transition"
+                  className="p-1.5 rounded-lg text-gray-500 hover:text-blue-400 hover:bg-blue-500/10 transition"
                 >
                   <Edit2 size={14} />
                 </button>
@@ -348,8 +348,8 @@ const LeadDetails: React.FC = () => {
 
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-teal-500/10 flex items-center justify-center shrink-0 mt-0.5">
-                    <Mail size={14} className="text-teal-400" />
+                  <div className="w-8 h-8 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0 mt-0.5">
+                    <Mail size={14} className="text-blue-400" />
                   </div>
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-0.5">Email</p>
@@ -358,8 +358,8 @@ const LeadDetails: React.FC = () => {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-teal-500/10 flex items-center justify-center shrink-0 mt-0.5">
-                    <Phone size={14} className="text-teal-400" />
+                  <div className="w-8 h-8 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0 mt-0.5">
+                    <Phone size={14} className="text-blue-400" />
                   </div>
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-0.5">Phone</p>
@@ -369,8 +369,8 @@ const LeadDetails: React.FC = () => {
 
                 {lead.organizationName && (
                   <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-teal-500/10 flex items-center justify-center shrink-0 mt-0.5">
-                      <MapPin size={14} className="text-teal-400" />
+                    <div className="w-8 h-8 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0 mt-0.5">
+                      <MapPin size={14} className="text-blue-400" />
                     </div>
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-0.5">Organisation</p>
@@ -387,7 +387,7 @@ const LeadDetails: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-[#1e2028] rounded-xl p-4">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Potential Value</p>
-                  <p className="text-2xl font-bold text-teal-400">
+                  <p className="text-2xl font-bold text-blue-400">
                     {lead.estimatedValue != null
                       ? `$${Number(lead.estimatedValue).toLocaleString()}`
                       : "—"}
@@ -430,7 +430,7 @@ const LeadDetails: React.FC = () => {
               placeholder="Describe the outcome of the interaction..."
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full flex-1 px-4 py-3 bg-[#1e2028] border border-white/8 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-sm text-white placeholder-gray-600 resize-none"
+              className="w-full flex-1 px-4 py-3 bg-[#1e2028] border border-white/8 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-white placeholder-gray-600 resize-none"
             />
 
             {/* Note toolbar */}
@@ -450,7 +450,7 @@ const LeadDetails: React.FC = () => {
                 id="lead-note-save-btn"
                 onClick={handleSaveNote}
                 disabled={savingNote || !note.trim()}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-teal-600 hover:bg-teal-500 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-lg shadow-teal-600/20"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-lg shadow-blue-600/20"
               >
                 <Save size={14} />
                 {savingNote ? "Saving..." : "Save"}
@@ -551,7 +551,7 @@ const LeadDetails: React.FC = () => {
                   type="text"
                   value={convertForm.opportunityName}
                   onChange={(e) => setConvertForm((f) => ({ ...f, opportunityName: e.target.value }))}
-                  className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition text-sm text-gray-800"
+                  className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition text-sm text-gray-800"
                 />
                 {convertErrors.opportunityName && (
                   <p className="mt-1 text-xs text-red-500">{convertErrors.opportunityName}</p>
@@ -569,7 +569,7 @@ const LeadDetails: React.FC = () => {
                     type="date"
                     value={convertForm.expectedCloseDate}
                     onChange={(e) => setConvertForm((f) => ({ ...f, expectedCloseDate: e.target.value }))}
-                    className={"w-full px-4 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition text-sm text-gray-800 cursor-pointer" + (convertErrors.expectedCloseDate ? " border-red-400" : " border-gray-200")}
+                    className={"w-full px-4 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition text-sm text-gray-800 cursor-pointer" + (convertErrors.expectedCloseDate ? " border-red-400" : " border-gray-200")}
                   />
                   {convertErrors.expectedCloseDate && (
                     <p className="mt-1 text-xs text-red-500">{convertErrors.expectedCloseDate}</p>
@@ -585,7 +585,7 @@ const LeadDetails: React.FC = () => {
                       id="convert-currency"
                       value={convertForm.currency}
                       onChange={(e) => setConvertForm((f) => ({ ...f, currency: e.target.value }))}
-                      className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition text-sm text-gray-800 appearance-none cursor-pointer pr-8"
+                      className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition text-sm text-gray-800 appearance-none cursor-pointer pr-8"
                     >
                       {CURRENCIES.map((c) => (
                         <option key={c.code} value={c.code}>{c.label}</option>
@@ -601,7 +601,7 @@ const LeadDetails: React.FC = () => {
                 <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">
                   Target Value
                 </label>
-                <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-teal-500/30 focus-within:border-teal-600 transition">
+                <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-600 transition">
                   <span className="px-3 py-3 bg-gray-50 text-gray-500 text-sm font-medium border-r border-gray-200">$</span>
                   <input
                     id="convert-target-value"
@@ -635,7 +635,7 @@ const LeadDetails: React.FC = () => {
                 id="confirm-convert-btn"
                 onClick={handleConvert}
                 disabled={actionLoading}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-teal-700 hover:bg-teal-600 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-md shadow-teal-600/20"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-700 hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-md shadow-blue-600/20"
               >
                 <Rocket size={14} />
                 {actionLoading ? "Converting..." : "Convert & Create Opportunity"}

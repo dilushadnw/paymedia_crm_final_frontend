@@ -37,7 +37,7 @@ const ChangeRequestListPage: React.FC = () => {
       <div className="mx-auto max-w-7xl space-y-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-teal-300">Project Delivery</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-blue-300">Project Delivery</p>
             <h1 className="mt-1 text-2xl font-bold text-white">Change Requests</h1>
             <p className="mt-1 text-sm text-gray-400">Assess renegotiations, budget deltas, project baseline impact, and revised invoicing.</p>
           </div>
@@ -66,7 +66,7 @@ const ChangeRequestListPage: React.FC = () => {
           </div>
 
           {loading ? (
-            <div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" /></div>
+            <div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" /></div>
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full text-left text-sm">
@@ -87,7 +87,7 @@ const ChangeRequestListPage: React.FC = () => {
                       <td className="px-4 py-4"><p className="font-semibold text-white">{item.requestNumber}</p><p className="text-xs text-gray-500">{item.title}</p></td>
                       <td className="px-4 py-4"><p>{item.projectName}</p><p className="text-xs text-gray-500">{item.organizationName}</p></td>
                       <td className="px-4 py-4"><StatusPill status={item.status} /></td>
-                      <td className={`px-4 py-4 font-semibold ${(item.impact?.financialDelta ?? 0) >= 0 ? "text-teal-300" : "text-rose-300"}`}>{currency(item.impact?.financialDelta)}</td>
+                      <td className={`px-4 py-4 font-semibold ${(item.impact?.financialDelta ?? 0) >= 0 ? "text-blue-300" : "text-rose-300"}`}>{currency(item.impact?.financialDelta)}</td>
                       <td className="px-4 py-4">{item.impact?.timelineDeltaDays ?? 0} days</td>
                       <td className="px-4 py-4">{item.impact?.riskLevel ?? "LOW"}</td>
                       <td className="px-4 py-4"><Link to={`/change-requests/${item.id}`} className="btn-secondary"><ArrowUpRight size={15} /> Open</Link></td>
@@ -114,13 +114,13 @@ const ChangeRequestListPage: React.FC = () => {
 
 const Summary = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) => (
   <div className="rounded-xl border border-white/10 bg-[#15171e] p-4">
-    <div className="flex items-center gap-2 text-xs font-semibold text-gray-500"><span className="text-teal-400">{icon}</span>{label}</div>
+    <div className="flex items-center gap-2 text-xs font-semibold text-gray-500"><span className="text-blue-400">{icon}</span>{label}</div>
     <p className="mt-2 text-2xl font-bold text-white">{value}</p>
   </div>
 );
 
 export const StatusPill = ({ status }: { status: ChangeRequestStatus }) => (
-  <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${status === "APPROVED" ? "bg-emerald-500/15 text-emerald-300" : status === "REJECTED" ? "bg-rose-500/15 text-rose-300" : "bg-teal-500/15 text-teal-300"}`}>
+  <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${status === "APPROVED" ? "bg-blue-500/15 text-blue-300" : status === "REJECTED" ? "bg-rose-500/15 text-rose-300" : "bg-blue-500/15 text-blue-300"}`}>
     {status.replaceAll("_", " ")}
   </span>
 );

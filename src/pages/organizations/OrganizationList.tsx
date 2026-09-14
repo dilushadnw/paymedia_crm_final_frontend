@@ -14,13 +14,13 @@ import type { OrganizationResponse } from "../../services/organizationService";
 type Tab = "active" | "archived";
 
 const tierClass: Record<string, string> = {
-  Strategic: "bg-teal-500/10 text-teal-300 border-teal-500/20",
+  Strategic: "bg-blue-500/10 text-blue-300 border-blue-500/20",
   Enterprise: "bg-blue-500/10 text-blue-300 border-blue-500/20",
   Growth: "bg-amber-500/10 text-amber-300 border-amber-500/20",
 };
 
 const healthClass: Record<string, string> = {
-  Healthy: "text-emerald-400",
+  Healthy: "text-blue-400",
   Monitor: "text-amber-400",
   "At Risk": "text-rose-400",
 };
@@ -96,7 +96,7 @@ const OrganizationList: React.FC = () => {
           <PermissionGate anyOf={MODULE_CREATE.organizations}>
             <button
               onClick={() => navigate("/organizations/create")}
-              className="flex items-center gap-2 bg-teal-600 text-white px-5 py-3 rounded-2xl hover:bg-teal-700 transition active:scale-[0.98] shadow-lg shadow-teal-600/10 font-semibold text-sm"
+              className="flex items-center gap-2 bg-blue-600 text-white px-5 py-3 rounded-2xl hover:bg-blue-700 transition active:scale-[0.98] shadow-lg shadow-blue-600/10 font-semibold text-sm"
             >
               <Plus size={16} />
               Add Organization
@@ -116,7 +116,7 @@ const OrganizationList: React.FC = () => {
             onClick={() => handleTabChange("active")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition ${
               activeTab === "active"
-                ? "bg-teal-600 text-white shadow"
+                ? "bg-blue-600 text-white shadow"
                 : "text-gray-400 hover:text-white"
             }`}
           >
@@ -148,7 +148,7 @@ const OrganizationList: React.FC = () => {
                   setSearch(e.target.value);
                   setPage(0);
                 }}
-                className="w-full pl-11 pr-4 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-sm text-white placeholder-gray-600"
+                className="w-full pl-11 pr-4 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-white placeholder-gray-600"
               />
             </div>
 
@@ -161,7 +161,7 @@ const OrganizationList: React.FC = () => {
                     setAccountTier(e.target.value);
                     setPage(0);
                   }}
-                  className="w-full sm:w-auto pl-11 pr-10 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-sm text-white appearance-none cursor-pointer"
+                  className="w-full sm:w-auto pl-11 pr-10 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-white appearance-none cursor-pointer"
                 >
                   <option value="">All Tiers</option>
                   <option value="Strategic">Strategic</option>
@@ -192,7 +192,7 @@ const OrganizationList: React.FC = () => {
                 {loading ? (
                   <tr>
                     <td colSpan={activeTab === "active" ? 5 : 5} className="px-6 py-16 text-center">
-                      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
+                      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-solid border-blue-500 border-r-transparent" />
                       <p className="mt-3 text-sm text-gray-500">
                         Loading {activeTab === "active" ? "organizations" : "archived organizations"}...
                       </p>
@@ -229,7 +229,7 @@ const OrganizationList: React.FC = () => {
                     >
                       <td className="px-6 py-4">
                         <div className="flex items-center">
-                          <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0">
+                          <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0">
                             {org.organizationName.slice(0, 2).toUpperCase()}
                           </div>
                           <div className="ml-4">
@@ -282,7 +282,7 @@ const OrganizationList: React.FC = () => {
                           <button
                             onClick={(e) => handleUnarchive(e, org.id)}
                             disabled={unarchiving === org.id}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/20 text-xs font-semibold transition disabled:opacity-50"
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 border border-blue-500/20 text-xs font-semibold transition disabled:opacity-50"
                           >
                             <RotateCcw size={13} />
                             {unarchiving === org.id ? "Restoring..." : "Restore"}

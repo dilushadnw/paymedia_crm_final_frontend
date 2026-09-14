@@ -22,7 +22,7 @@ const AccessDenied = () => {
         {homeRoute !== "/access-denied" ? (
           <Link
             to={homeRoute}
-            className="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold transition-colors"
+            className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-colors"
           >
             Go to Home
           </Link>

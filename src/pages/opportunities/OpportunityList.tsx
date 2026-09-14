@@ -31,8 +31,8 @@ const COLUMNS: KanbanColumn[] = [
   {
     stage: "QUALIFICATION",
     label: "Qualification",
-    color: "border-teal-500/30",
-    headerColor: "text-teal-400",
+    color: "border-blue-500/30",
+    headerColor: "text-blue-400",
   },
   {
     stage: "PROPOSAL_IN_PROGRESS",
@@ -43,8 +43,8 @@ const COLUMNS: KanbanColumn[] = [
   {
     stage: "CLOSED_WON",
     label: "Closed Won",
-    color: "border-emerald-500/30",
-    headerColor: "text-emerald-400",
+    color: "border-blue-500/30",
+    headerColor: "text-blue-400",
   },
   {
     stage: "CLOSED_LOST",
@@ -77,7 +77,7 @@ const initials = (name: string) =>
 
 const avatarColor = (name: string) => {
   const colors = [
-    "from-teal-500 to-cyan-600",
+    "from-blue-500 to-cyan-600",
     "from-violet-500 to-purple-600",
     "from-rose-500 to-pink-600",
     "from-amber-500 to-orange-600",
@@ -111,7 +111,7 @@ const OppCard: React.FC<{
     <div className="bg-[#15171e] border border-white/5 rounded-2xl p-4 hover:border-white/10 transition-all hover:shadow-lg hover:shadow-black/30 group relative">
       {/* Badges */}
       <div className="flex items-center gap-2 mb-2.5 flex-wrap">
-        {isNew && <Badge text="New Opp" color="bg-teal-500/10 text-teal-400 border-teal-500/20" />}
+        {isNew && <Badge text="New Opp" color="bg-blue-500/10 text-blue-400 border-blue-500/20" />}
         {opp.projectType && (
           <Badge
             text={opp.projectType.split(" ")[0]}
@@ -129,12 +129,12 @@ const OppCard: React.FC<{
         onClick={onView}
         className="text-left w-full mb-0.5"
       >
-        <h3 className="text-sm font-bold text-white hover:text-teal-400 transition leading-tight">
+        <h3 className="text-sm font-bold text-white hover:text-blue-400 transition leading-tight">
           {opp.opportunityName}
         </h3>
       </button>
       {opp.organizationName && (
-        <p className="text-xs text-teal-400 mb-3">{opp.organizationName}</p>
+        <p className="text-xs text-blue-400 mb-3">{opp.organizationName}</p>
       )}
 
       {/* Target Value */}
@@ -142,7 +142,7 @@ const OppCard: React.FC<{
         <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest mb-0.5">
           Target Value
         </p>
-        <p className="text-lg font-extrabold text-teal-400 leading-tight">
+        <p className="text-lg font-extrabold text-blue-400 leading-tight">
           {formatValue(opp.targetValue, opp.currency)}
         </p>
       </div>
@@ -274,7 +274,7 @@ const OpportunityList: React.FC = () => {
               onClick={() => setShowFilter((v) => !v)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-all
                 ${showFilter
-                  ? "bg-teal-500/10 border-teal-500/40 text-teal-300"
+                  ? "bg-blue-500/10 border-blue-500/40 text-blue-300"
                   : "bg-white/5 border-white/10 text-gray-300 hover:border-white/20 hover:text-white"}`}
             >
               <Filter size={15} />
@@ -283,7 +283,7 @@ const OpportunityList: React.FC = () => {
             <button
               id="opp-new-btn"
               onClick={() => setShowModal(true)}
-              className="flex items-center gap-2 bg-teal-600 text-white px-5 py-2.5 rounded-xl hover:bg-teal-500 transition active:scale-[0.98] shadow-lg shadow-teal-600/20 font-semibold text-sm"
+              className="flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl hover:bg-blue-500 transition active:scale-[0.98] shadow-lg shadow-blue-600/20 font-semibold text-sm"
             >
               <Plus size={16} />
               New Opportunity
@@ -299,12 +299,12 @@ const OpportunityList: React.FC = () => {
               placeholder="Search opportunities..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="px-4 py-2 bg-[#15171e] border border-white/5 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition w-64"
+              className="px-4 py-2 bg-[#15171e] border border-white/5 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition w-64"
             />
             <select
               value={stageFilter}
               onChange={(e) => setStageFilter(e.target.value)}
-              className="px-4 py-2 bg-[#15171e] border border-white/5 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 appearance-none cursor-pointer"
+              className="px-4 py-2 bg-[#15171e] border border-white/5 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 appearance-none cursor-pointer"
             >
               <option value="">All Stages</option>
               {COLUMNS.map((c) => (
@@ -332,7 +332,7 @@ const OpportunityList: React.FC = () => {
         {/* ── Kanban Board ───────────────────────────────────────── */}
         {loading ? (
           <div className="flex-1 flex items-center justify-center">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-solid border-teal-500 border-r-transparent" />
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-solid border-blue-500 border-r-transparent" />
           </div>
         ) : (
           <div className="flex-1 overflow-x-hidden pb-4">

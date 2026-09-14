@@ -23,12 +23,12 @@ const STATUS_CONFIG: Record<
 > = {
   DRAFT:        { label: "Draft",        dot: "bg-slate-400",   bg: "bg-slate-500/10",   text: "text-slate-300",  border: "border-slate-500/20" },
   UNDER_REVIEW: { label: "Negotiating",  dot: "bg-amber-400",   bg: "bg-amber-500/10",   text: "text-amber-300",  border: "border-amber-500/20" },
-  APPROVED:     { label: "Approved",     dot: "bg-teal-400",    bg: "bg-teal-500/10",    text: "text-teal-300",   border: "border-teal-500/20" },
+  APPROVED:     { label: "Approved",     dot: "bg-blue-400",    bg: "bg-blue-500/10",    text: "text-blue-300",   border: "border-blue-500/20" },
   SUBMITTED:    { label: "Sent",         dot: "bg-blue-400",    bg: "bg-blue-500/10",    text: "text-blue-300",   border: "border-blue-500/20" },
   REVISED:      { label: "Revised",      dot: "bg-violet-400",  bg: "bg-violet-500/10",  text: "text-violet-300", border: "border-violet-500/20" },
-  ACCEPTED:     { label: "Accepted",     dot: "bg-emerald-400", bg: "bg-emerald-500/10", text: "text-emerald-300",border: "border-emerald-500/20" },
+  ACCEPTED:     { label: "Accepted",     dot: "bg-blue-400", bg: "bg-blue-500/10", text: "text-blue-300",border: "border-blue-500/20" },
   REJECTED:     { label: "Rejected",     dot: "bg-rose-400",    bg: "bg-rose-500/10",    text: "text-rose-300",   border: "border-rose-500/20" },
-  WON:          { label: "Won",          dot: "bg-emerald-400", bg: "bg-emerald-500/10", text: "text-emerald-300",border: "border-emerald-500/20" },
+  WON:          { label: "Won",          dot: "bg-blue-400", bg: "bg-blue-500/10", text: "text-blue-300",border: "border-blue-500/20" },
   LOST:         { label: "Lost",         dot: "bg-gray-500",    bg: "bg-gray-500/10",    text: "text-gray-400",   border: "border-gray-500/20" },
 };
 
@@ -80,8 +80,8 @@ const ProposalList: React.FC = () => {
 
   const handleSearch = () => {
     const lower = searchInput.toLowerCase();
-    setFilteredGroups(groups.filter(g => 
-      g.opportunityName.toLowerCase().includes(lower) || 
+    setFilteredGroups(groups.filter(g =>
+      g.opportunityName.toLowerCase().includes(lower) ||
       g.organizationName.toLowerCase().includes(lower)
     ));
   };
@@ -100,7 +100,7 @@ const ProposalList: React.FC = () => {
           </div>
           <button
             onClick={() => navigate("/proposals/new")}
-            className="flex items-center gap-2 bg-[#0d9488] hover:bg-[#0f766e] text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition shadow-lg shadow-teal-900/20"
+            className="flex items-center gap-2 bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition shadow-lg shadow-blue-900/20"
           >
             <Plus size={16} />
             Create New Proposal
@@ -110,8 +110,8 @@ const ProposalList: React.FC = () => {
         {/* ── Pipeline Value Card ────────────────────────────────────── */}
         <div className="bg-[#15171e] border border-white/5 rounded-2xl p-6 inline-flex flex-col items-start min-w-[300px]">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-8 h-8 rounded-lg bg-[#0d9488]/10 flex items-center justify-center">
-              <DollarSign size={16} className="text-[#0d9488]" />
+            <div className="w-8 h-8 rounded-lg bg-[#2563eb]/10 flex items-center justify-center">
+              <DollarSign size={16} className="text-[#2563eb]" />
             </div>
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#10b981]/10 text-[#10b981] text-xs font-semibold">
               <TrendingUp size={12} />
@@ -144,7 +144,7 @@ const ProposalList: React.FC = () => {
         {/* ── Opportunities Grid ──────────────────────────────────────── */}
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <div className="w-8 h-8 border-2 border-[#0d9488] border-t-transparent rounded-full animate-spin"></div>
+            <div className="w-8 h-8 border-2 border-[#2563eb] border-t-transparent rounded-full animate-spin"></div>
           </div>
         ) : filteredGroups.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 bg-[#15171e] border border-white/5 rounded-2xl">
@@ -156,14 +156,14 @@ const ProposalList: React.FC = () => {
             {filteredGroups.map(group => {
               const latestProposal = group.proposals[group.proposals.length - 1]; // sorted ASC, so last is latest
               return (
-                <div 
-                  key={group.opportunityId} 
+                <div
+                  key={group.opportunityId}
                   className="bg-[#15171e] border border-white/5 rounded-2xl p-6 hover:border-white/10 transition group cursor-pointer flex flex-col h-full relative"
                   onClick={() => navigate(`/proposals/grouped/${group.opportunityId}`)}
                 >
                   <div className="flex justify-between items-start mb-4">
                     <div className="flex-1 pr-4">
-                      <h3 className="text-lg font-bold text-white mb-1 group-hover:text-[#0d9488] transition">{group.opportunityName}</h3>
+                      <h3 className="text-lg font-bold text-white mb-1 group-hover:text-[#2563eb] transition">{group.opportunityName}</h3>
                       <p className="text-sm text-gray-400">{group.organizationName}</p>
                     </div>
                     {latestProposal && <StatusBadge status={latestProposal.status} />}
@@ -174,8 +174,8 @@ const ProposalList: React.FC = () => {
                       <p className="text-xs text-gray-500 mb-1">Total Versions</p>
                       <p className="text-sm font-semibold text-white">{group.proposals.length} Version(s)</p>
                     </div>
-                    
-                    <button className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-gray-400 group-hover:bg-[#0d9488] group-hover:text-white transition">
+
+                    <button className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-gray-400 group-hover:bg-[#2563eb] group-hover:text-white transition">
                       <ChevronRight size={16} />
                     </button>
                   </div>

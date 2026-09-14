@@ -149,7 +149,7 @@ const OtpVerification = () => {
 
             {/* Shield icon */}
             <div className="w-16 h-16 rounded-2xl bg-white shadow-md flex items-center justify-center mb-6">
-              <ShieldCheck size={34} className="text-teal-500" />
+              <ShieldCheck size={34} className="text-blue-500" />
             </div>
 
             {/* Heading */}
@@ -178,7 +178,7 @@ const OtpVerification = () => {
 
             {/* Resend Success */}
             {resendSuccess && (
-              <div className="w-full mt-4 bg-teal-50 border border-teal-200 text-teal-700 rounded-2xl px-4 py-3 text-sm text-center flex items-center justify-center gap-2">
+              <div className="w-full mt-4 bg-blue-50 border border-blue-200 text-blue-700 rounded-2xl px-4 py-3 text-sm text-center flex items-center justify-center gap-2">
                 <CheckCircle2 size={15} className="shrink-0" />
                 {resendSuccess}
               </div>
@@ -212,10 +212,10 @@ const OtpVerification = () => {
                     bg-white transition-all duration-150 select-none
                     ${
                       digit
-                        ? "border-teal-500 text-gray-900 shadow-md shadow-teal-100"
+                        ? "border-blue-500 text-gray-900 shadow-md shadow-blue-100"
                         : "border-gray-200 text-gray-900"
                     }
-                    focus:border-teal-500 focus:shadow-md focus:shadow-teal-100
+                    focus:border-blue-500 focus:shadow-md focus:shadow-blue-100
                   `}
                 />
               ))}
@@ -226,7 +226,7 @@ const OtpVerification = () => {
               id="otp-verify-btn"
               onClick={handleVerify}
               disabled={loading || !otpFilled}
-              className="w-full mt-8 bg-teal-600 hover:bg-teal-700 active:scale-[0.98] transition-all duration-200 text-white py-4 rounded-2xl font-semibold text-base shadow-lg disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full mt-8 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] transition-all duration-200 text-white py-4 rounded-2xl font-semibold text-base shadow-lg disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {loading ? "Verifying…" : "Authorize Access"}
             </button>
@@ -243,7 +243,7 @@ const OtpVerification = () => {
                   type="button"
                   onClick={handleResend}
                   disabled={resending}
-                  className="font-semibold text-teal-600 hover:text-teal-700 transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="font-semibold text-blue-600 hover:text-blue-700 transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <RotateCcw size={13} className={resending ? "animate-spin" : ""} />
                   {resending ? "Sending…" : "Resend Code"}

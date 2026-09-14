@@ -164,7 +164,7 @@ const ReportsPage = () => {
             <button
               onClick={loadData}
               disabled={loading}
-              className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition active:scale-[0.98]"
+              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition active:scale-[0.98]"
             >
               <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
               Refresh
@@ -180,7 +180,7 @@ const ReportsPage = () => {
               onClick={() => setActiveTab("executive")}
               className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === "executive"
-                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  ? "bg-blue-500 text-white shadow-md shadow-blue-500/20"
                   : "text-gray-400 hover:bg-white/5 hover:text-white"
               }`}
             >
@@ -190,7 +190,7 @@ const ReportsPage = () => {
               onClick={() => setActiveTab("sales")}
               className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === "sales"
-                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  ? "bg-blue-500 text-white shadow-md shadow-blue-500/20"
                   : "text-gray-400 hover:bg-white/5 hover:text-white"
               }`}
             >
@@ -200,7 +200,7 @@ const ReportsPage = () => {
               onClick={() => setActiveTab("finance")}
               className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === "finance"
-                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  ? "bg-blue-500 text-white shadow-md shadow-blue-500/20"
                   : "text-gray-400 hover:bg-white/5 hover:text-white"
               }`}
             >
@@ -210,7 +210,7 @@ const ReportsPage = () => {
               onClick={() => setActiveTab("projects")}
               className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === "projects"
-                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  ? "bg-blue-500 text-white shadow-md shadow-blue-500/20"
                   : "text-gray-400 hover:bg-white/5 hover:text-white"
               }`}
             >
@@ -220,7 +220,7 @@ const ReportsPage = () => {
               onClick={() => setActiveTab("contract")}
               className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === "contract"
-                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  ? "bg-blue-500 text-white shadow-md shadow-blue-500/20"
                   : "text-gray-400 hover:bg-white/5 hover:text-white"
               }`}
             >
@@ -230,7 +230,7 @@ const ReportsPage = () => {
               onClick={() => setActiveTab("customer-health")}
               className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === "customer-health"
-                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  ? "bg-blue-500 text-white shadow-md shadow-blue-500/20"
                   : "text-gray-400 hover:bg-white/5 hover:text-white"
               }`}
             >
@@ -240,7 +240,7 @@ const ReportsPage = () => {
               onClick={() => setActiveTab("support")}
               className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === "support"
-                  ? "bg-teal-500 text-white shadow-md shadow-teal-500/20"
+                  ? "bg-blue-500 text-white shadow-md shadow-blue-500/20"
                   : "text-gray-400 hover:bg-white/5 hover:text-white"
               }`}
             >
@@ -257,7 +257,7 @@ const ReportsPage = () => {
                 onClick={() => setDatePreset(p)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
                   datePreset === p
-                    ? "bg-teal-500/20 text-teal-300 border border-teal-500/30"
+                    ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
                     : "text-gray-400 hover:text-white"
                 }`}
               >
@@ -290,7 +290,7 @@ const ReportsPage = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
                 <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Pipeline Value</p>
-                <p className="text-3xl font-bold text-teal-400 mt-2">{fmtCurrency(execData.opportunityPipelineValue)}</p>
+                <p className="text-3xl font-bold text-blue-400 mt-2">{fmtCurrency(execData.opportunityPipelineValue)}</p>
                 <p className="text-xs text-gray-500 mt-1">{execData.activeOpportunities} Active Opportunities</p>
               </div>
               <div className="bg-[#15171e] border border-amber-500/20 bg-amber-500/10 rounded-2xl p-5">
@@ -321,7 +321,7 @@ const ReportsPage = () => {
               </div>
               <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
                 <p className="text-xs text-gray-400">Lead Conversion Rate</p>
-                <p className="text-2xl font-bold text-teal-300 mt-1">{execData.leadConversionRate.toFixed(1)}%</p>
+                <p className="text-2xl font-bold text-blue-300 mt-1">{execData.leadConversionRate.toFixed(1)}%</p>
               </div>
             </div>
           </div>
@@ -334,7 +334,7 @@ const ReportsPage = () => {
               <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
                 <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Total Leads</p>
                 <p className="text-3xl font-bold text-white mt-2">{fmt(salesData.totalLeads)}</p>
-                <p className="text-xs text-teal-400 mt-1">{salesData.wonLeads} Converted Won</p>
+                <p className="text-xs text-blue-400 mt-1">{salesData.wonLeads} Converted Won</p>
               </div>
               <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
                 <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Conversion Rate</p>
@@ -343,13 +343,13 @@ const ReportsPage = () => {
               </div>
               <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
                 <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Deal Win Rate</p>
-                <p className="text-3xl font-bold text-emerald-400 mt-2">{(salesData.winRatePercent ?? 0).toFixed(1)}%</p>
+                <p className="text-3xl font-bold text-blue-400 mt-2">{(salesData.winRatePercent ?? 0).toFixed(1)}%</p>
                 <p className="text-xs text-gray-500 mt-1">{salesData.wonOpportunitiesCount ?? 0} Won / {salesData.lostOpportunitiesCount ?? 0} Lost</p>
               </div>
-              <div className="bg-[#15171e] border border-teal-500/20 bg-teal-500/10 rounded-2xl p-5">
-                <p className="text-xs font-semibold uppercase tracking-widest text-teal-400">Pipeline Value</p>
-                <p className="text-3xl font-bold text-teal-100 mt-2">{fmtCurrency(salesData.pipelineValue)}</p>
-                <p className="text-xs text-teal-300/70 mt-1">Active Deal Forecast</p>
+              <div className="bg-[#15171e] border border-blue-500/20 bg-blue-500/10 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">Pipeline Value</p>
+                <p className="text-3xl font-bold text-blue-100 mt-2">{fmtCurrency(salesData.pipelineValue)}</p>
+                <p className="text-xs text-blue-300/70 mt-1">Active Deal Forecast</p>
               </div>
             </div>
 
@@ -367,7 +367,7 @@ const ReportsPage = () => {
                           <span className="text-gray-400">{count} ({pct}%)</span>
                         </div>
                         <div className="h-2 bg-white/5 rounded-full overflow-hidden">
-                          <div className="h-full bg-teal-500 rounded-full" style={{ width: `${pct}%` }} />
+                          <div className="h-full bg-blue-500 rounded-full" style={{ width: `${pct}%` }} />
                         </div>
                       </div>
                     );
@@ -388,7 +388,7 @@ const ReportsPage = () => {
                           <span className="text-gray-400">{count} ({pct}%)</span>
                         </div>
                         <div className="h-2 bg-white/5 rounded-full overflow-hidden">
-                          <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
+                          <div className="h-full bg-blue-500 rounded-full" style={{ width: `${pct}%` }} />
                         </div>
                       </div>
                     );
@@ -408,10 +408,10 @@ const ReportsPage = () => {
                 <p className="text-3xl font-bold text-white mt-2">{fmtCurrency(financeData.totalInvoicedAmount)}</p>
                 <p className="text-xs text-gray-500 mt-1">{financeData.issuedInvoices} Issued Invoices</p>
               </div>
-              <div className="bg-[#15171e] border border-emerald-500/20 bg-emerald-500/10 rounded-2xl p-5">
-                <p className="text-xs font-semibold uppercase tracking-widest text-emerald-400">Paid Revenue</p>
-                <p className="text-3xl font-bold text-emerald-100 mt-2">{fmtCurrency(financeData.totalPaidAmount)}</p>
-                <p className="text-xs text-emerald-300/70 mt-1">{(financeData.invoicedVsCollectedRatio ?? 0).toFixed(1)}% Collection Rate</p>
+              <div className="bg-[#15171e] border border-blue-500/20 bg-blue-500/10 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">Paid Revenue</p>
+                <p className="text-3xl font-bold text-blue-100 mt-2">{fmtCurrency(financeData.totalPaidAmount)}</p>
+                <p className="text-xs text-blue-300/70 mt-1">{(financeData.invoicedVsCollectedRatio ?? 0).toFixed(1)}% Collection Rate</p>
               </div>
               <div className="bg-[#15171e] border border-amber-500/20 bg-amber-500/10 rounded-2xl p-5">
                 <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">Outstanding Receivables</p>
@@ -447,11 +447,11 @@ const ReportsPage = () => {
               <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
                 <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Total Projects</p>
                 <p className="text-3xl font-bold text-white mt-2">{fmt(projectData.totalProjects)}</p>
-                <p className="text-xs text-teal-400 mt-1">{projectData.activeProjects} Active Projects</p>
+                <p className="text-xs text-blue-400 mt-1">{projectData.activeProjects} Active Projects</p>
               </div>
               <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
                 <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Resource Utilization</p>
-                <p className="text-3xl font-bold text-teal-300 mt-2">{(projectData.utilizationRatePercent ?? 0).toFixed(1)}%</p>
+                <p className="text-3xl font-bold text-blue-300 mt-2">{(projectData.utilizationRatePercent ?? 0).toFixed(1)}%</p>
                 <p className="text-xs text-gray-500 mt-1">{projectData.allocatedResources ?? 0} Allocated / {projectData.benchResources ?? 0} Bench</p>
               </div>
               <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
@@ -473,7 +473,7 @@ const ReportsPage = () => {
               </div>
               <div className="bg-white/5 rounded-xl p-4">
                 <p className="text-xs text-gray-400">In Progress</p>
-                <p className="text-xl font-bold text-teal-300 mt-1">{projectData.inProgressProjects ?? 0}</p>
+                <p className="text-xl font-bold text-blue-300 mt-1">{projectData.inProgressProjects ?? 0}</p>
               </div>
               <div className="bg-white/5 rounded-xl p-4">
                 <p className="text-xs text-gray-400">On Hold</p>
@@ -481,7 +481,7 @@ const ReportsPage = () => {
               </div>
               <div className="bg-white/5 rounded-xl p-4">
                 <p className="text-xs text-gray-400">Completed</p>
-                <p className="text-xl font-bold text-emerald-300 mt-1">{projectData.completedProjectsByStatus ?? projectData.completedProjects ?? 0}</p>
+                <p className="text-xl font-bold text-blue-300 mt-1">{projectData.completedProjectsByStatus ?? projectData.completedProjects ?? 0}</p>
               </div>
               <div className="bg-white/5 rounded-xl p-4">
                 <p className="text-xs text-gray-400">Cancelled</p>
@@ -524,7 +524,7 @@ const ReportsPage = () => {
               <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
                 <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Total Customer Organizations</p>
                 <p className="text-3xl font-bold text-white mt-2">{fmt(healthData.totalOrganizations)}</p>
-                <p className="text-xs text-teal-400 mt-1">{healthData.activeOrganizations} Active Orgs</p>
+                <p className="text-xs text-blue-400 mt-1">{healthData.activeOrganizations} Active Orgs</p>
               </div>
               <div className="bg-[#15171e] border border-rose-500/20 bg-rose-500/10 rounded-2xl p-5">
                 <p className="text-xs font-semibold uppercase tracking-widest text-rose-400">At-Risk Organizations</p>
@@ -547,16 +547,16 @@ const ReportsPage = () => {
               <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
                 <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Total Tickets</p>
                 <p className="text-3xl font-bold text-white mt-2">{fmt(supportData.totalTickets)}</p>
-                <p className="text-xs text-teal-400 mt-1">{supportData.openTickets} Open / {supportData.inProgressTickets} In Progress</p>
+                <p className="text-xs text-blue-400 mt-1">{supportData.openTickets} Open / {supportData.inProgressTickets} In Progress</p>
               </div>
-              <div className="bg-[#15171e] border border-emerald-500/20 bg-emerald-500/10 rounded-2xl p-5">
-                <p className="text-xs font-semibold uppercase tracking-widest text-emerald-400">SLA Compliance Rate</p>
-                <p className="text-3xl font-bold text-emerald-100 mt-2">{(supportData.slaComplianceRatePercent ?? 0).toFixed(1)}%</p>
+              <div className="bg-[#15171e] border border-blue-500/20 bg-blue-500/10 rounded-2xl p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">SLA Compliance Rate</p>
+                <p className="text-3xl font-bold text-blue-100 mt-2">{(supportData.slaComplianceRatePercent ?? 0).toFixed(1)}%</p>
                 <p className="text-xs text-rose-400 mt-1">{supportData.slaBreachedTickets} Breached Tickets</p>
               </div>
               <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">
                 <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Avg Resolution Time</p>
-                <p className="text-3xl font-bold text-teal-300 mt-2">{(supportData.avgResolutionTimeHours ?? 0).toFixed(1)} hrs</p>
+                <p className="text-3xl font-bold text-blue-300 mt-2">{(supportData.avgResolutionTimeHours ?? 0).toFixed(1)} hrs</p>
                 <p className="text-xs text-gray-500 mt-1">From Ticket Creation</p>
               </div>
               <div className="bg-[#15171e] border border-white/5 rounded-2xl p-5">

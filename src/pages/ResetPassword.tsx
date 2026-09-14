@@ -98,7 +98,7 @@ const ResetPassword = () => {
       <div className="w-[95vw] min-h-[90vh] bg-white rounded-3xl overflow-hidden shadow-2xl flex">
 
         {/* ── Left branding panel ── */}
-        <div className="hidden md:flex w-[42%] bg-gradient-to-br from-teal-600 via-teal-700 to-cyan-800 text-white p-16 flex-col justify-between shrink-0">
+        <div className="hidden md:flex w-[42%] bg-gradient-to-br from-blue-600 via-blue-700 to-cyan-800 text-white p-16 flex-col justify-between shrink-0">
           <div>
             <span className="text-xl font-bold tracking-widest uppercase">
               PayMedia
@@ -113,7 +113,7 @@ const ResetPassword = () => {
               <br />
               Password
             </h1>
-            <p className="mt-8 text-lg text-teal-100 max-w-sm leading-relaxed">
+            <p className="mt-8 text-lg text-blue-100 max-w-sm leading-relaxed">
               Ensure your account security by selecting a robust, custom password that complies with our compliance rules.
             </p>
           </div>
@@ -128,7 +128,7 @@ const ResetPassword = () => {
             {validating ? (
               // Loading State
               <div className="flex flex-col items-center justify-center py-20 text-center">
-                <RefreshCw className="animate-spin text-teal-600 mb-4" size={40} />
+                <RefreshCw className="animate-spin text-blue-600 mb-4" size={40} />
                 <p className="text-gray-500 font-semibold text-base">Validating secure token...</p>
               </div>
             ) : !isValidToken ? (
@@ -147,7 +147,7 @@ const ResetPassword = () => {
                 <div className="flex flex-col gap-4">
                   <button
                     onClick={() => navigate("/forgot-password")}
-                    className="w-full bg-teal-600 hover:bg-teal-700 text-white py-4 rounded-2xl font-semibold text-base shadow-lg transition-colors"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-semibold text-base shadow-lg transition-colors"
                   >
                     Request New Reset Link
                   </button>
@@ -182,7 +182,7 @@ const ResetPassword = () => {
                     <label className="block text-xs font-semibold uppercase tracking-widest text-gray-400 mb-2">
                       New Password
                     </label>
-                    <div className={`flex items-center bg-gray-100 rounded-2xl px-5 py-4 transition-all duration-200 focus-within:bg-white focus-within:ring-2 ${fieldErrors.password ? "ring-2 ring-red-400" : "focus-within:ring-teal-500"}`}>
+                    <div className={`flex items-center bg-gray-100 rounded-2xl px-5 py-4 transition-all duration-200 focus-within:bg-white focus-within:ring-2 ${fieldErrors.password ? "ring-2 ring-red-400" : "focus-within:ring-blue-500"}`}>
                       <Lock size={18} className="text-gray-400 shrink-0" />
                       <input
                         type={showPassword ? "text" : "password"}
@@ -219,7 +219,7 @@ const ResetPassword = () => {
                     <label className="block text-xs font-semibold uppercase tracking-widest text-gray-400 mb-2">
                       Confirm Password
                     </label>
-                    <div className={`flex items-center bg-gray-100 rounded-2xl px-5 py-4 transition-all duration-200 focus-within:bg-white focus-within:ring-2 ${fieldErrors.confirmPassword ? "ring-2 ring-red-400" : "focus-within:ring-teal-500"}`}>
+                    <div className={`flex items-center bg-gray-100 rounded-2xl px-5 py-4 transition-all duration-200 focus-within:bg-white focus-within:ring-2 ${fieldErrors.confirmPassword ? "ring-2 ring-red-400" : "focus-within:ring-blue-500"}`}>
                       <Lock size={18} className="text-gray-400 shrink-0" />
                       <input
                         type={showConfirm ? "text" : "password"}
@@ -250,7 +250,7 @@ const ResetPassword = () => {
                 <button
                   onClick={handleSubmit}
                   disabled={submitting}
-                  className="w-full mt-8 bg-teal-600 hover:bg-teal-700 active:scale-[0.98] transition-all duration-200 text-white py-4 rounded-2xl font-semibold text-base shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full mt-8 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] transition-all duration-200 text-white py-4 rounded-2xl font-semibold text-base shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitting ? "Resetting Password..." : "Reset Password →"}
                 </button>

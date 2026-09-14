@@ -13,7 +13,7 @@ const Toast: React.FC<ToastProps> = ({ message, type = "info", onClose }) => {
   }, [message, onClose]);
 
   const classes = type === "success"
-    ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
+    ? "border-blue-500/20 bg-blue-500/10 text-blue-300"
     : type === "error"
       ? "border-rose-500/20 bg-rose-500/10 text-rose-300"
       : "border-white/10 bg-[#1a1d27] text-gray-300";
