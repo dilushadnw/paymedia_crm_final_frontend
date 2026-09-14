@@ -96,7 +96,9 @@ const RoleList = () => {
         {/* Role Cards Grid */}
         {!loading && !error && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {roles.map((role) => {
+            {roles
+              .filter((role) => !["HR", "RESOURCE_MANAGER", "ADMIN"].includes(role.name))
+              .map((role) => {
               const theme = ROLE_THEMES[role.name] || {
                 gradient: "from-gray-500/20 to-slate-500/20 hover:border-gray-500/40",
                 text: "text-gray-400",

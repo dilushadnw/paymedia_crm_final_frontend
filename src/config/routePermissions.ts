@@ -35,6 +35,12 @@ export const PERMISSIONS = {
   RESOURCE_UPDATE: "RESOURCE_UPDATE",
   RESOURCE_ALLOCATE: "RESOURCE_ALLOCATE",
   RESOURCE_APPROVE: "RESOURCE_APPROVE",
+  // Module-visibility permissions (control sidebar per role)
+  ACCESS_PAYMENT_TRACKING: "ACCESS_PAYMENT_TRACKING",
+  ACCESS_SUPPORT_TICKETS: "ACCESS_SUPPORT_TICKETS",
+  ACCESS_CLIENT_COMMS: "ACCESS_CLIENT_COMMS",
+  ACCESS_HEALTH_SCORECARD: "ACCESS_HEALTH_SCORECARD",
+  ACCESS_KNOWLEDGE_HUB: "ACCESS_KNOWLEDGE_HUB",
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -110,6 +116,13 @@ export const NAV_ITEM_PERMISSIONS: Record<string, Permission[]> = {
   "/users": MODULE_VIEW.users,
   "/roles": MODULE_VIEW.roles,
   "/communication": [],
+  // Permission-gated module-visibility routes
+  "/payment-tracking": [PERMISSIONS.ACCESS_PAYMENT_TRACKING, PERMISSIONS.BILLING_VIEW, PERMISSIONS.MANAGE_BILLING],
+  "/support-tickets": [PERMISSIONS.ACCESS_SUPPORT_TICKETS],
+  "/client-communications": [PERMISSIONS.ACCESS_CLIENT_COMMS],
+  "/health-scorecard": [PERMISSIONS.ACCESS_HEALTH_SCORECARD],
+  "/knowledge-hub": [PERMISSIONS.ACCESS_KNOWLEDGE_HUB],
+  "/reports": [PERMISSIONS.VIEW_ANALYTICS],
 };
 
 /** Ordered landing routes after login (first match wins). */
