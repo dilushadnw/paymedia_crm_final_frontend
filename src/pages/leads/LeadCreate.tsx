@@ -278,7 +278,7 @@ const LeadCreate: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <Field label="Estimated Value ($)">
+                <Field label="Estimated Value (LKR)">
                   <input
                     id="lead-value-input"
                     type="number"

@@ -198,9 +198,9 @@ const CreatePurchaseOrderPage: React.FC = () => {
             </div>
 
             {/* Amount */}
-            <div>
+            <div className="md:col-span-2">
               <label className="mb-2 block text-sm font-semibold text-gray-300">
-                Amount <span className="text-rose-400">*</span>
+                Amount (LKR) <span className="text-rose-400">*</span>
               </label>
               <input
                 id="input-po-amount"
@@ -212,21 +212,6 @@ const CreatePurchaseOrderPage: React.FC = () => {
                 placeholder="0.00"
                 className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white placeholder-gray-600 outline-none transition focus:border-[#2563eb]"
               />
-            </div>
-
-            {/* Currency */}
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-300">Currency</label>
-              <select
-                id="select-po-currency"
-                value={form.currency}
-                onChange={(e) => setForm({ ...form, currency: e.target.value })}
-                className="w-full rounded-xl border border-white/5 bg-[#0f1117] px-4 py-3 text-sm text-white outline-none transition focus:border-[#2563eb]"
-              >
-                {["USD", "EUR", "GBP", "AUD", "CAD", "SGD", "AED", "LKR"].map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
             </div>
 
             {/* Issue Date */}

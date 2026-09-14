@@ -82,7 +82,7 @@ const LeadDetails: React.FC = () => {
   const [showConvertModal, setShowConvertModal] = useState(false);
   const [convertForm, setConvertForm] = useState({
     opportunityName: "",
-    currency: "USD",
+    currency: "LKR",
     targetValue: "",
     expectedCloseDate: "",
   });
@@ -127,7 +127,7 @@ const LeadDetails: React.FC = () => {
     const orgOrName = lead.organizationName || lead.fullName;
     setConvertForm({
       opportunityName: `${orgOrName} - Q3 Expansion`,
-      currency: "USD",
+      currency: "LKR",
       targetValue: lead.estimatedValue != null ? String(lead.estimatedValue) : "",
       expectedCloseDate: "",
     });
@@ -558,42 +558,21 @@ const LeadDetails: React.FC = () => {
                 )}
               </div>
 
-              {/* Expected Close Date + Currency */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">
-                    Expected Close Date
-                  </label>
-                  <input
-                    id="convert-close-date"
-                    type="date"
-                    value={convertForm.expectedCloseDate}
-                    onChange={(e) => setConvertForm((f) => ({ ...f, expectedCloseDate: e.target.value }))}
-                    className={"w-full px-4 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition text-sm text-gray-800 cursor-pointer" + (convertErrors.expectedCloseDate ? " border-red-400" : " border-gray-200")}
-                  />
-                  {convertErrors.expectedCloseDate && (
-                    <p className="mt-1 text-xs text-red-500">{convertErrors.expectedCloseDate}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">
-                    Currency
-                  </label>
-                  <div className="relative">
-                    <select
-                      id="convert-currency"
-                      value={convertForm.currency}
-                      onChange={(e) => setConvertForm((f) => ({ ...f, currency: e.target.value }))}
-                      className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition text-sm text-gray-800 appearance-none cursor-pointer pr-8"
-                    >
-                      {CURRENCIES.map((c) => (
-                        <option key={c.code} value={c.code}>{c.label}</option>
-                      ))}
-                    </select>
-                    <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-                  </div>
-                </div>
+              {/* Expected Close Date */}
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">
+                  Expected Close Date
+                </label>
+                <input
+                  id="convert-close-date"
+                  type="date"
+                  value={convertForm.expectedCloseDate}
+                  onChange={(e) => setConvertForm((f) => ({ ...f, expectedCloseDate: e.target.value }))}
+                  className={"w-full px-4 py-3 bg-white border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 transition text-sm text-gray-800 cursor-pointer" + (convertErrors.expectedCloseDate ? " border-red-400" : " border-gray-200")}
+                />
+                {convertErrors.expectedCloseDate && (
+                  <p className="mt-1 text-xs text-red-500">{convertErrors.expectedCloseDate}</p>
+                )}
               </div>
 
               {/* Target Value — auto-populated from lead.estimatedValue */}
@@ -602,7 +581,7 @@ const LeadDetails: React.FC = () => {
                   Target Value
                 </label>
                 <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-600 transition">
-                  <span className="px-3 py-3 bg-gray-50 text-gray-500 text-sm font-medium border-r border-gray-200">$</span>
+                  <span className="px-3 py-3 bg-gray-50 text-gray-500 text-sm font-medium border-r border-gray-200">LKR</span>
                   <input
                     id="convert-target-value"
                     type="number"
