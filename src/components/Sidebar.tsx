@@ -81,7 +81,6 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Project Lifecycle",   to: "/projects",            icon: <Rocket size={17} /> },
       { label: "Change Requests",     to: "/change-requests",     icon: <GitPullRequestArrow size={17} /> },
-      { label: "Resource Management", to: "/resource-management", icon: <UserCheck size={17} /> },
       { label: "Risk Management",     to: "/risk-management",     icon: <ShieldAlert size={17} /> },
     ],
   },

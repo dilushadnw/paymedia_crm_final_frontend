@@ -185,7 +185,7 @@ const PaymentTrackingDashboard: React.FC = () => {
 
             {/* Total Paid */}
             <StatCard
-              label="Collected"
+              label="Received"
               value={fmt(revenue.totalPaid)}
               sub={`${revenue.paidCount} milestones fully paid`}
               icon={<CheckCircle2 size={18} />}

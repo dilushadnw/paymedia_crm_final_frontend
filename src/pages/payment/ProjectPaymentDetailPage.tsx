@@ -34,7 +34,6 @@ import { formatCurrency, normalizeCurrencyCode } from "../../utils/currency";
 const PAYMENT_STATUSES: MilestonePaymentStatus[] = [
   "PENDING",
   "INVOICED",
-  "PARTIALLY_PAID",
   "PAID",
   "OVERDUE",
 ];
@@ -59,7 +58,7 @@ const STATUS_CONFIG: Record<
     icon: <CheckCircle2 size={11} />,
   },
   PAID: {
-    label: "Paid",
+    label: "Received",
     cls: "bg-blue-500/10 text-blue-400 border border-blue-500/20",
     icon: <CheckCircle2 size={11} />,
   },

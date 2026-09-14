@@ -1,7 +1,11 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../api/axiosConfig";
+import { Calendar as BigCalendar, dateFnsLocalizer, Views } from "react-big-calendar";
+import { format, parse, startOfWeek, getDay } from "date-fns";
+import { enUS } from "date-fns/locale/en-US";
+import "react-big-calendar/lib/css/react-big-calendar.css";
 import {
   Phone,
   Mail,
@@ -13,7 +17,8 @@ import {
   RefreshCw,
   ArrowDownLeft,
   ArrowUpRight,
-  Calendar,
+  Calendar as CalendarIcon,
+  LayoutList,
   Link2,
   X,
   ChevronDown,
@@ -22,6 +27,30 @@ import {
   XCircle,
   AlarmClock,
 } from "lucide-react";
+
+// ─── Localizer & Calendar Types ────────────────────────────────────────────────
+
+const locales = {
+  "en-US": enUS,
+};
+
+const localizer = dateFnsLocalizer({
+  format,
+  parse,
+  startOfWeek,
+  getDay,
+  locales,
+});
+
+interface CommCalendarEvent {
+  id: string;
+  title: string;
+  start: Date;
+  end: Date;
+  channelType: ChannelType;
+  entry: CommunicationEntry;
+  isFollowUp?: boolean;
+}
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -73,37 +102,37 @@ const CHANNEL_CONFIG: Record<
   CALL: {
     label: "Call",
     icon: <Phone size={14} />,
-    color: "text-blue-400",
+    color: "text-blue-600 dark:text-blue-400",
     bg: "bg-blue-500/10",
     border: "border-blue-500/30",
   },
   EMAIL: {
     label: "Email",
     icon: <Mail size={14} />,
-    color: "text-sky-400",
+    color: "text-sky-600 dark:text-sky-400",
     bg: "bg-sky-500/10",
     border: "border-sky-500/30",
   },
   MEETING: {
     label: "Meeting",
     icon: <Users size={14} />,
-    color: "text-amber-400",
+    color: "text-amber-600 dark:text-amber-400",
     bg: "bg-amber-500/10",
     border: "border-amber-500/30",
   },
   NOTE: {
     label: "Note",
     icon: <StickyNote size={14} />,
-    color: "text-purple-400",
+    color: "text-purple-600 dark:text-purple-400",
     bg: "bg-purple-500/10",
     border: "border-purple-500/30",
   },
   WHATSAPP: {
     label: "WhatsApp",
     icon: <MessageCircle size={14} />,
-    color: "text-blue-400",
-    bg: "bg-blue-500/10",
-    border: "border-blue-500/30",
+    color: "text-emerald-600 dark:text-emerald-400",
+    bg: "bg-emerald-500/10",
+    border: "border-emerald-500/30",
   },
 };
 
@@ -134,17 +163,18 @@ const toDateTimeLocal = (date?: Date) => {
 interface ModalProps {
   open: boolean;
   initialChannel?: ChannelType;
+  initialStatus?: CommStatus;
   organisations: Organisation[];
   onClose: () => void;
   onSaved: () => void;
 }
 
 const LogCommunicationModal: React.FC<ModalProps> = ({
-  open, initialChannel, organisations, onClose, onSaved,
+  open, initialChannel, initialStatus, organisations, onClose, onSaved,
 }) => {
   const [channelType, setChannelType] = useState<ChannelType>(initialChannel ?? "CALL");
   const [direction, setDirection] = useState<Direction>("OUTBOUND");
-  const [status, setStatus] = useState<CommStatus>("COMPLETED");
+  const [status, setStatus] = useState<CommStatus>(initialStatus ?? "COMPLETED");
   const [subject, setSubject] = useState("");
   const [content, setContent] = useState("");
   const [orgId, setOrgId] = useState("");
@@ -160,10 +190,19 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  // Reset when channel changes via quick-action buttons
+  // Reset when modal opens or initial props change
   useEffect(() => {
-    if (initialChannel) setChannelType(initialChannel);
-  }, [initialChannel]);
+    if (open) {
+      if (initialChannel) setChannelType(initialChannel);
+      const s = initialStatus ?? "COMPLETED";
+      setStatus(s);
+      if (s === "SCHEDULED") {
+        setCommDate("");
+      } else {
+        setCommDate(toDateTimeLocal(new Date()));
+      }
+    }
+  }, [open, initialChannel, initialStatus]);
 
   // Load contacts when org changes
   useEffect(() => {
@@ -174,6 +213,8 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
   }, [orgId]);
 
   if (!open) return null;
+
+  const isScheduled = status === "SCHEDULED";
 
   const handleOrgChange = (id: string) => {
     setOrgId(id);
@@ -194,6 +235,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
     setError("");
     if (!subject.trim()) { setError("Subject is required."); return; }
     if (!orgId) { setError("Please select an organisation."); return; }
+    if (isScheduled && !commDate) { setError("Please select the scheduled event date & time."); return; }
     setSaving(true);
     try {
       await api.post("/api/communications", {
@@ -231,8 +273,12 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
               {cfg.icon}
             </span>
             <div>
-              <h2 className="text-sm font-bold text-white">Log Communication</h2>
-              <p className="text-xs text-gray-500">BRD §3.5 — Client Interaction Record</p>
+              <h2 className="text-sm font-bold text-white">
+                {isScheduled ? "Schedule Communication / Event" : "Log Communication"}
+              </h2>
+              <p className="text-xs text-gray-500">
+                {isScheduled ? "BRD §3.5 — Schedule Future Interaction" : "BRD §3.5 — Client Interaction Record"}
+              </p>
             </div>
           </div>
           <button
@@ -366,14 +412,20 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
             {/* Notes / Content */}
             <div>
               <label className="block text-xs font-medium text-gray-400 mb-1.5">
-                {channelType === "MEETING" ? "Meeting Minutes (MoM)" : "Notes / Summary"}
+                {isScheduled
+                  ? "Event Agenda / Meeting Notes"
+                  : channelType === "MEETING"
+                  ? "Meeting Minutes (MoM)"
+                  : "Notes / Summary"}
               </label>
               <textarea
                 value={content}
                 onChange={e => setContent(e.target.value)}
                 rows={4}
                 placeholder={
-                  channelType === "MEETING"
+                  isScheduled
+                    ? "Meeting agenda, key topics to cover, preparation notes..."
+                    : channelType === "MEETING"
                     ? "Attendees, agenda, decisions made, action items…"
                     : "Conversation summary, key points discussed…"
                 }
@@ -385,7 +437,8 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-gray-400 mb-1.5 flex items-center gap-1.5">
-                  <Calendar size={11} /> Communication Date
+                  <CalendarIcon size={11} />
+                  {isScheduled ? "Scheduled Date & Time *" : "Communication Date"}
                 </label>
                 <input
                   type="datetime-local"
@@ -396,7 +449,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-400 mb-1.5 flex items-center gap-1.5">
-                  <AlarmClock size={11} /> Next Follow-up Date
+                  <AlarmClock size={11} /> {isScheduled ? "Follow-up Date (Optional)" : "Next Follow-up Date"}
                 </label>
                 <input
                   type="datetime-local"
@@ -469,12 +522,16 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-xl text-xs font-semibold bg-blue-500 text-white hover:bg-blue-400 disabled:opacity-50 transition flex items-center gap-2"
+              className={`px-5 py-2 rounded-xl text-xs font-semibold text-white transition flex items-center gap-2 ${
+                isScheduled ? "bg-amber-600 hover:bg-amber-500" : "bg-blue-600 hover:bg-blue-500"
+              } disabled:opacity-50`}
             >
               {saving ? (
                 <>
                   <RefreshCw size={12} className="animate-spin" /> Saving…
                 </>
+              ) : isScheduled ? (
+                "Schedule Event"
               ) : (
                 "Save Communication Log"
               )}
@@ -631,16 +688,26 @@ const ClientCommunicationsPage: React.FC = () => {
   const [refreshing, setRefreshing]     = useState(false);
   const [error, setError]               = useState("");
 
+  // View state: List or Calendar
+  const [viewMode, setViewMode]         = useState<"list" | "calendar">("list");
+  const [selectedEvent, setSelectedEvent] = useState<CommunicationEntry | null>(null);
+  const [calendarDate, setCalendarDate]   = useState<Date>(new Date());
+  const [calendarView, setCalendarView]   = useState<any>("month");
+
   // Filters
   const [filterChannel, setFilterChannel] = useState("");
   const [filterOrgId, setFilterOrgId]     = useState("");
+  const [filterStatus, setFilterStatus]   = useState("");
+  const [upcomingOnly, setUpcomingOnly]   = useState(false);
 
   // Modal
   const [modalOpen, setModalOpen]           = useState(false);
   const [modalChannel, setModalChannel]     = useState<ChannelType | undefined>();
+  const [modalStatus, setModalStatus]       = useState<CommStatus | undefined>();
 
-  const openModal = (channel?: ChannelType) => {
+  const openModal = (channel?: ChannelType, status?: CommStatus) => {
     setModalChannel(channel);
+    setModalStatus(status);
     setModalOpen(true);
   };
 
@@ -673,6 +740,106 @@ const ClientCommunicationsPage: React.FC = () => {
   useEffect(() => {
     void fetchLogs();
   }, [fetchLogs]);
+
+  // Filter entries in memory for list and calendar views
+  const filteredEntries = useMemo(() => {
+    const now = new Date();
+    return entries.filter((e) => {
+      if (filterChannel && e.channelType !== filterChannel) return false;
+      if (filterOrgId && e.organizationId !== filterOrgId) return false;
+      if (filterStatus && e.status !== filterStatus) return false;
+      if (upcomingOnly) {
+        const commD = e.communicationDate ? new Date(e.communicationDate) : null;
+        const followD = e.nextFollowUpDate ? new Date(e.nextFollowUpDate) : null;
+        const isUpcomingComm = e.status === "SCHEDULED" || (commD && commD >= now);
+        const isUpcomingFollow = followD && followD >= now;
+        if (!isUpcomingComm && !isUpcomingFollow) return false;
+      }
+      return true;
+    });
+  }, [entries, filterChannel, filterOrgId, filterStatus, upcomingOnly]);
+
+  // Convert entries for react-big-calendar
+  const calendarEvents: CommCalendarEvent[] = useMemo(() => {
+    const list: CommCalendarEvent[] = [];
+    filteredEntries.forEach((e) => {
+      if (e.communicationDate) {
+        const startDate = new Date(e.communicationDate);
+        const endDate = new Date(startDate.getTime() + 30 * 60 * 1000);
+        const channelLabel = CHANNEL_CONFIG[e.channelType]?.label ?? e.channelType;
+        const orgStr = e.organizationName ? ` (${e.organizationName})` : "";
+        list.push({
+          id: `comm-${e.id}`,
+          title: `${channelLabel}: ${e.subject}${orgStr}`,
+          start: startDate,
+          end: endDate,
+          channelType: e.channelType,
+          entry: e,
+          isFollowUp: false,
+        });
+      }
+      if (e.nextFollowUpDate) {
+        const fuStart = new Date(e.nextFollowUpDate);
+        const fuEnd = new Date(fuStart.getTime() + 30 * 60 * 1000);
+        list.push({
+          id: `fu-${e.id}`,
+          title: `🔔 Follow-up: ${e.subject}${e.organizationName ? ` (${e.organizationName})` : ""}`,
+          start: fuStart,
+          end: fuEnd,
+          channelType: e.channelType,
+          entry: e,
+          isFollowUp: true,
+        });
+      }
+    });
+    return list;
+  }, [filteredEntries]);
+
+  const eventStyleGetter = (evt: CommCalendarEvent) => {
+    let bg = "#3b82f6";
+    let border = "#60a5fa";
+
+    if (evt.isFollowUp) {
+      bg = "#e11d48";
+      border = "#fda4af";
+    } else {
+      switch (evt.channelType) {
+        case "CALL":
+          bg = "#2563eb";
+          border = "#60a5fa";
+          break;
+        case "EMAIL":
+          bg = "#0284c7";
+          border = "#38bdf8";
+          break;
+        case "MEETING":
+          bg = "#d97706";
+          border = "#fbbf24";
+          break;
+        case "NOTE":
+          bg = "#9333ea";
+          border = "#c084fc";
+          break;
+        case "WHATSAPP":
+          bg = "#16a34a";
+          border = "#4ade80";
+          break;
+      }
+    }
+
+    return {
+      style: {
+        backgroundColor: bg,
+        borderColor: border,
+        borderRadius: "8px",
+        color: "#ffffff",
+        border: `1px solid ${border}`,
+        fontSize: "12px",
+        fontWeight: 500,
+        padding: "2px 6px",
+      },
+    };
+  };
 
   // Suppress unused import warning
   void userEmail;
@@ -718,8 +885,34 @@ const ClientCommunicationsPage: React.FC = () => {
           </button>
         </div>
 
-        {/* ── Filters ── */}
+        {/* ── Filters & View Switcher ── */}
         <div className="flex flex-wrap items-center gap-3 px-1">
+          {/* View Mode Toggle: List / Calendar */}
+          <div className="flex items-center bg-[#13161e] border border-white/8 rounded-xl p-1 mr-2">
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                viewMode === "list"
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-gray-400 hover:text-white"
+              }`}
+            >
+              <LayoutList size={13} /> List
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("calendar")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                viewMode === "calendar"
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-gray-400 hover:text-white"
+              }`}
+            >
+              <CalendarIcon size={13} /> Calendar
+            </button>
+          </div>
+
           <Filter size={13} className="text-gray-500" />
           <div className="relative">
             <select
@@ -747,20 +940,50 @@ const ClientCommunicationsPage: React.FC = () => {
             </select>
             <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
           </div>
-          {(filterChannel || filterOrgId) && (
+
+          {/* Status Filter */}
+          <div className="relative">
+            <select
+              value={filterStatus}
+              onChange={e => setFilterStatus(e.target.value)}
+              className="appearance-none bg-[#13161e] border border-white/8 rounded-xl text-xs text-white pl-3 pr-8 py-2 focus:outline-none focus:border-blue-500/40"
+            >
+              <option value="">All Statuses</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="SCHEDULED">Scheduled</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+            <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+          </div>
+
+          {/* Upcoming Sessions Filter Toggle */}
+          <button
+            type="button"
+            onClick={() => setUpcomingOnly(prev => !prev)}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition ${
+              upcomingOnly
+                ? "bg-amber-600 text-white border-amber-600 shadow-xs"
+                : "bg-[#13161e] border-white/8 text-gray-400 hover:text-white"
+            }`}
+          >
+            <AlarmClock size={13} className={upcomingOnly ? "text-white" : "text-gray-500"} />
+            Upcoming Sessions
+          </button>
+
+          {(filterChannel || filterOrgId || filterStatus || upcomingOnly) && (
             <button
-              onClick={() => { setFilterChannel(""); setFilterOrgId(""); }}
+              onClick={() => { setFilterChannel(""); setFilterOrgId(""); setFilterStatus(""); setUpcomingOnly(false); }}
               className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-white transition"
             >
               <X size={12} /> Clear
             </button>
           )}
           <span className="ml-auto text-xs text-gray-600">
-            {entries.length} record{entries.length !== 1 ? "s" : ""}
+            {filteredEntries.length} record{filteredEntries.length !== 1 ? "s" : ""}
           </span>
         </div>
 
-        {/* ── Activity Timeline Feed ── */}
+        {/* ── Content View (List vs Calendar) ── */}
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3 text-center">
             <RefreshCw size={24} className="animate-spin text-blue-500/50" />
@@ -788,23 +1011,208 @@ const ClientCommunicationsPage: React.FC = () => {
               <Plus size={13} /> Log First Communication
             </button>
           </div>
+        ) : viewMode === "calendar" ? (
+          <div className="comm-calendar-wrapper bg-[#13161e] border border-white/5 rounded-2xl p-5 min-h-[650px]">
+            {/* Quick Date Jump Header */}
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-white/5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-gray-400 flex items-center gap-1.5 mr-1">
+                  <CalendarIcon size={14} className="text-blue-400" /> Jump to:
+                </span>
+
+                {/* Month Dropdown */}
+                <div className="relative">
+                  <select
+                    value={calendarDate.getMonth()}
+                    onChange={(e) => {
+                      const d = new Date(calendarDate);
+                      d.setMonth(parseInt(e.target.value));
+                      setCalendarDate(d);
+                    }}
+                    className="appearance-none bg-[#0f1117] border border-white/10 rounded-xl text-xs text-white pl-3 pr-7 py-1.5 focus:outline-none focus:border-blue-500/40"
+                  >
+                    {[
+                      "January", "February", "March", "April", "May", "June",
+                      "July", "August", "September", "October", "November", "December"
+                    ].map((m, idx) => (
+                      <option key={m} value={idx}>{m}</option>
+                    ))}
+                  </select>
+                  <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                </div>
+
+                {/* Year Dropdown */}
+                <div className="relative">
+                  <select
+                    value={calendarDate.getFullYear()}
+                    onChange={(e) => {
+                      const d = new Date(calendarDate);
+                      d.setFullYear(parseInt(e.target.value));
+                      setCalendarDate(d);
+                    }}
+                    className="appearance-none bg-[#0f1117] border border-white/10 rounded-xl text-xs text-white pl-3 pr-7 py-1.5 focus:outline-none focus:border-blue-500/40"
+                  >
+                    {Array.from({ length: 15 }, (_, i) => 2020 + i).map((y) => (
+                      <option key={y} value={y}>{y}</option>
+                    ))}
+                  </select>
+                  <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                </div>
+
+                {/* Direct Date Picker */}
+                <input
+                  type="date"
+                  value={format(calendarDate, "yyyy-MM-dd")}
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      const [yr, mo, dt] = e.target.value.split("-").map(Number);
+                      const d = new Date(calendarDate);
+                      d.setFullYear(yr, mo - 1, dt);
+                      setCalendarDate(d);
+                    }
+                  }}
+                  className="bg-[#0f1117] border border-white/10 rounded-xl text-xs text-white px-3 py-1.5 focus:outline-none focus:border-blue-500/40"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setCalendarDate(new Date())}
+                className="text-xs text-blue-400 hover:text-blue-300 font-semibold px-3 py-1.5 rounded-xl bg-blue-500/10 border border-blue-500/20 transition"
+              >
+                Go to Today
+              </button>
+            </div>
+
+            <style>{`
+              .rbc-calendar { color: #e5e7eb; font-family: inherit; }
+              .rbc-header { border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important; padding: 10px 4px !important; font-weight: 600; font-size: 0.8rem; color: #9ca3af; text-transform: uppercase; }
+              .rbc-month-view, .rbc-time-view, .rbc-agenda-view { border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 1rem; background-color: #13161e; overflow: hidden; }
+              .rbc-day-bg + .rbc-day-bg, .rbc-month-row + .rbc-month-row { border-left: 1px solid rgba(255, 255, 255, 0.05) !important; border-top: 1px solid rgba(255, 255, 255, 0.05) !important; }
+              .rbc-off-range-bg { background-color: rgba(0, 0, 0, 0.3) !important; }
+              .rbc-date-cell { padding: 4px 8px !important; font-size: 0.8rem; color: #9ca3af; }
+              .rbc-date-cell.rbc-now { color: #60a5fa !important; font-weight: bold; }
+              .rbc-toolbar { margin-bottom: 16px !important; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+              .rbc-toolbar button { color: #d1d5db !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; background-color: #1a1d26 !important; border-radius: 0.5rem !important; padding: 6px 14px !important; font-size: 0.75rem !important; font-weight: 600 !important; }
+              .rbc-toolbar button:hover { background-color: rgba(255, 255, 255, 0.1) !important; color: #ffffff !important; }
+              .rbc-toolbar button.rbc-active { background-color: #2563eb !important; color: #ffffff !important; border-color: #3b82f6 !important; }
+              .rbc-toolbar-label { font-size: 1rem !important; font-weight: 700 !important; color: #ffffff !important; }
+              .rbc-event { cursor: pointer; }
+              .rbc-today { background-color: rgba(59, 130, 246, 0.08) !important; }
+              .rbc-agenda-view table.rbc-agenda-table { border: none !important; }
+              .rbc-agenda-view table.rbc-agenda-table tbody > tr > td { padding: 10px !important; border-top: 1px solid rgba(255, 255, 255, 0.08) !important; color: #e5e7eb; }
+              .rbc-agenda-view table.rbc-agenda-table thead > tr > th { padding: 10px !important; border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important; color: #9ca3af; text-transform: uppercase; font-size: 0.75rem; }
+
+              /* Light Theme Adaptive Overrides */
+              html.light .comm-calendar-wrapper { background-color: #ffffff !important; border-color: #e2e8f0 !important; }
+              html.light .rbc-calendar { color: #1e293b !important; }
+              html.light .rbc-month-view, html.light .rbc-time-view, html.light .rbc-agenda-view { background-color: #ffffff !important; border-color: #e2e8f0 !important; }
+              html.light .rbc-header { border-bottom-color: #cbd5e1 !important; color: #475569 !important; }
+              html.light .rbc-day-bg + .rbc-day-bg, html.light .rbc-month-row + .rbc-month-row { border-left-color: #e2e8f0 !important; border-top-color: #e2e8f0 !important; }
+              html.light .rbc-off-range-bg { background-color: #f8fafc !important; }
+              html.light .rbc-date-cell { color: #64748b !important; }
+              html.light .rbc-date-cell.rbc-now { color: #2563eb !important; }
+              html.light .rbc-toolbar-label { color: #0f172a !important; }
+              html.light .rbc-toolbar button { color: #334155 !important; background-color: #f1f5f9 !important; border-color: #cbd5e1 !important; }
+              html.light .rbc-toolbar button:hover { background-color: #e2e8f0 !important; color: #0f172a !important; }
+              html.light .rbc-toolbar button.rbc-active { background-color: #2563eb !important; color: #ffffff !important; border-color: #2563eb !important; }
+              html.light .rbc-today { background-color: #eff6ff !important; }
+              html.light .rbc-agenda-view table.rbc-agenda-table tbody > tr > td { border-top-color: #e2e8f0 !important; color: #1e293b !important; }
+              html.light .rbc-agenda-view table.rbc-agenda-table thead > tr > th { border-bottom-color: #cbd5e1 !important; color: #475569 !important; }
+            `}</style>
+            <BigCalendar
+              localizer={localizer}
+              events={calendarEvents}
+              startAccessor="start"
+              endAccessor="end"
+              style={{ height: 620 }}
+              eventPropGetter={eventStyleGetter}
+              onSelectEvent={(evt) => setSelectedEvent(evt.entry)}
+              views={["month", "week", "day", "agenda"]}
+              date={calendarDate}
+              onNavigate={(newDate) => setCalendarDate(newDate)}
+              view={calendarView}
+              onView={(newView) => setCalendarView(newView)}
+            />
+          </div>
         ) : (
           <div className="pt-2">
-            {entries.map((entry) => (
+            {filteredEntries.map((entry) => (
               <TimelineCard key={entry.id} entry={entry} />
             ))}
           </div>
         )}
       </div>
 
-      {/* ── Modal ── */}
+      {/* ── Log Modal ── */}
       <LogCommunicationModal
         open={modalOpen}
         initialChannel={modalChannel}
+        initialStatus={modalStatus}
         organisations={organisations}
         onClose={() => setModalOpen(false)}
         onSaved={() => void fetchLogs()}
       />
+
+      {/* ── Event Detail Modal (Calendar Click) ── */}
+      {selectedEvent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-[#13161e] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
+            <button
+              onClick={() => setSelectedEvent(null)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition"
+            >
+              <X size={16} />
+            </button>
+
+            <div className="flex items-center gap-3">
+              <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold border flex items-center gap-1.5 ${CHANNEL_CONFIG[selectedEvent.channelType].bg} ${CHANNEL_CONFIG[selectedEvent.channelType].color} ${CHANNEL_CONFIG[selectedEvent.channelType].border}`}>
+                {CHANNEL_CONFIG[selectedEvent.channelType].icon}
+                {CHANNEL_CONFIG[selectedEvent.channelType].label}
+              </span>
+              <span className="text-xs text-gray-400 font-mono">
+                {selectedEvent.direction}
+              </span>
+              <span className={`text-xs font-semibold flex items-center gap-1 ${STATUS_CONFIG[selectedEvent.status].color}`}>
+                {STATUS_CONFIG[selectedEvent.status].icon}
+                {STATUS_CONFIG[selectedEvent.status].label}
+              </span>
+            </div>
+
+            <div>
+              <h3 className="text-base font-bold text-white">{selectedEvent.subject}</h3>
+              {selectedEvent.organizationName && (
+                <p className="text-xs text-blue-400 mt-1">
+                  {selectedEvent.organizationName} {selectedEvent.contactName ? `• ${selectedEvent.contactName}` : ""}
+                </p>
+              )}
+            </div>
+
+            <div className="bg-white/3 border border-white/5 rounded-xl p-3 text-xs text-gray-300 whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto">
+              {selectedEvent.content || "No details or notes recorded."}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs text-gray-400 pt-1 border-t border-white/5">
+              <div>
+                <span className="text-gray-500 block text-[10px] uppercase font-semibold">Comm Date</span>
+                {formatDate(selectedEvent.communicationDate)}
+              </div>
+              {selectedEvent.nextFollowUpDate && (
+                <div>
+                  <span className="text-amber-400 block text-[10px] uppercase font-semibold">Next Follow-up</span>
+                  {formatDate(selectedEvent.nextFollowUpDate)}
+                </div>
+              )}
+              {selectedEvent.loggedByName && (
+                <div>
+                  <span className="text-gray-500 block text-[10px] uppercase font-semibold">Logged By</span>
+                  {selectedEvent.loggedByName}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 };
