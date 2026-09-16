@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   TrendingUp,
@@ -25,7 +26,7 @@ import type {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const ACTION_CONFIG: Record<ActionType, { icon: JSX.Element; iconBg: string; cta: string; ctaStyle: string }> = {
+const ACTION_CONFIG: Record<ActionType, { icon: ReactNode; iconBg: string; cta: string; ctaStyle: string }> = {
   SCHEDULE_CALL: {
     icon: <Phone size={14} />,
     iconBg: "bg-sky-500/15 text-sky-400",
@@ -46,7 +47,7 @@ const ACTION_CONFIG: Record<ActionType, { icon: JSX.Element; iconBg: string; cta
   },
 };
 
-const STATUS_BADGE: Record<ActionStatus, { label: string; style: string; icon: JSX.Element }> = {
+const STATUS_BADGE: Record<ActionStatus, { label: string; style: string; icon: ReactNode }> = {
   PENDING:     { label: "Pending",     style: "bg-gray-500/15 text-gray-400",   icon: <Clock size={10} /> },
   IN_PROGRESS: { label: "In Progress", style: "bg-amber-500/15 text-amber-400", icon: <Activity size={10} /> },
   RESOLVED:    { label: "Resolved",    style: "bg-blue-500/15 text-blue-400", icon: <CheckCircle size={10} /> },

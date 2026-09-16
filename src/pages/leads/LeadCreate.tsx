@@ -10,6 +10,7 @@ import {
   type LeadStage,
 } from "../../services/leadService";
 import { getOrganizations, type OrganizationResponse } from "../../services/organizationService";
+import { getContactsByOrganization, type ContactResponse } from "../../services/contactService";
 
 // ── Section wrapper ──────────────────────────────────────────────────────────
 
@@ -70,12 +71,23 @@ const LeadCreate: React.FC = () => {
   const [apiError, setApiError]    = useState<string | null>(null);
 
   const [organizations, setOrganizations] = useState<OrganizationResponse[]>([]);
+  const [orgContacts, setOrgContacts] = useState<ContactResponse[]>([]);
 
   useEffect(() => {
     getOrganizations(0, 100)
       .then((r) => setOrganizations(r.content))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (form.organizationId) {
+      getContactsByOrganization(form.organizationId)
+        .then(setOrgContacts)
+        .catch(() => setOrgContacts([]));
+    } else {
+      setOrgContacts([]);
+    }
+  }, [form.organizationId]);
 
   // ── Validation ─────────────────────────────────────────────────────────
   const validate = (): boolean => {
@@ -184,6 +196,30 @@ const LeadCreate: React.FC = () => {
 
           {/* ── CONTACT INFO ─────────────────────────────────────────── */}
           <Section icon={<Star size={15} />} label="Contact Information">
+            <Field label="Contact Person Name">
+              <div className="relative">
+                <select
+                  value={form.contactPersonName ?? ""}
+                  onChange={(e) => {
+                    const selectedName = e.target.value;
+                    set("contactPersonName", selectedName);
+                    const contact = orgContacts.find(c => c.fullName === selectedName);
+                    if (contact) {
+                      set("email", contact.businessEmail || "");
+                      set("phoneNumber", contact.mobileNumber || "");
+                    }
+                  }}
+                  className={selectCls}
+                >
+                  <option value="">— Select Contact Person —</option>
+                  {orgContacts.map((c) => (
+                    <option key={c.id} value={c.fullName}>{c.fullName}</option>
+                  ))}
+                </select>
+                <ChevronDown size={14} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+              </div>
+            </Field>
+
             <Field label="Email Address" error={errors.email}>
               <input
                 id="lead-email-input"
@@ -240,6 +276,8 @@ const LeadCreate: React.FC = () => {
                   <option value="REFERRAL">Referral</option>
                   <option value="EVENT">Event</option>
                   <option value="OUTBOUND">Outbound</option>
+                  <option value="TENDER">Tender</option>
+                  <option value="PARTNERSHIP">Partnership</option>
                 </select>
                 <ChevronDown size={14} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
               </div>

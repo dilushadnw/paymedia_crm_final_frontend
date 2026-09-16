@@ -224,7 +224,9 @@ const ProjectDocumentDetailsPage: React.FC = () => {
   }
 
   const currentStatusConfig = STATUS_CONFIG[document.status] || STATUS_CONFIG.NOT_STARTED;
-  const displayVersion = selectedVersion ? `v${selectedVersion.versionNumber}.0` : `v${document.currentVersion}.0`;
+  const displayVersion = selectedVersion 
+    ? `v${selectedVersion.versionNumber}.0` 
+    : versions.length > 0 ? `v${document.currentVersion}.0` : "Pending Upload";
   const isLatestSelected = selectedVersion && selectedVersion.versionNumber === document.currentVersion;
 
   return (

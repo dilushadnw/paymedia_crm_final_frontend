@@ -36,6 +36,11 @@ export const getContacts = async (): Promise<ContactResponse[]> => {
   return response.data;
 };
 
+export const getContactsByOrganization = async (orgId: string): Promise<ContactResponse[]> => {
+  const response = await axiosInstance.get(`/api/organizations/${orgId}/contacts`);
+  return response.data;
+};
+
 export const getContactById = async (id: string): Promise<ContactResponse> => {
   const response = await axiosInstance.get(`/api/contacts/${id}`);
   return response.data;

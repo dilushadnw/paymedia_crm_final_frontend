@@ -29,9 +29,13 @@ export interface SalesAnalyticsResponse {
   totalOpportunities: number;
   activeOpportunities: number;
   pipelineValue: number;
+  leadValue: number;
+  combinedPipelineValue: number;
   leadsByStage: Record<string, number>;
+  leadValueByStage?: Record<string, number>;
   leadsBySource?: Record<string, number>;
   opportunitiesByStage: Record<string, number>;
+  opportunityValueByStage?: Record<string, number>;
   totalProposals?: number;
   submittedProposals?: number;
   approvedProposals?: number;

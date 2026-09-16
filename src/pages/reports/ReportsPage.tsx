@@ -35,7 +35,7 @@ import {
 } from "../../services/dashboardService";
 
 type ReportTab = "executive" | "sales" | "finance" | "projects" | "contract" | "customer-health" | "support" | "audit";
-type DateRangePreset = "7d" | "30d" | "90d" | "180d" | "1y" | "all";
+type DateRangePreset = "7d" | "30d" | "90d" | "180d" | "1y" | "all" | "custom";
 
 const fmt = (n?: number | null) => (n == null ? "0" : new Intl.NumberFormat("en-US").format(n));
 const fmtCurrency = (n?: number | null) =>
@@ -69,6 +69,8 @@ const getDateRange = (preset: DateRangePreset): { startDate?: string; endDate?: 
 const ReportsPage = () => {
   const [activeTab, setActiveTab] = useState<ReportTab>("sales");
   const [datePreset, setDatePreset] = useState<DateRangePreset>("all");
+  const [customStartDate, setCustomStartDate] = useState<string>("");
+  const [customEndDate, setCustomEndDate] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +89,9 @@ const ReportsPage = () => {
   const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const { startDate, endDate } = getDateRange(datePreset);
+    const { startDate, endDate } = datePreset === "custom" 
+      ? { startDate: customStartDate || undefined, endDate: customEndDate || undefined }
+      : getDateRange(datePreset);
     try {
       if (activeTab === "executive") {
         const res = await getDashboardStats(startDate, endDate);
@@ -124,7 +128,7 @@ const ReportsPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, datePreset]);
+  }, [activeTab, datePreset, customStartDate, customEndDate]);
 
   useEffect(() => {
     loadData();
@@ -249,21 +253,41 @@ const ReportsPage = () => {
           </div>
 
           {/* Date Range Selector */}
-          <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl shrink-0">
-            <Calendar size={14} className="text-gray-400 ml-2 mr-1" />
-            {(["all", "7d", "30d", "90d", "180d", "1y"] as DateRangePreset[]).map((p) => (
-              <button
-                key={p}
-                onClick={() => setDatePreset(p)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
-                  datePreset === p
-                    ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
-                    : "text-gray-400 hover:text-white"
-                }`}
-              >
-                {p === "all" ? "All Time" : p.toUpperCase()}
-              </button>
-            ))}
+          <div className="flex flex-col gap-2 shrink-0">
+            <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl">
+              <Calendar size={14} className="text-gray-400 ml-2 mr-1" />
+              {(["all", "7d", "30d", "90d", "180d", "1y", "custom"] as DateRangePreset[]).map((p) => (
+                <button
+                  key={p}
+                  onClick={() => setDatePreset(p)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                    datePreset === p
+                      ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                      : "text-gray-400 hover:text-white"
+                  }`}
+                >
+                  {p === "all" ? "All Time" : p.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            {datePreset === "custom" && (
+              <div className="flex items-center gap-2 bg-white/5 p-1.5 rounded-xl text-xs">
+                <span className="text-gray-400 ml-1">From:</span>
+                <input
+                  type="date"
+                  value={customStartDate}
+                  onChange={(e) => setCustomStartDate(e.target.value)}
+                  className="bg-[#1e2028] text-white px-2 py-1 rounded border border-white/10 outline-none focus:border-blue-500"
+                />
+                <span className="text-gray-400">To:</span>
+                <input
+                  type="date"
+                  value={customEndDate}
+                  onChange={(e) => setCustomEndDate(e.target.value)}
+                  className="bg-[#1e2028] text-white px-2 py-1 rounded border border-white/10 outline-none focus:border-blue-500"
+                />
+              </div>
+            )}
           </div>
         </div>
 
@@ -360,11 +384,14 @@ const ReportsPage = () => {
                 <div className="space-y-3">
                   {Object.entries(salesData.leadsByStage || {}).map(([stage, count]) => {
                     const pct = salesData.totalLeads > 0 ? Math.round((count / salesData.totalLeads) * 100) : 0;
+                    const stageVal = salesData.leadValueByStage?.[stage] || 0;
                     return (
                       <div key={stage}>
                         <div className="flex justify-between text-sm mb-1">
                           <span className="text-gray-300">{humanize(stage)}</span>
-                          <span className="text-gray-400">{count} ({pct}%)</span>
+                          <span className="text-gray-400">
+                            {count} ({pct}%) <span className="ml-2 text-blue-300">{fmtCurrency(stageVal)}</span>
+                          </span>
                         </div>
                         <div className="h-2 bg-white/5 rounded-full overflow-hidden">
                           <div className="h-full bg-blue-500 rounded-full" style={{ width: `${pct}%` }} />
@@ -381,11 +408,14 @@ const ReportsPage = () => {
                 <div className="space-y-3">
                   {Object.entries(salesData.opportunitiesByStage || {}).map(([stage, count]) => {
                     const pct = salesData.totalOpportunities > 0 ? Math.round((count / salesData.totalOpportunities) * 100) : 0;
+                    const stageVal = salesData.opportunityValueByStage?.[stage] || 0;
                     return (
                       <div key={stage}>
                         <div className="flex justify-between text-sm mb-1">
                           <span className="text-gray-300">{humanize(stage)}</span>
-                          <span className="text-gray-400">{count} ({pct}%)</span>
+                          <span className="text-gray-400">
+                            {count} ({pct}%) <span className="ml-2 text-blue-300">{fmtCurrency(stageVal)}</span>
+                          </span>
                         </div>
                         <div className="h-2 bg-white/5 rounded-full overflow-hidden">
                           <div className="h-full bg-blue-500 rounded-full" style={{ width: `${pct}%` }} />
@@ -396,6 +426,26 @@ const ReportsPage = () => {
                 </div>
               </div>
             </div>
+
+            {/* Value Aggregation */}
+            <div className="bg-[#15171e] border border-white/5 rounded-2xl p-6">
+              <h3 className="text-lg font-bold text-white mb-4">Total Forecast Value</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="bg-white/5 rounded-xl p-4">
+                  <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold">Total Lead Value</p>
+                  <p className="text-2xl font-bold text-white mt-2">{fmtCurrency(salesData.leadValue)}</p>
+                </div>
+                <div className="bg-white/5 rounded-xl p-4">
+                  <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold">Total Opportunity Value</p>
+                  <p className="text-2xl font-bold text-blue-300 mt-2">{fmtCurrency(salesData.pipelineValue)}</p>
+                </div>
+                <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
+                  <p className="text-xs text-blue-400 uppercase tracking-wider font-semibold">Combined Value</p>
+                  <p className="text-2xl font-bold text-blue-100 mt-2">{fmtCurrency(salesData.combinedPipelineValue)}</p>
+                </div>
+              </div>
+            </div>
+
           </div>
         )}
 

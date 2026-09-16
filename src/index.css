@@ -480,13 +480,13 @@ html.light .border-white\/8  { border-color: rgba(0,0,0,0.09) !important; }
 html.light .border-white\/10 { border-color: rgba(0,0,0,0.11) !important; }
 
 /* Text colours */
-html.light .text-white    { color: #111827 !important; }
-html.light .text-gray-100 { color: #1f2937 !important; }
-html.light .text-gray-200 { color: #374151 !important; }
-html.light .text-gray-300 { color: #374151 !important; }
-html.light .text-gray-400 { color: #4b5563 !important; }
-html.light .text-gray-500 { color: #6b7280 !important; }
-html.light .text-gray-600 { color: #9ca3af !important; }
+html.light .text-white, html.light .dark\:text-white    { color: #111827 !important; }
+html.light .text-gray-100, html.light .dark\:text-gray-100 { color: #1f2937 !important; }
+html.light .text-gray-200, html.light .dark\:text-gray-200 { color: #374151 !important; }
+html.light .text-gray-300, html.light .dark\:text-gray-300 { color: #374151 !important; }
+html.light .text-gray-400, html.light .dark\:text-gray-400 { color: #4b5563 !important; }
+html.light .text-gray-500, html.light .dark\:text-gray-500 { color: #6b7280 !important; }
+html.light .text-gray-600, html.light .dark\:text-gray-600 { color: #9ca3af !important; }
 
 /* Subtle overlay surfaces */
 html.light .bg-white\/5  { background-color: rgba(0,0,0,0.04) !important; }
@@ -503,12 +503,16 @@ html.light .bg-amber-500\/15  { background-color: rgba(180,83,9,0.10)   !importa
 html.light .bg-rose-500\/15   { background-color: rgba(190,18,60,0.10)  !important; }
 
 /* Accent icon text */
-html.light .text-blue-400   { color: #1d4ed8 !important; }
-html.light .text-blue-400   { color: #1d4ed8 !important; }
-html.light .text-violet-400 { color: #6d28d9 !important; }
-html.light .text-amber-400  { color: #b45309 !important; }
-html.light .text-rose-400   { color: #9f1239 !important; }
-html.light .text-blue-300   { color: #1d4ed8 !important; }
+html.light .text-blue-400, html.light .dark\:text-blue-400   { color: #1d4ed8 !important; }
+html.light .text-violet-400, html.light .dark\:text-violet-400 { color: #6d28d9 !important; }
+html.light .text-amber-400, html.light .dark\:text-amber-400  { color: #b45309 !important; }
+html.light .text-rose-400, html.light .dark\:text-rose-400   { color: #9f1239 !important; }
+html.light .text-red-400, html.light .dark\:text-red-400     { color: #b91c1c !important; }
+html.light .text-purple-400, html.light .dark\:text-purple-400 { color: #7e22ce !important; }
+html.light .text-indigo-400, html.light .dark\:text-indigo-400 { color: #4338ca !important; }
+html.light .text-cyan-400, html.light .dark\:text-cyan-400   { color: #0369a1 !important; }
+html.light .text-emerald-400, html.light .dark\:text-emerald-400 { color: #047857 !important; }
+html.light .text-blue-300, html.light .dark\:text-blue-300   { color: #1d4ed8 !important; }
 
 /* Progress bar fills: dark tones in light mode */
 html.light .bg-blue-500    { background-color: #1d4ed8 !important; }
@@ -726,13 +730,13 @@ html.light .bg-zinc-900, html.light .bg-zinc-800 {
 }
 
 /* ── Text: make all light-colored text dark in light mode ── */
-html.light .text-white   { color: #111827 !important; }
-html.light .text-gray-50 { color: #1f2937 !important; }
-html.light .text-gray-100 { color: #1f2937 !important; }
-html.light .text-gray-200 { color: #374151 !important; }
-html.light .text-gray-300 { color: #374151 !important; }
-html.light .text-gray-400 { color: #4b5563 !important; }
-html.light .text-gray-500 { color: #6b7280 !important; }
+html.light .text-white, html.light .dark\:text-white { color: #111827 !important; }
+html.light .text-gray-50, html.light .dark\:text-gray-50 { color: #1f2937 !important; }
+html.light .text-gray-100, html.light .dark\:text-gray-100 { color: #1f2937 !important; }
+html.light .text-gray-200, html.light .dark\:text-gray-200 { color: #374151 !important; }
+html.light .text-gray-300, html.light .dark\:text-gray-300 { color: #374151 !important; }
+html.light .text-gray-400, html.light .dark\:text-gray-400 { color: #4b5563 !important; }
+html.light .text-gray-500, html.light .dark\:text-gray-500 { color: #6b7280 !important; }
 
 /* ── Inputs / selects / textareas with hardcoded dark bg ── */
 html.light .bg-\[\#0f1117\].border,
@@ -774,6 +778,84 @@ html.light .bg-white\/10 { background-color: rgba(0,0,0,0.06) !important; }
 html.light h1 { color: #111827 !important; }
 html.light h2 { color: #1f2937 !important; }
 html.light h3 { color: #374151 !important; }
+
+/* ══════════════════════════════════════════════════════════════
+   DARK: VARIANT OVERRIDES FOR LIGHT MODE
+   When the OS is in dark mode but the app is in light mode,
+   Tailwind applies dark:text-* / dark:bg-* classes via media query.
+   These rules override ALL such classes under html.light to ensure
+   light-mode rendering is correct regardless of OS preference.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Text colors ── */
+html.light .dark\:text-white         { color: #111827 !important; }
+html.light .dark\:text-gray-50       { color: #1f2937 !important; }
+html.light .dark\:text-gray-100      { color: #1f2937 !important; }
+html.light .dark\:text-gray-200      { color: #374151 !important; }
+html.light .dark\:text-gray-300      { color: #374151 !important; }
+html.light .dark\:text-gray-400      { color: #4b5563 !important; }
+html.light .dark\:text-gray-500      { color: #6b7280 !important; }
+html.light .dark\:text-gray-600      { color: #9ca3af !important; }
+html.light .dark\:text-gray-700      { color: #374151 !important; }
+html.light .dark\:text-gray-800      { color: #1f2937 !important; }
+html.light .dark\:text-gray-900      { color: #111827 !important; }
+
+/* ── Blue tones ── */
+html.light .dark\:text-blue-100      { color: #dbeafe !important; }
+html.light .dark\:text-blue-200      { color: #bfdbfe !important; }
+html.light .dark\:text-blue-300      { color: #1d4ed8 !important; }
+html.light .dark\:text-blue-400      { color: #1d4ed8 !important; }
+html.light .dark\:text-blue-500      { color: #2563eb !important; }
+html.light .dark\:text-blue-600      { color: #1d4ed8 !important; }
+
+/* ── Status / accent tones ── */
+html.light .dark\:text-rose-300      { color: #be123c !important; }
+html.light .dark\:text-rose-400      { color: #9f1239 !important; }
+html.light .dark\:text-amber-300     { color: #b45309 !important; }
+html.light .dark\:text-amber-400     { color: #b45309 !important; }
+html.light .dark\:text-violet-400    { color: #6d28d9 !important; }
+html.light .dark\:text-sky-300       { color: #0369a1 !important; }
+html.light .dark\:text-sky-400       { color: #0284c7 !important; }
+html.light .dark\:text-slate-300     { color: #374151 !important; }
+html.light .dark\:text-emerald-300   { color: #065f46 !important; }
+html.light .dark\:text-emerald-400   { color: #059669 !important; }
+html.light .dark\:text-green-300     { color: #166534 !important; }
+html.light .dark\:text-green-400     { color: #16a34a !important; }
+html.light .dark\:text-red-300       { color: #b91c1c !important; }
+html.light .dark\:text-red-400       { color: #dc2626 !important; }
+html.light .dark\:text-yellow-300    { color: #92400e !important; }
+
+/* ── Background colors ── */
+html.light .dark\:bg-\[#15171e\]     { background-color: #ffffff !important; }
+html.light .dark\:bg-\[#0f1117\]     { background-color: #f0f2f5 !important; }
+html.light .dark\:bg-\[#111318\]     { background-color: #f5f6f8 !important; }
+html.light .dark\:bg-\[#1e2028\]     { background-color: #edf0f4 !important; }
+html.light .dark\:bg-\[#12141a\]     { background-color: #f0f2f5 !important; }
+html.light .dark\:bg-\[#1a1c24\]     { background-color: #f5f6f8 !important; }
+html.light .dark\:bg-white\/5        { background-color: rgba(0,0,0,0.04) !important; }
+html.light .dark\:bg-white\/10       { background-color: rgba(0,0,0,0.06) !important; }
+html.light .dark\:bg-blue-500\/10    { background-color: rgba(29,78,216,0.10) !important; }
+html.light .dark\:bg-rose-500\/10    { background-color: rgba(159,18,57,0.10) !important; }
+html.light .dark\:bg-amber-500\/10   { background-color: rgba(180,83,9,0.10) !important; }
+html.light .dark\:bg-sky-500\/10     { background-color: rgba(2,132,199,0.10) !important; }
+html.light .dark\:bg-slate-500\/10   { background-color: rgba(71,85,105,0.10) !important; }
+html.light .dark\:bg-gray-800        { background-color: #ffffff !important; color: #111827 !important; }
+html.light .dark\:bg-gray-900        { background-color: #f5f6f8 !important; color: #111827 !important; }
+
+/* ── Border colors ── */
+html.light .dark\:border-white\/5    { border-color: rgba(0,0,0,0.07) !important; }
+html.light .dark\:border-white\/10   { border-color: rgba(0,0,0,0.11) !important; }
+html.light .dark\:border-blue-500\/20  { border-color: rgba(29,78,216,0.25) !important; }
+html.light .dark\:border-rose-500\/20  { border-color: rgba(159,18,57,0.25) !important; }
+html.light .dark\:border-amber-500\/20 { border-color: rgba(180,83,9,0.25) !important; }
+
+/* ── Hover variants ── */
+html.light .dark\:hover\:bg-white\/5:hover  { background-color: rgba(0,0,0,0.04) !important; }
+html.light .dark\:hover\:text-white:hover   { color: #111827 !important; }
+html.light .dark\:hover\:text-blue-300:hover { color: #1d4ed8 !important; }
+
+/* ── Divide borders ── */
+html.light .dark\:divide-white\/5 > * + * { border-color: rgba(0,0,0,0.06) !important; }
 
 /* ── Sidebar Brand Logo (P symbol in corner) - lighter & vibrant ── */
 .sidebar-logo-badge {

@@ -7,9 +7,9 @@ import { getOrganizations } from "../../services/organizationService";
 import { getContacts } from "../../services/contactService";
 import { getProjects } from "../../services/projectLifecycleService";
 import type { DocumentTemplate, TokenResolutionResponse } from "../../types/knowledgeHub";
-import type { OrganizationResponse } from "../../types/organization";
-import type { ContactResponse } from "../../types/contact";
-import type { ProjectResponse } from "../../types/project";
+import type { OrganizationResponse } from "../../services/organizationService";
+import type { ContactResponse } from "../../services/contactService";
+import type { ProjectResponse } from "../../services/projectLifecycleService";
 import {
   Sparkles,
   RefreshCw,
@@ -53,12 +53,12 @@ export default function DocumentGenerationPage() {
       const [tmplList, orgRes, projRes] = await Promise.all([
         knowledgeHubService.getTemplates(),
         getOrganizations(0, 100),
-        getProjects({ page: 0, size: 100 }),
+        getProjects(0, 100),
       ]);
       setTemplates(tmplList);
       const orgList = orgRes.content ?? [];
       setOrganizations(orgList);
-      setProjects(projRes.content ?? []);
+      setProjects((projRes as any)?.content ?? []);
 
       if (tmplList.length > 0 && !selectedTemplateId) {
         setSelectedTemplateId(tmplList[0].id);
@@ -74,9 +74,11 @@ export default function DocumentGenerationPage() {
   // Load contacts whenever selectedOrgId changes
   useEffect(() => {
     if (selectedOrgId) {
-      getContacts({ organizationId: selectedOrgId, page: 0, size: 100 })
+      getContacts()
         .then((res) => {
-          const cList = res.content ?? [];
+          const cList = Array.isArray(res)
+            ? (res as ContactResponse[]).filter((c) => c.organizationId === selectedOrgId)
+            : ((res as any)?.content ?? []);
           setContacts(cList);
           if (cList.length > 0) setSelectedContactId(cList[0].id);
         })

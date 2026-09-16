@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import type { ReactNode } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
@@ -74,7 +75,7 @@ function HealthGauge({ score }: { score: number }) {
 
 // ── Timeline Event Card ───────────────────────────────────────────────────────
 
-const SEVERITY_CONFIG: Record<EventSeverity, { dot: string; border: string; icon: JSX.Element; badge: string }> = {
+const SEVERITY_CONFIG: Record<EventSeverity, { dot: string; border: string; icon: ReactNode; badge: string }> = {
   CRITICAL: { dot: "bg-rose-500", border: "border-rose-500/30", badge: "bg-rose-500/15 text-rose-400", icon: <AlertTriangle size={14} className="text-rose-400" /> },
   WARNING:  { dot: "bg-amber-500", border: "border-amber-500/30", badge: "bg-amber-500/15 text-amber-400", icon: <AlertCircle size={14} className="text-amber-400" /> },
   INFO:     { dot: "bg-sky-500", border: "border-sky-500/30", badge: "bg-sky-500/15 text-sky-400", icon: <Info size={14} className="text-sky-400" /> },

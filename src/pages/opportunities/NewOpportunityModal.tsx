@@ -12,14 +12,23 @@ import {
 
 
 const PROJECT_TYPES = [
-  "Mobile Application",
-  "Web Platform",
-  "Enterprise Software",
-  "API Integration",
-  "Cloud Migration",
-  "Data Analytics",
-  "Security Audit",
-  "Consulting",
+  "Mobile Banking Applications",
+  "Internet Banking Services",
+  "Digital Onboarding & eKYC",
+  "Corporate Banking Platform",
+  "CEFT Switch Services",
+  "Internet Payment Gateway Services (IPG)",
+  "Customized Smart & EFT POS",
+  "Supply Chain Payment Platforms",
+  "Card & Wallet Tokenization Services",
+  "Digital Wallet Solutions",
+  "Remittance Platforms",
+  "Pay Day Loan Platform",
+  "Buy Now Pay Later (BNPL) Platform",
+  "Agency Banking Services",
+  "Biller Services",
+  "AML Services",
+  "Digital Signature Service",
 ];
 
 // ── Props ─────────────────────────────────────────────────────────────────────
@@ -59,6 +68,7 @@ const NewOpportunityModal: React.FC<NewOpportunityModalProps> = ({
   const [orgResults, setOrgResults]   = useState<OrganizationResponse[]>([]);
   const [selectedOrg, setSelectedOrg] = useState<OrganizationResponse | null>(null);
   const [showOrgDropdown, setShowOrgDropdown] = useState(false);
+  const [isCustomProjectType, setIsCustomProjectType] = useState(false);
   const orgRef = useRef<HTMLDivElement>(null);
 
   // Load organizations on search change
@@ -88,6 +98,7 @@ const NewOpportunityModal: React.FC<NewOpportunityModalProps> = ({
       setApiError(null);
       setSelectedOrg(null);
       setOrgSearch("");
+      setIsCustomProjectType(false);
     }
   }, [isOpen]);
 
@@ -179,20 +190,38 @@ const NewOpportunityModal: React.FC<NewOpportunityModalProps> = ({
 
               <div>
                 <label className={labelCls}>Project Type</label>
-                <div className="relative">
+                <div className="relative mb-2">
                   <select
                     id="opp-project-type-select"
-                    value={form.projectType ?? ""}
-                    onChange={(e) => set("projectType", e.target.value || undefined)}
+                    value={isCustomProjectType ? "Other" : (form.projectType ?? "")}
+                    onChange={(e) => {
+                      if (e.target.value === "Other") {
+                        setIsCustomProjectType(true);
+                        set("projectType", "");
+                      } else {
+                        setIsCustomProjectType(false);
+                        set("projectType", e.target.value || undefined);
+                      }
+                    }}
                     className={inputCls + " appearance-none pr-8 cursor-pointer"}
                   >
                     <option value="">Select type...</option>
                     {PROJECT_TYPES.map((t) => (
                       <option key={t} value={t}>{t}</option>
                     ))}
+                    <option value="Other">Other</option>
                   </select>
                   <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                 </div>
+                {isCustomProjectType && (
+                  <input
+                    type="text"
+                    placeholder="Enter custom project type"
+                    value={form.projectType ?? ""}
+                    onChange={(e) => set("projectType", e.target.value)}
+                    className={inputCls}
+                  />
+                )}
               </div>
             </div>
 

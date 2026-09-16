@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import type { ReactNode } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   ReactFlow,
@@ -34,7 +35,7 @@ const SENTIMENT_CONFIG: Record<Sentiment, {
   bg: string;
   text: string;
   border: string;
-  icon: JSX.Element;
+  icon: ReactNode;
 }> = {
   POSITIVE: {
     label: "Positive",
@@ -274,8 +275,8 @@ export default function StakeholderMapPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedStakeholder, setSelectedStakeholder] = useState<StakeholderRelationship | null>(null);
-  const [nodes, setNodes, onNodesChange] = useNodesState([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
 
   const handleSelect = useCallback((s: StakeholderRelationship) => {
     setSelectedStakeholder(s);

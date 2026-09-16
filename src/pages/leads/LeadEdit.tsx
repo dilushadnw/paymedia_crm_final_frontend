@@ -11,6 +11,7 @@ import {
   type LeadStage,
 } from "../../services/leadService";
 import { getOrganizations, type OrganizationResponse } from "../../services/organizationService";
+import { getContactsByOrganization, type ContactResponse } from "../../services/contactService";
 
 const inputCls =
   "w-full px-4 py-3 bg-[#1e2028] border border-white/8 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-white placeholder-gray-600";
@@ -55,6 +56,7 @@ const LeadEdit: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [apiError, setApiError]   = useState<string | null>(null);
   const [organizations, setOrganizations] = useState<OrganizationResponse[]>([]);
+  const [orgContacts, setOrgContacts] = useState<ContactResponse[]>([]);
 
   // Load lead + organizations
   useEffect(() => {
@@ -65,6 +67,7 @@ const LeadEdit: React.FC = () => {
           fullName:       lead.fullName,
           email:          lead.email,
           phoneNumber:    lead.phoneNumber,
+          contactPersonName: lead.contactPersonName,
           organizationId: lead.organizationId,
           leadStage:      lead.leadStage,
           score:          lead.score,
@@ -79,6 +82,16 @@ const LeadEdit: React.FC = () => {
       .catch(() => setApiError("Failed to load lead data."))
       .finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+    if (form.organizationId) {
+      getContactsByOrganization(form.organizationId)
+        .then(setOrgContacts)
+        .catch(() => setOrgContacts([]));
+    } else {
+      setOrgContacts([]);
+    }
+  }, [form.organizationId]);
 
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
@@ -175,6 +188,30 @@ const LeadEdit: React.FC = () => {
           </Section>
 
           <Section icon={<Star size={15} />} label="Contact Information">
+            <Field label="Contact Person Name">
+              <div className="relative">
+                <select
+                  value={form.contactPersonName ?? ""}
+                  onChange={(e) => {
+                    const selectedName = e.target.value;
+                    set("contactPersonName", selectedName);
+                    const contact = orgContacts.find(c => c.fullName === selectedName);
+                    if (contact) {
+                      set("email", contact.businessEmail || "");
+                      set("phoneNumber", contact.mobileNumber || "");
+                    }
+                  }}
+                  className={selectCls}
+                >
+                  <option value="">— Select Contact Person —</option>
+                  {orgContacts.map((c) => (
+                    <option key={c.id} value={c.fullName}>{c.fullName}</option>
+                  ))}
+                </select>
+                <ChevronDown size={14} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+              </div>
+            </Field>
+
             <Field label="Email Address" error={errors.email}>
               <input
                 id="edit-email-input"
@@ -226,6 +263,8 @@ const LeadEdit: React.FC = () => {
                   <option value="REFERRAL">Referral</option>
                   <option value="EVENT">Event</option>
                   <option value="OUTBOUND">Outbound</option>
+                  <option value="TENDER">Tender</option>
+                  <option value="PARTNERSHIP">Partnership</option>
                 </select>
                 <ChevronDown size={14} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
               </div>

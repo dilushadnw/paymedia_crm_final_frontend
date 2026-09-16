@@ -12,13 +12,14 @@ export type LeadStage =
   | "DORMANT";
 
 export type LeadScore = "HOT" | "WARM" | "COLD";
-export type LeadSource = "INBOUND" | "REFERRAL" | "EVENT" | "OUTBOUND";
+export type LeadSource = "INBOUND" | "REFERRAL" | "EVENT" | "OUTBOUND" | "TENDER" | "PARTNERSHIP";
 
 export interface LeadResponse {
   id: string;
   organizationId?: string;
   organizationName?: string;
   fullName: string;
+  contactPersonName?: string;
   email?: string;
   phoneNumber?: string;
   leadStage: LeadStage;
@@ -43,6 +44,7 @@ export interface LeadPageResponse {
 
 export interface LeadCreateRequest {
   fullName: string;
+  contactPersonName?: string;
   email?: string;
   phoneNumber?: string;
   organizationId?: string;

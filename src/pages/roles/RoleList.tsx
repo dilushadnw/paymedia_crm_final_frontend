@@ -110,8 +110,8 @@ const RoleList = () => {
                 <div
                   key={role.name}
                   className={`
-                    relative flex flex-col justify-between p-6 rounded-2xl bg-[#15171e]/60 border border-white/5
-                    bg-gradient-to-br ${theme.gradient} transition-all duration-300 group hover:-translate-y-1
+                    relative flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-[#15171e]/60 border border-gray-200 dark:border-white/5
+                    dark:bg-gradient-to-br ${theme.gradient} transition-all duration-300 group hover:-translate-y-1
                   `}
                 >
                   <div className="space-y-4">
