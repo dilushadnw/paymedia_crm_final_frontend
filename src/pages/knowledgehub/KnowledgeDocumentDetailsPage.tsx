@@ -13,6 +13,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
+import KnowledgeAiSummary from "../../components/KnowledgeAiSummary";
 
 interface DocVersion {
   versionNumber: number;
@@ -114,8 +115,8 @@ export default function KnowledgeDocumentDetailsPage() {
     const file = e.target.files?.[0];
     if (!file || !doc) return;
 
-    if (!file.type.includes("pdf")) {
-      showToast("Only PDF files are supported.", "error");
+    if (!/\.(pdf|docx|txt|md|csv|html|htm)$/i.test(file.name)) {
+      showToast("Use PDF, DOCX, TXT, Markdown, CSV or HTML files.", "error");
       return;
     }
 
@@ -139,10 +140,19 @@ export default function KnowledgeDocumentDetailsPage() {
         versions: [newVersion, ...doc.versions]
       };
 
-      saveDocToLocalStorage(updated);
-      setSelectedVersion(newVersion);
+      try {
+        saveDocToLocalStorage(updated);
+        setSelectedVersion(newVersion);
+        showToast("New version uploaded successfully.", "success");
+      } catch {
+        showToast("Browser storage is full. Please use a smaller document.", "error");
+      } finally {
+        setUploading(false);
+      }
+    };
+    reader.onerror = () => {
       setUploading(false);
-      showToast("New version uploaded successfully.", "success");
+      showToast("Unable to read this document. Please try again.", "error");
     };
     reader.readAsDataURL(file);
   };
@@ -260,7 +270,7 @@ export default function KnowledgeDocumentDetailsPage() {
                 type="file"
                 ref={fileInputRef}
                 onChange={handleFileUpload}
-                accept="application/pdf"
+                accept=".pdf,.docx,.txt,.md,.csv,.html,.htm"
                 className="hidden"
               />
               <button
@@ -354,6 +364,11 @@ export default function KnowledgeDocumentDetailsPage() {
           </div>
         </div>
 
+        <KnowledgeAiSummary key={`${doc.id}:${selectedVersion?.versionNumber ?? 0}`} source={{
+          kind: "library", id: doc.id, title: doc.title,
+          fileUrl: selectedVersion?.fileUrl, fileName: selectedVersion?.fileName,
+        }} revision={doc.updatedAt} />
+
         {/* PDF Viewer Block */}
         <div className="flex-1 overflow-hidden rounded-2xl border border-white/5 bg-[#15171e] flex flex-col">
           <div className="flex items-center justify-between border-b border-white/5 bg-[#1e2028] px-4 py-3 shrink-0">
@@ -374,9 +389,10 @@ export default function KnowledgeDocumentDetailsPage() {
           </div>
 
           <div className="flex-1 min-h-[500px] bg-[#0f1117]">
-            {selectedVersion ? (
+            {selectedVersion?.fileUrl && /\.(pdf|txt)$/i.test(selectedVersion.fileName) ? (
               <iframe
                 src={selectedVersion.fileUrl}
+                sandbox=""
                 title="Document PDF Preview"
                 className="h-full min-h-[500px] w-full border-0"
               />
@@ -385,8 +401,8 @@ export default function KnowledgeDocumentDetailsPage() {
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
                   <FileText size={32} className="text-gray-500" />
                 </div>
-                <p className="font-semibold text-white">No PDF Document Uploaded</p>
-                <p className="mt-1 text-sm text-gray-500">Upload a signed PDF to preview it here.</p>
+                <p className="font-semibold text-white">{selectedVersion?.fileUrl ? "Preview unavailable for this format" : "No Document Uploaded"}</p>
+                <p className="mt-1 text-sm text-gray-500">{selectedVersion?.fileUrl ? "Download the file to view it, or generate an AI summary above." : "Upload a PDF, DOCX or text document to get started."}</p>
               </div>
             )}
           </div>

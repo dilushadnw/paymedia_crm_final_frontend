@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import KnowledgeAiSummary from "../../components/KnowledgeAiSummary";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
@@ -181,8 +182,9 @@ export default function GeneratedDocumentsPage() {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto bg-white text-gray-900 p-6 rounded-xl text-sm leading-relaxed">
-              <div dangerouslySetInnerHTML={{ __html: selectedDoc.resolvedContent }} />
+            <div className="flex-1 overflow-y-auto space-y-4">
+              <KnowledgeAiSummary key={selectedDoc.id} source={{ kind: "documents", id: selectedDoc.id }} />
+              <div className="bg-white text-gray-900 p-6 rounded-xl text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: selectedDoc.resolvedContent }} />
             </div>
 
             <div className="flex justify-end gap-3 pt-2 border-t border-white/10">

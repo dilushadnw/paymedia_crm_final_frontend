@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
+import KnowledgeAiSummary from "../../components/KnowledgeAiSummary";
 import { knowledgeHubService } from "../../services/knowledgeHubService";
 import type { KnowledgeArticle, KnowledgeCategory } from "../../types/knowledgeHub";
 import {
@@ -190,6 +191,8 @@ def authenticate_request(api_key, secret):
                 <div className="p-4 rounded-xl bg-white/5 border border-white/5 text-xs text-gray-300 leading-relaxed">
                   If the signature validation fails, the gateway will return a <code className="text-rose-400">403 Forbidden</code> response. Ensure your system clock is synchronized with UTC time to avoid timestamp drift errors (max tolerance: 5000ms).
                 </div>
+
+                <KnowledgeAiSummary key={selectedArticle.id} source={{ kind: "articles", id: selectedArticle.id }} revision={selectedArticle.updatedAt ?? selectedArticle.createdAt} />
 
                 {/* Article Content Render */}
                 <div

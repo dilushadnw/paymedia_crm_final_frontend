@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
+import KnowledgeAiSummary from "../../components/KnowledgeAiSummary";
 import { knowledgeHubService } from "../../services/knowledgeHubService";
 import type {
   DocumentTemplate,
@@ -297,6 +298,11 @@ export default function TemplateEditorPage() {
                 />
               )}
             </div>
+
+            {!isNew && id && <div className="mt-4">
+              <p className="mb-2 text-xs text-gray-400">AI Summary uses the saved template. Save your edits before generating.</p>
+              <KnowledgeAiSummary key={id} source={{ kind: "templates", id }} revision={saving ? "saving" : "saved"} />
+            </div>}
 
             {/* Validation Banner */}
             {validation && (
