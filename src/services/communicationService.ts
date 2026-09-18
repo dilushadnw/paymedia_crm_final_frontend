@@ -51,3 +51,35 @@ export const saveCommunicationLog = async (
   const response = await axiosInstance.post("/api/communication-logs", request);
   return response.data;
 };
+
+export interface ClientCommunication {
+  id: string;
+  channelType: "CALL" | "EMAIL" | "MEETING" | "NOTE" | "WHATSAPP";
+  direction?: "INBOUND" | "OUTBOUND";
+  status: "COMPLETED" | "SCHEDULED" | "CANCELLED";
+  subject: string;
+  content?: string;
+  organizationId?: string;
+  organizationName?: string;
+  contactId?: string;
+  contactName?: string;
+  loggedByUserId?: string;
+  loggedByName?: string;
+  communicationDate?: string;
+  nextFollowUpDate?: string;
+  createdAt: string;
+  linkedEntityType?: string;
+  linkedEntityId?: string;
+  linkedEntityLabel?: string;
+}
+
+export const getClientCommunications = async (
+  organizationId?: string,
+  channelType?: string
+): Promise<ClientCommunication[]> => {
+  const params: Record<string, string> = {};
+  if (organizationId) params.organizationId = organizationId;
+  if (channelType) params.channelType = channelType;
+  const response = await axiosInstance.get<ClientCommunication[]>("/api/communications", { params });
+  return response.data;
+};
