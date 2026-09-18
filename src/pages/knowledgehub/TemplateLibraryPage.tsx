@@ -2,24 +2,9 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
-import { FolderOpen, Eye, Plus, Search, Filter, ChevronRight, FileText } from "lucide-react";
-
-interface DocVersion {
-  versionNumber: number;
-  fileName: string;
-  uploadedDate: string;
-  fileUrl: string;
-}
-
-interface KnowledgeDoc {
-  id: string;
-  categoryId: string;
-  title: string;
-  status: 'NOT_STARTED' | 'DRAFT' | 'IN_REVIEW' | 'APPROVED' | 'SUPERSEDED';
-  currentVersion: number;
-  updatedAt: string;
-  versions: DocVersion[];
-}
+import { FolderOpen, Eye, Plus, Search, Filter, ChevronRight, FileText, Loader2 } from "lucide-react";
+import { knowledgeHubService } from "../../services/knowledgeHubService";
+import type { KnowledgeLibraryDocument, LibraryDocumentStatus } from "../../types/knowledgeHub";
 
 const CATEGORY_NAMES: Record<string, string> = {
   finance: "Finance",
@@ -31,170 +16,81 @@ const CATEGORY_NAMES: Record<string, string> = {
   comms: "Customer Communications",
 };
 
-const STATUS_COLORS = {
+const STATUS_COLORS: Record<LibraryDocumentStatus, string> = {
   NOT_STARTED: "bg-slate-500/10 text-slate-300 border-slate-500/20",
   DRAFT:       "bg-blue-500/10 text-blue-300 border-blue-500/20",
   IN_REVIEW:   "bg-amber-500/10 text-amber-300 border-amber-500/20",
-  APPROVED:    "bg-blue-500/10 text-blue-300 border-blue-500/20",
+  APPROVED:    "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
   SUPERSEDED:  "bg-purple-500/10 text-purple-300 border-purple-500/20",
 };
-
-const INITIAL_DOCS: KnowledgeDoc[] = [
-  // Finance
-  {
-    id: "finance-doc-1",
-    categoryId: "finance",
-    title: "Purchase Order Template",
-    status: "APPROVED",
-    currentVersion: 1,
-    updatedAt: new Date().toISOString(),
-    versions: [
-      { versionNumber: 1, fileName: "Purchase_Order_v1.pdf", uploadedDate: new Date().toLocaleDateString(), fileUrl: "" }
-    ]
-  },
-  {
-    id: "finance-doc-2",
-    categoryId: "finance",
-    title: "Invoice Template",
-    status: "DRAFT",
-    currentVersion: 1,
-    updatedAt: new Date().toISOString(),
-    versions: [
-      { versionNumber: 1, fileName: "Invoice_Template_v1.pdf", uploadedDate: new Date().toLocaleDateString(), fileUrl: "" }
-    ]
-  },
-  // Legal
-  {
-    id: "legal-doc-1",
-    categoryId: "legal",
-    title: "Non-Disclosure Agreement (NDA)",
-    status: "APPROVED",
-    currentVersion: 1,
-    updatedAt: new Date().toISOString(),
-    versions: [
-      { versionNumber: 1, fileName: "NDA_Template_v1.pdf", uploadedDate: new Date().toLocaleDateString(), fileUrl: "" }
-    ]
-  },
-  {
-    id: "legal-doc-2",
-    categoryId: "legal",
-    title: "Master Service Agreement (MSA)",
-    status: "IN_REVIEW",
-    currentVersion: 1,
-    updatedAt: new Date().toISOString(),
-    versions: [
-      { versionNumber: 1, fileName: "MSA_Template_v1.pdf", uploadedDate: new Date().toLocaleDateString(), fileUrl: "" }
-    ]
-  },
-  // Technical SRS
-  {
-    id: "srs-doc-1",
-    categoryId: "srs",
-    title: "System Architecture Specification",
-    status: "DRAFT",
-    currentVersion: 1,
-    updatedAt: new Date().toISOString(),
-    versions: [
-      { versionNumber: 1, fileName: "System_Architecture_v1.pdf", uploadedDate: new Date().toLocaleDateString(), fileUrl: "" }
-    ]
-  },
-  // Project Documentation
-  {
-    id: "proj-doc-1",
-    categoryId: "projects",
-    title: "Project Kickoff Template",
-    status: "NOT_STARTED",
-    currentVersion: 1,
-    updatedAt: new Date().toISOString(),
-    versions: []
-  },
-  // HR & Onboarding
-  {
-    id: "hr-doc-1",
-    categoryId: "hr",
-    title: "Employee Handbook",
-    status: "APPROVED",
-    currentVersion: 1,
-    updatedAt: new Date().toISOString(),
-    versions: [
-      { versionNumber: 1, fileName: "Employee_Handbook_v1.pdf", uploadedDate: new Date().toLocaleDateString(), fileUrl: "" }
-    ]
-  },
-  // Sales Proposals
-  {
-    id: "sales-doc-1",
-    categoryId: "sales",
-    title: "Commercial Proposal Template",
-    status: "IN_REVIEW",
-    currentVersion: 1,
-    updatedAt: new Date().toISOString(),
-    versions: [
-      { versionNumber: 1, fileName: "Commercial_Proposal_v1.pdf", uploadedDate: new Date().toLocaleDateString(), fileUrl: "" }
-    ]
-  },
-  // Customer Communications
-  {
-    id: "comms-doc-1",
-    categoryId: "comms",
-    title: "Incident Report Template",
-    status: "NOT_STARTED",
-    currentVersion: 1,
-    updatedAt: new Date().toISOString(),
-    versions: []
-  }
-];
 
 export default function TemplateLibraryPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialCategory = searchParams.get("category") || "";
 
-  const [docs, setDocs] = useState<KnowledgeDoc[]>([]);
+  const [docs, setDocs] = useState<KnowledgeLibraryDocument[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
-
-  // Load from localStorage
-  useEffect(() => {
-    setLoading(true);
-    let stored = localStorage.getItem("paymedia_knowledge_docs");
-    if (!stored) {
-      localStorage.setItem("paymedia_knowledge_docs", JSON.stringify(INITIAL_DOCS));
-      stored = JSON.stringify(INITIAL_DOCS);
-    }
-    setDocs(JSON.parse(stored));
-    setLoading(false);
-  }, []);
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState("");
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [newDocName, setNewDocName] = useState("");
+
+  useEffect(() => {
+    loadDocuments();
+  }, [selectedCategory]);
+
+  async function loadDocuments() {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await knowledgeHubService.getLibraryDocuments({
+        category: selectedCategory || undefined,
+        search: search.trim() || undefined,
+      });
+      setDocs(data);
+    } catch (err) {
+      console.error("Failed to load library documents:", err);
+      setError("Failed to load documents from server. Please refresh or verify network connection.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    loadDocuments();
+  };
 
   const handleAddDocument = () => {
     setNewDocName("");
     setShowAddModal(true);
   };
 
-  const handleConfirmAdd = (e: React.FormEvent) => {
+  const handleConfirmAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newDocName || !newDocName.trim()) return;
 
-    const newDoc: KnowledgeDoc = {
-      id: "doc-" + Date.now(),
-      categoryId: selectedCategory || "general",
-      title: newDocName.trim(),
-      status: "NOT_STARTED",
-      currentVersion: 1,
-      updatedAt: new Date().toISOString(),
-      versions: []
-    };
-
-    const updated = [newDoc, ...docs];
-    localStorage.setItem("paymedia_knowledge_docs", JSON.stringify(updated));
-    setDocs(updated);
-    setShowAddModal(false);
+    setCreating(true);
+    try {
+      const created = await knowledgeHubService.createLibraryDocument(
+        newDocName.trim(),
+        selectedCategory || "general"
+      );
+      setShowAddModal(false);
+      navigate(`/knowledge-hub/document-details/${created.id}`);
+    } catch (err) {
+      console.error("Failed to create document:", err);
+      alert("Failed to create document on server. Please try again.");
+    } finally {
+      setCreating(false);
+    }
   };
 
-  // Filter docs
+  // Client-side search filtering if already loaded
   const filteredDocs = docs.filter((d) => {
     const matchCategory = !selectedCategory || d.categoryId === selectedCategory;
     const matchSearch = !search || d.title.toLowerCase().includes(search.toLowerCase());
@@ -226,7 +122,7 @@ export default function TemplateLibraryPage() {
 
             <button
               onClick={handleAddDocument}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-500 hover:from-blue-600 hover:to-blue-600 text-white text-sm font-semibold shadow-lg shadow-blue-500/20 transition-all"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-sm font-semibold shadow-lg shadow-blue-500/20 transition-all"
             >
               <Plus size={16} /> Add Document
             </button>
@@ -234,7 +130,7 @@ export default function TemplateLibraryPage() {
 
           {/* ── Search & Category Filter ── */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#13151f] border border-white/5 rounded-2xl p-4">
-            <div className="relative flex-1">
+            <form onSubmit={handleSearchSubmit} className="relative flex-1">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
               <input
                 type="text"
@@ -243,7 +139,7 @@ export default function TemplateLibraryPage() {
                 placeholder="Search document name..."
                 className="w-full bg-[#1a1d27] border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50"
               />
-            </div>
+            </form>
 
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2 text-xs text-gray-400">
@@ -264,9 +160,17 @@ export default function TemplateLibraryPage() {
             </div>
           </div>
 
-          {/* ── Documents List (Looks like 2nd Screenshot) ── */}
+          {/* ── Documents List ── */}
+          {error && (
+            <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-sm">
+              {error}
+            </div>
+          )}
+
           {loading ? (
-            <div className="p-12 text-center text-gray-400 text-sm">Loading documents...</div>
+            <div className="p-12 text-center text-gray-400 text-sm flex items-center justify-center gap-2">
+              <Loader2 className="animate-spin" size={18} /> Loading documents from server...
+            </div>
           ) : filteredDocs.length === 0 ? (
             <div className="p-12 text-center bg-[#13151f] border border-white/5 rounded-2xl">
               <FileText size={36} className="mx-auto text-gray-600 mb-3" />
@@ -286,12 +190,14 @@ export default function TemplateLibraryPage() {
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-white">{doc.title}</p>
-                      <p className="text-xs text-gray-500">v{doc.currentVersion}.0</p>
+                      <p className="text-xs text-gray-500">
+                        v{doc.currentVersion}.0 {doc.fileName ? `· ${doc.fileName}` : "· No file uploaded yet"}
+                      </p>
                     </div>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-3 ml-4">
-                    <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold uppercase tracking-wider ${STATUS_COLORS[doc.status]}`}>
+                    <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold uppercase tracking-wider ${STATUS_COLORS[doc.status] || STATUS_COLORS.NOT_STARTED}`}>
                       {doc.status.replace("_", " ")}
                     </span>
                     <button
@@ -343,9 +249,10 @@ export default function TemplateLibraryPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-semibold text-white transition"
+                  disabled={creating}
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-semibold text-white transition disabled:opacity-50"
                 >
-                  Create Document
+                  {creating ? "Creating..." : "Create Document"}
                 </button>
               </div>
             </form>
@@ -355,3 +262,4 @@ export default function TemplateLibraryPage() {
     </div>
   );
 }
+

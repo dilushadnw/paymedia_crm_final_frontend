@@ -141,9 +141,11 @@ const Sidebar = () => {
     >
       {/* ── Logo ── */}
       <div style={{ borderColor: "var(--border)" }} className="flex items-center gap-3 px-4 py-5 border-b overflow-hidden">
-        <div className="sidebar-logo-badge w-8 h-8 rounded-lg flex items-center justify-center shrink-0">
-          <span className="font-bold text-sm">P</span>
-        </div>
+        <img
+          src="/paymedia-logo.png"
+          alt="PayMedia"
+          className="w-8 h-8 rounded-lg shrink-0 object-contain"
+        />
         {!collapsed && (
           <span className="sidebar-brand-title font-bold text-base tracking-wide whitespace-nowrap">
             PayMedia

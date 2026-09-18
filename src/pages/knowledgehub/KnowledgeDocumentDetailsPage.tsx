@@ -6,74 +6,86 @@ import {
   ChevronDown,
   CloudUpload,
   FileText,
-  History,
   Download,
   Printer,
   ShieldCheck,
-  AlertCircle
+  AlertCircle,
+  Loader2,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import KnowledgeAiSummary from "../../components/KnowledgeAiSummary";
+import { knowledgeHubService } from "../../services/knowledgeHubService";
+import type { KnowledgeLibraryDocument, LibraryDocumentStatus } from "../../types/knowledgeHub";
 
-interface DocVersion {
-  versionNumber: number;
-  fileName: string;
-  uploadedDate: string;
-  fileUrl: string;
-}
-
-interface KnowledgeDoc {
-  id: string;
-  categoryId: string;
-  title: string;
-  status: 'NOT_STARTED' | 'DRAFT' | 'IN_REVIEW' | 'APPROVED' | 'SUPERSEDED';
-  currentVersion: number;
-  updatedAt: string;
-  versions: DocVersion[];
-}
-
-const STATUS_CONFIG = {
+const STATUS_CONFIG: Record<LibraryDocumentStatus, { label: string; dot: string; bg: string; text: string; border: string }> = {
   NOT_STARTED: { label: "Not Started", dot: "bg-slate-400", bg: "bg-slate-500/10", text: "text-slate-300", border: "border-slate-500/20" },
   DRAFT:       { label: "Draft",       dot: "bg-blue-400",    bg: "bg-blue-500/10",    text: "text-blue-300",   border: "border-blue-500/20" },
   IN_REVIEW:   { label: "In Review",   dot: "bg-amber-400",   bg: "bg-amber-500/10",   text: "text-amber-300",  border: "border-amber-500/20" },
-  APPROVED:    { label: "Approved",    dot: "bg-blue-400", bg: "bg-blue-500/10", text: "text-blue-300",border: "border-blue-500/20" },
+  APPROVED:    { label: "Approved",    dot: "bg-emerald-400", bg: "bg-emerald-500/10", text: "text-emerald-300", border: "border-emerald-500/20" },
   SUPERSEDED:  { label: "Superseded",  dot: "bg-purple-400",  bg: "bg-purple-500/10",  text: "text-purple-300", border: "border-purple-500/20" },
 };
 
-const STATUS_OPTIONS: (keyof typeof STATUS_CONFIG)[] = ["NOT_STARTED", "DRAFT", "IN_REVIEW", "APPROVED", "SUPERSEDED"];
+const STATUS_OPTIONS: LibraryDocumentStatus[] = ["NOT_STARTED", "DRAFT", "IN_REVIEW", "APPROVED", "SUPERSEDED"];
 
 export default function KnowledgeDocumentDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const [doc, setDoc] = useState<KnowledgeDoc | null>(null);
-  const [selectedVersion, setSelectedVersion] = useState<DocVersion | null>(null);
+  const [doc, setDoc] = useState<KnowledgeLibraryDocument | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [fileBlobUrl, setFileBlobUrl] = useState<string | null>(null);
+  const [fileLoading, setFileLoading] = useState(false);
   const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
-  const [historyDropdownOpen, setHistoryDropdownOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
-  const historyRef = useRef<HTMLDivElement>(null);
 
-  // Load document from localStorage
+  // Load document from Spring Boot API
   useEffect(() => {
     if (!id) return;
-    const stored = localStorage.getItem("paymedia_knowledge_docs");
-    if (stored) {
-      const docs: KnowledgeDoc[] = JSON.parse(stored);
-      const found = docs.find((d) => d.id === id);
-      if (found) {
-        setDoc(found);
-        if (found.versions.length > 0) {
-          // Newest version first
-          const sorted = [...found.versions].sort((a, b) => b.versionNumber - a.versionNumber);
-          setSelectedVersion(sorted[0]);
-        }
-      }
-    }
+    loadDocument(id);
   }, [id]);
+
+  async function loadDocument(docId: string) {
+    setLoading(true);
+    try {
+      const data = await knowledgeHubService.getLibraryDocumentById(docId);
+      setDoc(data);
+
+      if (data.hasFile || data.filePath) {
+        loadDocumentFile(docId);
+      }
+    } catch (err) {
+      console.error("Failed to load document details:", err);
+      setDoc(null);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function loadDocumentFile(docId: string) {
+    setFileLoading(true);
+    try {
+      const url = await knowledgeHubService.getLibraryDocumentFileBlobUrl(docId);
+      setFileBlobUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return url;
+      });
+    } catch (err) {
+      console.error("Failed to load document file blob:", err);
+    } finally {
+      setFileLoading(false);
+    }
+  }
+
+  // Revoke object URL on unmount
+  useEffect(() => {
+    return () => {
+      if (fileBlobUrl) URL.revokeObjectURL(fileBlobUrl);
+    };
+  }, [fileBlobUrl]);
 
   // Click away listener for dropdowns
   useEffect(() => {
@@ -81,37 +93,26 @@ export default function KnowledgeDocumentDetailsPage() {
       if (statusRef.current && !statusRef.current.contains(e.target as Node)) {
         setStatusDropdownOpen(false);
       }
-      if (historyRef.current && !historyRef.current.contains(e.target as Node)) {
-        setHistoryDropdownOpen(false);
-      }
     };
     document.addEventListener("mousedown", handleOutsideClick);
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
 
-  const saveDocToLocalStorage = (updatedDoc: KnowledgeDoc) => {
-    const stored = localStorage.getItem("paymedia_knowledge_docs");
-    if (stored) {
-      const docs: KnowledgeDoc[] = JSON.parse(stored);
-      const updatedList = docs.map((d) => (d.id === updatedDoc.id ? updatedDoc : d));
-      localStorage.setItem("paymedia_knowledge_docs", JSON.stringify(updatedList));
-      setDoc(updatedDoc);
+  const handleStatusChange = async (newStatus: LibraryDocumentStatus) => {
+    if (!doc) return;
+    try {
+      const updated = await knowledgeHubService.updateLibraryDocumentStatus(doc.id, newStatus);
+      setDoc(updated);
+      showToast(`Status updated to ${STATUS_CONFIG[newStatus].label}`, "success");
+    } catch (err) {
+      console.error("Failed to update status:", err);
+      showToast("Failed to update document status.", "error");
+    } finally {
+      setStatusDropdownOpen(false);
     }
   };
 
-  const handleStatusChange = (newStatus: keyof typeof STATUS_CONFIG) => {
-    if (!doc) return;
-    const updated = {
-      ...doc,
-      status: newStatus,
-      updatedAt: new Date().toISOString()
-    };
-    saveDocToLocalStorage(updated);
-    showToast(`Status updated to ${STATUS_CONFIG[newStatus].label}`, "success");
-    setStatusDropdownOpen(false);
-  };
-
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !doc) return;
 
@@ -121,40 +122,18 @@ export default function KnowledgeDocumentDetailsPage() {
     }
 
     setUploading(true);
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64Data = reader.result as string;
-      const nextVersionNumber = doc.currentVersion + 1;
-      const newVersion: DocVersion = {
-        versionNumber: nextVersionNumber,
-        fileName: file.name,
-        uploadedDate: new Date().toLocaleDateString(),
-        fileUrl: base64Data
-      };
-
-      const updated = {
-        ...doc,
-        currentVersion: nextVersionNumber,
-        status: "DRAFT" as const,
-        updatedAt: new Date().toISOString(),
-        versions: [newVersion, ...doc.versions]
-      };
-
-      try {
-        saveDocToLocalStorage(updated);
-        setSelectedVersion(newVersion);
-        showToast("New version uploaded successfully.", "success");
-      } catch {
-        showToast("Browser storage is full. Please use a smaller document.", "error");
-      } finally {
-        setUploading(false);
-      }
-    };
-    reader.onerror = () => {
+    try {
+      const updated = await knowledgeHubService.uploadLibraryDocumentVersion(doc.id, file);
+      setDoc(updated);
+      await loadDocumentFile(updated.id);
+      showToast("New version uploaded and saved to server successfully.", "success");
+    } catch (err) {
+      console.error("Failed to upload file to backend:", err);
+      showToast("Failed to upload document to server. Please try again.", "error");
+    } finally {
       setUploading(false);
-      showToast("Unable to read this document. Please try again.", "error");
-    };
-    reader.readAsDataURL(file);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
   };
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
@@ -162,13 +141,24 @@ export default function KnowledgeDocumentDetailsPage() {
     setTimeout(() => setToast(null), 3000);
   };
 
+  if (loading) {
+    return (
+      <DashboardLayout pageTitle="Loading Document...">
+        <div className="py-20 text-center text-gray-400 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="animate-spin text-blue-500" size={32} />
+          <p>Retrieving document from server...</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
   if (!doc) {
     return (
       <DashboardLayout pageTitle="Document Not Found">
         <div className="py-20 text-center">
           <AlertCircle size={48} className="mx-auto mb-4 text-rose-500" />
           <h2 className="text-xl font-bold text-white mb-2">Document Not Found</h2>
-          <p className="text-gray-400 mb-6">We couldn't retrieve the specified document details.</p>
+          <p className="text-gray-400 mb-6">We couldn't retrieve the specified document from the database.</p>
           <button
             onClick={() => navigate(-1)}
             className="inline-flex items-center gap-2 rounded-xl bg-white/5 border border-white/10 px-4 py-2 text-sm text-gray-300 hover:text-white transition"
@@ -181,8 +171,7 @@ export default function KnowledgeDocumentDetailsPage() {
   }
 
   const currentStatusConfig = STATUS_CONFIG[doc.status] || STATUS_CONFIG.NOT_STARTED;
-  const displayVersion = selectedVersion ? `v${selectedVersion.versionNumber}.0` : `v${doc.currentVersion}.0`;
-  const isLatestSelected = selectedVersion && selectedVersion.versionNumber === doc.currentVersion;
+  const displayVersion = `v${doc.currentVersion}.0`;
 
   return (
     <DashboardLayout pageTitle={`${doc.title} - Details`}>
@@ -221,14 +210,16 @@ export default function KnowledgeDocumentDetailsPage() {
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-2xl font-bold text-white">{doc.title}</h1>
                 <span className="text-sm font-medium text-gray-400 bg-white/5 px-2.5 py-0.5 rounded-lg border border-white/5">
-                  {displayVersion} {!isLatestSelected && selectedVersion && "(Viewing History)"}
+                  {displayVersion}
                 </span>
                 <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${currentStatusConfig.bg} ${currentStatusConfig.text} ${currentStatusConfig.border}`}>
                   <span className={`h-1.5 w-1.5 rounded-full ${currentStatusConfig.dot}`} />
                   {currentStatusConfig.label}
                 </span>
               </div>
-              <p className="text-xs text-gray-500 mt-1 uppercase tracking-wider">Knowledge Library Document</p>
+              <p className="text-xs text-gray-500 mt-1 uppercase tracking-wider">
+                Knowledge Library Document (Stored in MySQL & Server Storage)
+              </p>
             </div>
           </div>
 
@@ -291,97 +282,69 @@ export default function KnowledgeDocumentDetailsPage() {
                 )}
               </button>
             </div>
-
-            {/* Version History Dropdown */}
-            {doc.versions.length >= 1 && (
-              <div ref={historyRef} className="relative">
-                <button
-                  onClick={() => setHistoryDropdownOpen(!historyDropdownOpen)}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1e2028] border border-white/10 text-white hover:bg-white/5 text-sm font-semibold transition"
-                >
-                  <History size={16} className="text-gray-400" />
-                  Version History
-                  <ChevronDown size={16} className={`text-gray-400 transition-transform ${historyDropdownOpen ? "rotate-180" : ""}`} />
-                </button>
-
-                {historyDropdownOpen && (
-                  <div className="absolute right-0 top-12 z-30 bg-[#1e2028] border border-white/10 rounded-xl shadow-2xl py-1 w-64">
-                    <div className="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase tracking-widest border-b border-white/5">
-                      Select a version to view
-                    </div>
-                    <div className="max-h-60 overflow-y-auto">
-                      {doc.versions.map((ver) => {
-                        const isSelected = selectedVersion?.versionNumber === ver.versionNumber;
-                        const isLatest = ver.versionNumber === doc.currentVersion;
-                        return (
-                          <button
-                            key={ver.versionNumber}
-                            onClick={() => {
-                              setSelectedVersion(ver);
-                              setHistoryDropdownOpen(false);
-                            }}
-                            className={`w-full text-left px-4 py-3 hover:bg-white/5 transition flex flex-col gap-0.5 border-b border-white/5 last:border-0 ${
-                              isSelected ? "bg-white/5" : ""
-                            }`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="font-semibold text-sm text-white">Version {ver.versionNumber}.0</span>
-                              {isLatest && (
-                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                                  Active
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-xs text-gray-400">
-                              Uploaded on {ver.uploadedDate}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         </div>
 
         {/* Metadata Details Row */}
-        <div className="grid gap-4 rounded-2xl border border-white/5 bg-[#15171e] p-4 text-sm text-gray-300 md:grid-cols-3">
+        <div className="grid gap-4 rounded-2xl border border-white/5 bg-[#15171e] p-4 text-sm text-gray-300 md:grid-cols-4">
           <div>
-            <p className="text-xs uppercase tracking-widest text-gray-500">UPLOAD DATE</p>
+            <p className="text-xs uppercase tracking-widest text-gray-500">LAST UPDATED</p>
             <p className="mt-1 font-semibold text-white">
-              {selectedVersion ? selectedVersion.uploadedDate : new Date(doc.updatedAt).toLocaleDateString()}
+              {doc.updatedAt ? new Date(doc.updatedAt).toLocaleDateString() : "—"}
             </p>
           </div>
           <div>
             <p className="text-xs uppercase tracking-widest text-gray-500">CATEGORY</p>
-            <p className="mt-1 font-semibold text-white capitalize">{doc.categoryId.replace("-", " & ")}</p>
+            <p className="mt-1 font-semibold text-white capitalize">
+              {doc.categoryId ? doc.categoryId.replace("-", " & ") : "General"}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs uppercase tracking-widest text-gray-500">FILE NAME</p>
+            <p className="mt-1 font-semibold text-white truncate" title={doc.fileName || "None"}>
+              {doc.fileName || "No file attached"}
+            </p>
           </div>
           <div>
             <p className="text-xs uppercase tracking-widest text-gray-500">UPLOADED BY</p>
-            <p className="mt-1 font-semibold text-white">Admin</p>
+            <p className="mt-1 font-semibold text-white">{doc.uploadedBy || "System"}</p>
           </div>
         </div>
 
-        <KnowledgeAiSummary key={`${doc.id}:${selectedVersion?.versionNumber ?? 0}`} source={{
-          kind: "library", id: doc.id, title: doc.title,
-          fileUrl: selectedVersion?.fileUrl, fileName: selectedVersion?.fileName,
-        }} revision={doc.updatedAt} />
+        {/* AI Summary Section - Keyed to entity id and version for automatic refresh */}
+        <KnowledgeAiSummary
+          key={`${doc.id}:${doc.currentVersion}`}
+          source={{
+            kind: "library-documents",
+            id: doc.id,
+            title: doc.title,
+            fileName: doc.fileName || undefined,
+          }}
+          revision={doc.updatedAt}
+        />
 
-        {/* PDF Viewer Block */}
+        {/* PDF / Document Viewer Block */}
         <div className="flex-1 overflow-hidden rounded-2xl border border-white/5 bg-[#15171e] flex flex-col">
           <div className="flex items-center justify-between border-b border-white/5 bg-[#1e2028] px-4 py-3 shrink-0">
-            <div className="flex items-center gap-2 text-sm font-semibold text-gray-300">
-              <ShieldCheck size={16} className="text-[#60a5fa]" />
-              {selectedVersion ? selectedVersion.fileName : "Document File"}
+            <div className="flex items-center gap-2 text-sm font-semibold text-gray-300 truncate">
+              <ShieldCheck size={16} className="text-[#60a5fa] shrink-0" />
+              <span className="truncate">{doc.fileName || "Document File"}</span>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={() => window.print()} className="rounded-lg p-2 text-gray-400 transition hover:bg-white/5 hover:text-white" aria-label="Print Document">
+              <button
+                onClick={() => window.print()}
+                className="rounded-lg p-2 text-gray-400 transition hover:bg-white/5 hover:text-white"
+                aria-label="Print Document"
+              >
                 <Printer size={17} />
               </button>
-              {selectedVersion && (
-                <a href={selectedVersion.fileUrl} download={selectedVersion.fileName} className="rounded-lg p-2 text-gray-400 transition hover:bg-white/5 hover:text-white" aria-label="Download Document">
+              {fileBlobUrl && (
+                <a
+                  href={fileBlobUrl}
+                  download={doc.fileName || "document.pdf"}
+                  className="rounded-lg p-2 text-gray-400 transition hover:bg-white/5 hover:text-white"
+                  aria-label="Download Document"
+                >
                   <Download size={17} />
                 </a>
               )}
@@ -389,11 +352,15 @@ export default function KnowledgeDocumentDetailsPage() {
           </div>
 
           <div className="flex-1 min-h-[500px] bg-[#0f1117]">
-            {selectedVersion?.fileUrl && /\.(pdf|txt)$/i.test(selectedVersion.fileName) ? (
+            {fileLoading ? (
+              <div className="flex h-full min-h-[500px] flex-col items-center justify-center p-8 text-center text-gray-400">
+                <Loader2 className="animate-spin mb-3 text-blue-500" size={32} />
+                <p>Loading document file from server...</p>
+              </div>
+            ) : fileBlobUrl && doc.fileName && /\.(pdf|txt)$/i.test(doc.fileName) ? (
               <iframe
-                src={selectedVersion.fileUrl}
-                sandbox=""
-                title="Document PDF Preview"
+                src={fileBlobUrl}
+                title="Document Preview"
                 className="h-full min-h-[500px] w-full border-0"
               />
             ) : (
@@ -401,8 +368,14 @@ export default function KnowledgeDocumentDetailsPage() {
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
                   <FileText size={32} className="text-gray-500" />
                 </div>
-                <p className="font-semibold text-white">{selectedVersion?.fileUrl ? "Preview unavailable for this format" : "No Document Uploaded"}</p>
-                <p className="mt-1 text-sm text-gray-500">{selectedVersion?.fileUrl ? "Download the file to view it, or generate an AI summary above." : "Upload a PDF, DOCX or text document to get started."}</p>
+                <p className="font-semibold text-white">
+                  {doc.hasFile ? "Preview unavailable for this format" : "No Document Uploaded"}
+                </p>
+                <p className="mt-1 text-sm text-gray-500">
+                  {doc.hasFile
+                    ? "Download the file using the icon above, or generate an AI summary."
+                    : "Upload a PDF, DOCX, TXT, or Markdown document to get started."}
+                </p>
               </div>
             )}
           </div>

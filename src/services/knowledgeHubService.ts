@@ -13,6 +13,7 @@ import type {
   GeneratedDocument,
   KnowledgeArticle,
   KnowledgeCategory,
+  KnowledgeLibraryDocument,
 } from "../types/knowledgeHub";
 
 const BASE_V1 = "/api/v1";
@@ -201,6 +202,68 @@ export const knowledgeHubService = {
     } catch {
       const res = await axiosInstance.put<KnowledgeArticle>(`${BASE_DEFAULT}/knowledge-articles/${id}`, payload);
       return res.data;
+    }
+  },
+
+  // ── Knowledge Library Documents (server-persisted uploads) ──────────────────
+
+  getLibraryDocuments: async (params?: { category?: string; search?: string }): Promise<KnowledgeLibraryDocument[]> => {
+    return getWithFallback<KnowledgeLibraryDocument[]>(
+      `${BASE_V1}/knowledge-hub/library-documents`,
+      `${BASE_DEFAULT}/knowledge-hub/library-documents`,
+      params as Record<string, unknown>
+    );
+  },
+
+  getLibraryDocumentById: async (id: string): Promise<KnowledgeLibraryDocument> => {
+    return getWithFallback<KnowledgeLibraryDocument>(
+      `${BASE_V1}/knowledge-hub/library-documents/${id}`,
+      `${BASE_DEFAULT}/knowledge-hub/library-documents/${id}`
+    );
+  },
+
+  createLibraryDocument: async (title: string, categoryId: string): Promise<KnowledgeLibraryDocument> => {
+    return postWithFallback<KnowledgeLibraryDocument>(
+      `${BASE_V1}/knowledge-hub/library-documents`,
+      `${BASE_DEFAULT}/knowledge-hub/library-documents`,
+      { title, categoryId }
+    );
+  },
+
+  uploadLibraryDocumentVersion: async (id: string, file: File): Promise<KnowledgeLibraryDocument> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await axiosInstance.post<KnowledgeLibraryDocument>(
+      `${BASE_V1}/knowledge-hub/library-documents/${id}/upload`,
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
+    return res.data;
+  },
+
+  updateLibraryDocumentStatus: async (id: string, status: string): Promise<KnowledgeLibraryDocument> => {
+    const res = await axiosInstance.patch<KnowledgeLibraryDocument>(
+      `${BASE_V1}/knowledge-hub/library-documents/${id}/status`,
+      { status }
+    );
+    return res.data;
+  },
+
+  deleteLibraryDocument: async (id: string): Promise<void> => {
+    await axiosInstance.delete(`${BASE_V1}/knowledge-hub/library-documents/${id}`);
+  },
+
+  getLibraryDocumentFileBlobUrl: async (id: string): Promise<string> => {
+    try {
+      const res = await axiosInstance.get(`${BASE_V1}/knowledge-hub/library-documents/${id}/download`, {
+        responseType: "blob",
+      });
+      return URL.createObjectURL(res.data);
+    } catch {
+      const res = await axiosInstance.get(`${BASE_DEFAULT}/knowledge-hub/library-documents/${id}/download`, {
+        responseType: "blob",
+      });
+      return URL.createObjectURL(res.data);
     }
   },
 };
