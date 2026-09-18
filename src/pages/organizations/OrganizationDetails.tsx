@@ -146,6 +146,11 @@ const OrganizationDetails: React.FC = () => {
       return;
     }
 
+    if (editForm.contactNumber && editForm.contactNumber.length !== 10) {
+      setFormError("Contact number must be exactly 10 digits");
+      return;
+    }
+
     setActionLoading(true);
     setFormError(null);
     try {
@@ -181,6 +186,11 @@ const OrganizationDetails: React.FC = () => {
     setFormError(null);
     if (!contactForm.fullName.trim()) {
       setFormError("Full name is required");
+      return;
+    }
+
+    if (contactForm.mobileNumber && contactForm.mobileNumber.length !== 10) {
+      setFormError("Mobile number must be exactly 10 digits");
       return;
     }
 
@@ -417,9 +427,12 @@ const OrganizationDetails: React.FC = () => {
                 <Field label="Mobile Number">
                   <input
                     value={contactForm.mobileNumber}
-                    onChange={(e) => updateContactField("mobileNumber", e.target.value)}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                      updateContactField("mobileNumber", value);
+                    }}
                     className={inputClass()}
-                    placeholder="+94 77 123 4567"
+                    placeholder="0715656789"
                   />
                 </Field>
               </div>
@@ -511,7 +524,15 @@ const OrganizationDetails: React.FC = () => {
                   </select>
                 </Field>
                 <Field label="Contact Number">
-                  <input value={editForm.contactNumber} onChange={(e) => updateOrganizationField("contactNumber", e.target.value)} className={inputClass()} />
+                  <input
+                    value={editForm.contactNumber}
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/\D/g, '').slice(0, 10);
+                      updateOrganizationField("contactNumber", val);
+                    }}
+                    placeholder="0715656789"
+                    className={inputClass()}
+                  />
                 </Field>
                 <Field label="Email Address">
                   <input type="email" value={editForm.emailAddress} onChange={(e) => updateOrganizationField("emailAddress", e.target.value)} className={inputClass()} />

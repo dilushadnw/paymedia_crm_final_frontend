@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useMemo, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import {
   Building2,
   Users,
@@ -17,7 +18,9 @@ import {
 } from "lucide-react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import { getDashboardStats, type DashboardStatsResponse } from "../services/dashboardService";
+import { getOpportunities } from "../services/opportunityService";
 import { usePermissions } from "../hooks/usePermissions";
+import { useTheme } from "../context/ThemeContext";
 import { DASHBOARD_CARD_PERMISSIONS, PERMISSIONS } from "../config/routePermissions";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────────
@@ -126,8 +129,10 @@ const SectionLabel = ({ label }: { label: string }) => (
 // ─── Dashboard Component ────────────────────────────────────────────────────────
 const Dashboard = () => {
   const { hasAnyPermission } = usePermissions();
+  const { isDark } = useTheme();
   const canViewAnalytics = hasAnyPermission([PERMISSIONS.VIEW_ANALYTICS]);
   const [stats, setStats] = useState<DashboardStatsResponse | null>(null);
+  const [dealsByOrg, setDealsByOrg] = useState<{ name: string; value: number }[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -137,7 +142,27 @@ const Dashboard = () => {
       setLoading(true);
       setError(null);
       try {
-        setStats(await getDashboardStats());
+        const [statsData, oppsData] = await Promise.all([
+          getDashboardStats(),
+          getOpportunities(0, 500)
+        ]);
+        setStats(statsData);
+
+        // Group all opportunities by organization (all stages) to show top 5 by total deal value
+        const allDeals = oppsData.content.filter((o) => o.organizationName);
+        const grouped = allDeals.reduce((acc, curr) => {
+          const org = curr.organizationName!;
+          acc[org] = (acc[org] || 0) + (curr.targetValue || 0);
+          return acc;
+        }, {} as Record<string, number>);
+
+        const sortedDeals = Object.entries(grouped)
+          .map(([name, value]) => ({ name, value }))
+          .sort((a, b) => b.value - a.value)
+          .slice(0, 5); // top 5 organizations
+        
+        setDealsByOrg(sortedDeals);
+
       } catch {
         setError("Failed to load dashboard statistics.");
       } finally {
@@ -243,6 +268,8 @@ const Dashboard = () => {
               </div>
             )}
 
+
+
             {/* ── Section: Key Metrics ── */}
             <div className="space-y-4">
               <SectionLabel label="Key Metrics" />
@@ -276,6 +303,86 @@ const Dashboard = () => {
                 />
               </div>
             </div>
+
+            {/* ── Section: Active Deals by Organization ── */}
+            {dealsByOrg.length > 0 && (
+              <div className="space-y-4">
+                <SectionLabel label="Top Organizations by Deal Value" />
+                <div className={`relative rounded-2xl overflow-hidden shadow-xl border ${
+                  isDark ? "bg-[#15171e] border-white/5" : "bg-white border-gray-200"
+                }`}>
+                  {/* Header */}
+                  <div className={`flex items-center justify-between px-6 pt-6 pb-4 border-b ${
+                    isDark ? "border-white/5" : "border-gray-100"
+                  }`}>
+                    <div>
+                      <p className={`font-bold text-base ${isDark ? "text-white" : "text-gray-900"}`}>Pipeline by Organization</p>
+                      <p className={`text-xs mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>Total deal value across top 5 accounts</p>
+                    </div>
+                    <span className="flex items-center gap-1.5 text-[11px] text-emerald-500 font-semibold bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/20">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      Live
+                    </span>
+                  </div>
+                  {/* Chart */}
+                  <div className="px-6 pb-6 pt-4 h-72">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={dealsByOrg}
+                        layout="vertical"
+                        margin={{ top: 4, right: 40, left: 10, bottom: 4 }}
+                      >
+                        <defs>
+                          <linearGradient id="dealBarGradient" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stopColor="#10b981" stopOpacity={0.9} />
+                            <stop offset="100%" stopColor="#34d399" stopOpacity={0.7} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke={isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.06)"}
+                          horizontal={false}
+                        />
+                        <XAxis
+                          type="number"
+                          stroke={isDark ? "#4b5563" : "#d1d5db"}
+                          fontSize={11}
+                          tickLine={false}
+                          axisLine={false}
+                          tickFormatter={(v) => `LKR ${(v / 1000).toFixed(0)}k`}
+                          tick={{ fill: isDark ? "#6b7280" : "#9ca3af" }}
+                        />
+                        <YAxis
+                          dataKey="name"
+                          type="category"
+                          stroke={isDark ? "#4b5563" : "#d1d5db"}
+                          fontSize={12}
+                          tickLine={false}
+                          axisLine={false}
+                          width={130}
+                          tick={{ fill: isDark ? "#d1d5db" : "#374151", fontWeight: 600 }}
+                        />
+                        <Tooltip
+                          formatter={(value: number) => [formatCurrency(value), "Pipeline Value"]}
+                          contentStyle={{
+                            backgroundColor: isDark ? "#1a1d26" : "#ffffff",
+                            borderColor: "rgba(16,185,129,0.2)",
+                            borderRadius: "14px",
+                            color: isDark ? "#fff" : "#111",
+                            boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
+                            fontSize: "13px",
+                          }}
+                          itemStyle={{ color: "#10b981", fontWeight: "bold" }}
+                          labelStyle={{ color: isDark ? "#9ca3af" : "#6b7280", marginBottom: "4px" }}
+                          cursor={{ fill: "rgba(16,185,129,0.04)" }}
+                        />
+                        <Bar dataKey="value" fill="url(#dealBarGradient)" radius={[0, 8, 8, 0]} barSize={28} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+            )}
           </>
         ) : null}
       </div>

@@ -852,9 +852,7 @@ const ClientCommunicationsPage: React.FC = () => {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-xl font-bold text-white">Client Communication Log</h1>
-            <p className="text-xs text-gray-500 mt-1">
-              BRD §3.5 — Calls, emails, meetings, notes &amp; WhatsApp interactions
-            </p>
+
           </div>
           <button
             onClick={() => void fetchLogs(true)}

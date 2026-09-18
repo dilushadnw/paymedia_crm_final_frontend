@@ -41,6 +41,11 @@ const OrganizationCreate: React.FC = () => {
       return;
     }
 
+    if (form.contactNumber && form.contactNumber.length !== 10) {
+      setError("Contact number must be exactly 10 digits");
+      return;
+    }
+
     setLoading(true);
     try {
       await createOrganization(form);
@@ -133,8 +138,11 @@ const OrganizationCreate: React.FC = () => {
               <Field label="Contact Number" icon={<Phone size={17} />}>
                 <input
                   value={form.contactNumber}
-                  onChange={(e) => updateField("contactNumber", e.target.value)}
-                  placeholder="+94 77 123 4567"
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/\D/g, '').slice(0, 10);
+                    updateField("contactNumber", val);
+                  }}
+                  placeholder="0715656789"
                   className={inputClass(false, true)}
                 />
               </Field>

@@ -18,6 +18,11 @@ const UserList: React.FC = () => {
 
   const navigate = useNavigate();
 
+  const showNotification = useCallback((message: string, type: "success" | "error") => {
+    setNotification({ message, type });
+    setTimeout(() => setNotification(null), 3000);
+  }, []);
+
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
@@ -29,7 +34,7 @@ const UserList: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, search, statusFilter]);
+  }, [page, search, statusFilter, showNotification]);
 
   useEffect(() => {
     fetchUsers();
@@ -46,10 +51,7 @@ const UserList: React.FC = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const showNotification = (message: string, type: "success" | "error") => {
-    setNotification({ message, type });
-    setTimeout(() => setNotification(null), 3000);
-  };
+
 
   const handleStatusToggle = async (user: UserResponse) => {
     const newStatus = user.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";

@@ -107,6 +107,11 @@ const ContactList: React.FC = () => {
       return;
     }
 
+    if (contactForm.mobileNumber && contactForm.mobileNumber.length !== 10) {
+      setFormError("Mobile number must be exactly 10 digits");
+      return;
+    }
+
     setSaving(true);
     try {
       await createOrganizationContact(selectedOrgId, {
@@ -393,9 +398,12 @@ const ContactList: React.FC = () => {
                   </label>
                   <input
                     value={contactForm.mobileNumber}
-                    onChange={(e) => updateContactField("mobileNumber", e.target.value)}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                      updateContactField("mobileNumber", value);
+                    }}
                     className="w-full px-4 py-2.5 bg-white dark:bg-[#1e2028] border border-gray-300 dark:border-white/10 rounded-xl text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition placeholder:text-gray-400 dark:placeholder:text-gray-600"
-                    placeholder="+94 77 123 4567"
+                    placeholder="0715656789"
                   />
                 </div>
               </div>
