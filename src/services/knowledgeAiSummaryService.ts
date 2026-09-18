@@ -10,7 +10,7 @@ export interface AiSummary {
 }
 
 export interface SummarySource {
-  kind: "articles" | "templates" | "documents" | "library";
+  kind: "articles" | "templates" | "documents" | "library" | "library-documents";
   id: string;
   title?: string;
   fileUrl?: string;

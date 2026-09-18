@@ -14,6 +14,25 @@ export type TemplateStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 export type ArticleVisibility = "INTERNAL" | "DEPARTMENT" | "PUBLIC";
 export type ArticleStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 export type DocumentStatus = "DRAFT" | "GENERATED" | "FINALIZED" | "SENT" | "SIGNED" | "CANCELLED" | "ARCHIVED";
+export type LibraryDocumentStatus = "NOT_STARTED" | "DRAFT" | "IN_REVIEW" | "APPROVED" | "SUPERSEDED";
+
+export interface KnowledgeLibraryDocument {
+  id: string;
+  title: string;
+  categoryId: string | null;
+  status: LibraryDocumentStatus;
+  currentVersion: number;
+  fileName: string | null;
+  fileType: string | null;
+  fileSize: number | null;
+  /** Relative server path, e.g. "uploads/knowledge-library/{id}/{filename}" */
+  filePath: string | null;
+  uploadedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** True when filePath is non-null — convenience flag from backend. */
+  hasFile: boolean;
+}
 
 export interface TemplateCategory {
   id: string;
