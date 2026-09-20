@@ -111,12 +111,13 @@ const PaymentTrackingDashboard: React.FC = () => {
   useEffect(() => {
     const q = search.toLowerCase();
     setFiltered(
-      projects.filter(
-        (p) =>
-          p.projectName.toLowerCase().includes(q) ||
-          (p.projectNumber ?? "").toLowerCase().includes(q) ||
-          (p.organizationName ?? "").toLowerCase().includes(q)
-      )
+          projects.filter(
+            (p) =>
+              p.projectName.toLowerCase().includes(q) ||
+              (p.projectNumber ?? "").toLowerCase().includes(q) ||
+              (p.organizationName ?? "").toLowerCase().includes(q) ||
+              (p.purchaseOrderNumber ?? "").toLowerCase().includes(q)
+          )
     );
   }, [search, projects]);
 
@@ -264,18 +265,25 @@ const PaymentTrackingDashboard: React.FC = () => {
                   : filtered.map((proj) => {
                       const invoicedPct = pct(proj.totalInvoiced, proj.totalValue);
                       const hasOverdue = proj.overdueCount > 0;
+                      const hasProject = proj.projectId != null;
 
                       return (
                         <tr
-                          key={proj.projectId}
-                          onClick={() => navigate(`/payment-tracking/${proj.projectId}`)}
-                          className="cursor-pointer transition-colors hover:bg-white/[0.025]"
+                          key={proj.purchaseOrderNumber ?? proj.projectId ?? Math.random()}
+                          onClick={() => hasProject && navigate(`/payment-tracking/${proj.projectId}`)}
+                          className={`transition-colors hover:bg-white/[0.025] ${
+                            hasProject ? "cursor-pointer" : "cursor-default"
+                          }`}
                         >
                           {/* Project name + PO number */}
                           <td className="px-5 py-4">
                             <div>
                               <p className="font-medium text-white">{proj.projectName}</p>
-                              <p className="text-xs text-gray-500">{proj.projectNumber}</p>
+                              {proj.projectNumber ? (
+                                <p className="text-xs text-gray-500">{proj.projectNumber}</p>
+                              ) : (
+                                <p className="text-xs text-gray-600 italic">No linked project</p>
+                              )}
                               {proj.purchaseOrderNumber && (
                                 <p className="text-[10px] text-blue-500/80 mt-0.5">
                                   PO: {proj.purchaseOrderNumber}
@@ -339,7 +347,7 @@ const PaymentTrackingDashboard: React.FC = () => {
 
                           {/* Arrow */}
                           <td className="px-5 py-4 text-right text-gray-600">
-                            <ChevronRight size={16} />
+                            {hasProject && <ChevronRight size={16} />}
                           </td>
                         </tr>
                       );

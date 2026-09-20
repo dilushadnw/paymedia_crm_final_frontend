@@ -96,7 +96,7 @@ export default function HealthScorecardPage() {
   const pageRows = urgentAccounts.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
   return (
-    <div className="flex h-screen bg-[#0d0f16] text-white overflow-hidden">
+    <div className="flex h-screen bg-slate-50 dark:bg-[#0d0f16] text-slate-900 dark:text-white overflow-hidden">
       <Sidebar />
       <div className="flex flex-col flex-1 overflow-hidden">
         <Navbar />
@@ -104,23 +104,23 @@ export default function HealthScorecardPage() {
           {/* ── Header ── */}
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">Customer Health Scorecard</h1>
-              <p className="text-sm text-gray-400 mt-0.5">
+              <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Customer Health Scorecard</h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
                 Live portfolio intelligence — health scores computed from real support tickets and SLA data across all organizations.
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm text-gray-300 transition-all">
+              <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10 border border-gray-200 dark:border-white/10 text-sm text-gray-700 dark:text-gray-300 shadow-xs transition-all">
                 <Filter size={14} /> Filters
               </button>
-              <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm text-gray-300 transition-all">
+              <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10 border border-gray-200 dark:border-white/10 text-sm text-gray-700 dark:text-gray-300 shadow-xs transition-all">
                 <Download size={14} /> Export PDF
               </button>
             </div>
           </div>
 
           {error && (
-            <div className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl text-rose-300 text-sm">
+            <div className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl text-rose-600 dark:text-rose-300 text-sm">
               {error}
             </div>
           )}
@@ -129,12 +129,12 @@ export default function HealthScorecardPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Donut Distribution */}
             {loading ? <SkeletonCard /> : (
-              <div className="bg-[#13151f] border border-white/5 rounded-2xl p-6">
+              <div className="bg-white dark:bg-[#13151f] border border-gray-200/80 dark:border-white/5 rounded-2xl p-6 shadow-sm">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h2 className="text-sm font-semibold text-gray-300">Client Health Distribution</h2>
+                    <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-300">Client Health Distribution</h2>
                   </div>
-                  <Activity size={16} className="text-gray-500" />
+                  <Activity size={16} className="text-gray-400 dark:text-gray-500" />
                 </div>
                 <div className="flex items-center gap-6">
                   <div className="relative" style={{ width: 180, height: 180 }}>
@@ -156,29 +156,29 @@ export default function HealthScorecardPage() {
                       </PieChart>
                     </ResponsiveContainer>
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                      <span className="text-2xl font-bold text-white">{total.toLocaleString()}</span>
-                      <span className="text-[10px] text-gray-400 uppercase tracking-widest">Total Clients</span>
+                      <span className="text-2xl font-bold text-gray-900 dark:text-white">{total.toLocaleString()}</span>
+                      <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-widest">Total Clients</span>
                     </div>
                   </div>
                   <div className="space-y-3 flex-1">
                     {donutData.map(d => (
                       <div key={d.name} className="flex items-center gap-3">
                         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: d.color }} />
-                        <span className="text-sm text-gray-300">{d.name}</span>
+                        <span className="text-sm text-gray-700 dark:text-gray-300">{d.name}</span>
                       </div>
                     ))}
-                    <div className="pt-3 border-t border-white/5 grid grid-cols-3 gap-2 text-center">
+                    <div className="pt-3 border-t border-gray-100 dark:border-white/5 grid grid-cols-3 gap-2 text-center">
                       <div>
-                        <p className="text-lg font-bold text-blue-400">{healthy}</p>
-                        <p className="text-[10px] text-gray-500">Healthy</p>
+                        <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{healthy}</p>
+                        <p className="text-[10px] text-gray-500 dark:text-gray-400">Healthy</p>
                       </div>
                       <div>
-                        <p className="text-lg font-bold text-amber-400">{atRisk}</p>
-                        <p className="text-[10px] text-gray-500">At Risk</p>
+                        <p className="text-lg font-bold text-amber-600 dark:text-amber-400">{atRisk}</p>
+                        <p className="text-[10px] text-gray-500 dark:text-gray-400">At Risk</p>
                       </div>
                       <div>
-                        <p className="text-lg font-bold text-rose-400">{critical}</p>
-                        <p className="text-[10px] text-gray-500">Critical</p>
+                        <p className="text-lg font-bold text-rose-600 dark:text-rose-400">{critical}</p>
+                        <p className="text-[10px] text-gray-500 dark:text-gray-400">Critical</p>
                       </div>
                     </div>
                   </div>
@@ -188,15 +188,15 @@ export default function HealthScorecardPage() {
 
             {/* Trendline */}
             {loading ? <SkeletonCard /> : (
-              <div className="bg-[#13151f] border border-white/5 rounded-2xl p-6">
+              <div className="bg-white dark:bg-[#13151f] border border-gray-200/80 dark:border-white/5 rounded-2xl p-6 shadow-sm">
                 <div className="flex items-center justify-between mb-1">
                   <div>
-                    <h2 className="text-sm font-semibold text-gray-300">Average Account Health Trend</h2>
-                    <p className="text-xs text-gray-500 mt-0.5">Rolling 6-month aggregate</p>
+                    <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-300">Average Account Health Trend</h2>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Rolling 6-month aggregate</p>
                   </div>
                   <div className="text-right">
-                    <span className="text-base font-bold text-blue-400">+4.2%</span>
-                    <p className="text-[10px] text-gray-500">vs. Prev. Period</p>
+                    <span className="text-base font-bold text-blue-600 dark:text-blue-400">+4.2%</span>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400">vs. Prev. Period</p>
                   </div>
                 </div>
                 <div className="h-40 mt-4">
@@ -208,13 +208,13 @@ export default function HealthScorecardPage() {
                           <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" className="dark:stroke-[rgba(255,255,255,0.04)]" />
                       <XAxis dataKey="month" tick={{ fill: "#6b7280", fontSize: 11 }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fill: "#6b7280", fontSize: 11 }} axisLine={false} tickLine={false} domain={[50, 100]} />
                       <Tooltip
-                        contentStyle={{ background: "#1a1d27", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12 }}
-                        labelStyle={{ color: "#9ca3af" }}
-                        itemStyle={{ color: "#3b82f6" }}
+                        contentStyle={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.1)", borderRadius: 12, boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
+                        labelStyle={{ color: "#374151" }}
+                        itemStyle={{ color: "#2563eb" }}
                       />
                       <Area
                         type="monotone"
@@ -233,18 +233,18 @@ export default function HealthScorecardPage() {
           </div>
 
           {/* ── Priority Account Table ── */}
-          <div className="bg-[#13151f] border border-white/5 rounded-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/5">
+          <div className="bg-white dark:bg-[#13151f] border border-gray-200/80 dark:border-white/5 rounded-2xl overflow-hidden shadow-sm">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-white/5">
               <div>
-                <h2 className="text-sm font-semibold text-gray-200">Top Accounts Requiring Immediate Attention</h2>
+                <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-200">Top Accounts Requiring Immediate Attention</h2>
               </div>
               {atRisk + critical > 0 ? (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-medium">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-medium">
                   <AlertTriangle size={12} />
                   {(atRisk + critical)} High Priority Alerts
                 </div>
               ) : (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-medium">
                   <CheckCircle size={12} />
                   Portfolio Fully Healthy ({total} Accounts)
                 </div>
@@ -254,14 +254,14 @@ export default function HealthScorecardPage() {
             {loading ? (
               <div className="p-6 space-y-3">
                 {[...Array(4)].map((_, i) => (
-                  <div key={i} className="animate-pulse h-14 bg-white/5 rounded-xl" />
+                  <div key={i} className="animate-pulse h-14 bg-gray-100 dark:bg-white/5 rounded-xl" />
                 ))}
               </div>
             ) : pageRows.length === 0 ? (
-              <div className="p-12 text-center text-gray-400">
-                <CheckCircle size={36} className="mx-auto text-blue-400 mb-3" />
-                <p className="text-base font-semibold text-gray-200">No High-Risk Customer Accounts Currently Detected</p>
-                <p className="text-xs text-gray-500 mt-1">
+              <div className="p-12 text-center text-gray-500 dark:text-gray-400">
+                <CheckCircle size={36} className="mx-auto text-blue-600 dark:text-blue-400 mb-3" />
+                <p className="text-base font-semibold text-gray-900 dark:text-gray-200">No High-Risk Customer Accounts Currently Detected</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                   {total === 0
                     ? "No customer organizations available in the CRM database."
                     : "All customer accounts are currently performing with healthy scores above 70/100."}
@@ -272,7 +272,7 @@ export default function HealthScorecardPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="text-[11px] uppercase tracking-widest text-gray-500 border-b border-white/5">
+                      <tr className="text-[11px] uppercase tracking-widest text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-white/5 bg-gray-50/50 dark:bg-transparent">
                         <th className="text-left px-6 py-3">Client Organization</th>
                         <th className="text-left px-4 py-3">Assigned Manager</th>
                         <th className="text-left px-4 py-3">Current Health</th>
@@ -280,38 +280,38 @@ export default function HealthScorecardPage() {
                         <th className="text-left px-4 py-3">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.04]">
+                    <tbody className="divide-y divide-gray-100 dark:divide-white/[0.04]">
                       {pageRows.map((acc: AccountHealthScore) => {
                         const cfg = STATUS_CONFIG[acc.status];
                         return (
-                          <tr key={acc.id} className="hover:bg-white/[0.025] transition-colors group">
+                          <tr key={acc.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.025] transition-colors group">
                             <td className="px-6 py-4">
                               <div className="flex items-center gap-3">
-                                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center text-xs font-bold text-white shrink-0">
+                                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-xs font-bold text-white shrink-0">
                                   {acc.accountName?.charAt(0) ?? "?"}
                                 </div>
                                 <div>
-                                  <p className="font-medium text-gray-100">{acc.accountName}</p>
-                                  <p className="text-[11px] text-gray-500 mt-0.5">{acc.accountTier}</p>
+                                  <p className="font-medium text-gray-900 dark:text-gray-100">{acc.accountName}</p>
+                                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{acc.accountTier}</p>
                                 </div>
                               </div>
                             </td>
                             <td className="px-4 py-4">
                               <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-[10px] font-bold text-blue-400">
+                                <div className="w-7 h-7 rounded-full bg-blue-50 dark:bg-blue-500/20 border border-blue-200 dark:border-blue-500/30 flex items-center justify-center text-[10px] font-bold text-blue-600 dark:text-blue-400">
                                   {acc.assignedManager?.split(" ").map(w => w[0]).join("").slice(0, 2) ?? "??"}
                                 </div>
-                                <span className="text-gray-300 text-xs">{acc.assignedManager}</span>
+                                <span className="text-gray-700 dark:text-gray-300 text-xs">{acc.assignedManager}</span>
                               </div>
                             </td>
                             <td className="px-4 py-4">
                               <div className="flex items-center gap-3">
                                 <div className="flex-1 min-w-[80px]">
                                   <div className="flex items-center justify-between mb-1">
-                                    <span className="text-xs font-semibold text-gray-200">{acc.score}/100</span>
+                                    <span className="text-xs font-semibold text-gray-900 dark:text-gray-200">{acc.score}/100</span>
                                     <span className={`text-[10px] font-bold ${cfg.color}`}>{cfg.label}</span>
                                   </div>
-                                  <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                  <div className="h-1.5 bg-gray-200 dark:bg-white/10 rounded-full overflow-hidden">
                                     <div
                                       className={`h-full rounded-full transition-all ${getHealthBarColor(acc.score)}`}
                                       style={{ width: `${acc.score}%` }}
@@ -328,7 +328,7 @@ export default function HealthScorecardPage() {
                             <td className="px-4 py-4">
                               <button
                                 onClick={() => navigate(`/accounts/${acc.accountId}/health`)}
-                                className="px-4 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-400 text-white text-xs font-semibold transition-all shadow-lg shadow-blue-500/20 hover:shadow-blue-400/30"
+                                className="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white text-xs font-semibold transition-all shadow-lg shadow-blue-500/20 hover:shadow-blue-400/30"
                               >
                                 Deep Dive
                               </button>
@@ -341,7 +341,7 @@ export default function HealthScorecardPage() {
                 </div>
 
                 {/* Pagination */}
-                <div className="flex items-center justify-between px-6 py-3 border-t border-white/5 text-xs text-gray-500">
+                <div className="flex items-center justify-between px-6 py-3 border-t border-gray-100 dark:border-white/5 text-xs text-gray-500 dark:text-gray-400">
                   <span>
                     Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, urgentAccounts.length)} of {urgentAccounts.length} flagged accounts
                   </span>
@@ -349,14 +349,14 @@ export default function HealthScorecardPage() {
                     <button
                       disabled={page === 0}
                       onClick={() => setPage(p => p - 1)}
-                      className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                      className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                     >
                       <ChevronLeft size={13} />
                     </button>
                     <button
                       disabled={page >= pageCount - 1}
                       onClick={() => setPage(p => p + 1)}
-                      className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                      className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                     >
                       <ChevronRight size={13} />
                     </button>

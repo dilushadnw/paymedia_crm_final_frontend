@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ══════════════════════════════════════════════════════════════
    CSS DESIGN TOKENS — dark (default) & light themes
    ══════════════════════════════════════════════════════════════ */
@@ -856,6 +858,25 @@ html.light .dark\:hover\:text-blue-300:hover { color: #1d4ed8 !important; }
 
 /* ── Divide borders ── */
 html.light .dark\:divide-white\/5 > * + * { border-color: rgba(0,0,0,0.06) !important; }
+
+/* ── SVG & Inner Card Light Mode Contrast Fixes ── */
+html.light svg line[stroke="white"] {
+  stroke: #1e293b !important;
+}
+html.light svg circle[fill="white"] {
+  fill: #1e293b !important;
+}
+html.light svg text[fill="white"] {
+  fill: #0f172a !important;
+}
+html.light .bg-white\/\[0\.03\] {
+  background-color: #f8fafc !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+html.light .bg-white\/\[0\.05\] {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+}
 
 /* ── Sidebar Brand Logo replaced with PayMedia image asset ── */
 

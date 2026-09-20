@@ -55,7 +55,7 @@ export interface RevenueTracking {
 }
 
 export interface ProjectPaymentSummary {
-  projectId: string;
+  projectId: string | null;
   projectNumber?: string;
   projectName: string;
   organizationName?: string;
