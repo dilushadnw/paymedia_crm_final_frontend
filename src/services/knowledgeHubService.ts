@@ -233,12 +233,11 @@ export const knowledgeHubService = {
   uploadLibraryDocumentVersion: async (id: string, file: File): Promise<KnowledgeLibraryDocument> => {
     const formData = new FormData();
     formData.append("file", file);
-    const res = await axiosInstance.post<KnowledgeLibraryDocument>(
+    return postWithFallback<KnowledgeLibraryDocument>(
       `${BASE_V1}/knowledge-hub/library-documents/${id}/upload`,
-      formData,
-      { headers: { "Content-Type": "multipart/form-data" } }
+      `${BASE_DEFAULT}/knowledge-hub/library-documents/${id}/upload`,
+      formData
     );
-    return res.data;
   },
 
   updateLibraryDocumentStatus: async (id: string, status: string): Promise<KnowledgeLibraryDocument> => {
