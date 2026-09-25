@@ -35,6 +35,7 @@ const OrganizationList: React.FC = () => {
   const [totalElements, setTotalElements] = useState(0);
   const [search, setSearch] = useState("");
   const [accountTier, setAccountTier] = useState("");
+  const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
   const [error, setError] = useState<string | null>(null);
   const [unarchiving, setUnarchiving] = useState<string | null>(null);
 
@@ -42,10 +43,13 @@ const OrganizationList: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
+      const sortBy = sortOrder === "desc" ? "createdAt" : "organizationName";
+      const direction = sortOrder === "desc" ? "desc" : sortOrder;
+
       const data =
         activeTab === "active"
-          ? await getOrganizations(page, 10, search, accountTier)
-          : await getArchivedOrganizations(page, 10, search);
+          ? await getOrganizations(page, 10, search, accountTier, sortBy, direction)
+          : await getArchivedOrganizations(page, 10, search, sortBy, direction);
       setOrganizations(data.content);
       setTotalPages(data.totalPages);
       setTotalElements(data.totalElements);
@@ -58,7 +62,7 @@ const OrganizationList: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, search, accountTier, activeTab]);
+  }, [page, search, accountTier, activeTab, sortOrder]);
 
   useEffect(() => {
     fetchOrganizations();
@@ -170,6 +174,20 @@ const OrganizationList: React.FC = () => {
                 </select>
               </div>
             )}
+            
+            <div className="relative w-full sm:w-auto">
+              <select
+                value={sortOrder}
+                onChange={(e) => {
+                  setSortOrder(e.target.value as "desc" | "asc");
+                  setPage(0);
+                }}
+                className="w-full sm:w-auto px-4 py-2.5 bg-[#1e2028] border border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-white appearance-none cursor-pointer"
+              >
+                <option value="desc">Newest First</option>
+                <option value="asc">A to Z</option>
+              </select>
+            </div>
           </div>
 
           <div className="overflow-x-auto">

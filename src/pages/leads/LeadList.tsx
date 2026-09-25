@@ -76,6 +76,7 @@ const LeadList: React.FC = () => {
   const [stageFilter, setStageFilter] = useState("");
   const [scoreFilter, setScoreFilter] = useState("");
   const [showFilters, setShowFilters] = useState(false);
+  const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
   const [error, setError] = useState<string | null>(null);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -85,10 +86,16 @@ const LeadList: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
+      const sortBy = sortOrder === "desc" ? "createdAt" : "fullName";
+      const direction = sortOrder === "desc" ? "desc" : sortOrder;
+
       const data = await getLeads(
         page, 10, search || undefined,
         stageFilter || undefined,
-        scoreFilter || undefined
+        scoreFilter || undefined,
+        undefined,
+        sortBy,
+        direction
       );
       setLeads(data.content);
       setTotalPages(data.totalPages);
@@ -98,7 +105,7 @@ const LeadList: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, search, stageFilter, scoreFilter]);
+  }, [page, search, stageFilter, scoreFilter, sortOrder]);
 
   const fetchStats = useCallback(async () => {
     try {
@@ -290,6 +297,15 @@ const LeadList: React.FC = () => {
                   <option value="HOT">Hot 🔥</option>
                   <option value="WARM">Warm</option>
                   <option value="COLD">Cold</option>
+                </select>
+                
+                <select
+                  value={sortOrder}
+                  onChange={(e) => { setSortOrder(e.target.value as "desc" | "asc"); setPage(0); }}
+                  className="pl-4 pr-8 py-2 bg-[#1e2028] border border-white/5 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 appearance-none cursor-pointer"
+                >
+                  <option value="desc">Newest First</option>
+                  <option value="asc">A to Z</option>
                 </select>
 
                 {(stageFilter || scoreFilter) && (

@@ -31,6 +31,7 @@ const ContactList: React.FC = () => {
   const [contacts, setContacts] = useState<ContactResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
   const [error, setError] = useState<string | null>(null);
 
   // Modal & Organization selection states
@@ -130,22 +131,35 @@ const ContactList: React.FC = () => {
   };
 
   const filteredContacts = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return contacts;
+    let result = [...contacts];
 
-    return contacts.filter((contact) =>
-      [
-        contact.fullName,
-        contact.department,
-        contact.jobTitle,
-        contact.organizationName,
-        contact.businessEmail,
-        ...contact.roleTags,
-      ]
-        .filter(Boolean)
-        .some((value) => String(value).toLowerCase().includes(query))
-    );
-  }, [contacts, search]);
+    if (search.trim()) {
+      const query = search.trim().toLowerCase();
+      result = result.filter((contact) =>
+        [
+          contact.fullName,
+          contact.department,
+          contact.jobTitle,
+          contact.organizationName,
+          contact.businessEmail,
+          ...contact.roleTags,
+        ]
+          .filter(Boolean)
+          .some((value) => String(value).toLowerCase().includes(query))
+      );
+    }
+
+    result.sort((a, b) => {
+      const nameA = a.fullName.toLowerCase();
+      const nameB = b.fullName.toLowerCase();
+      if (sortOrder === "asc") return nameA.localeCompare(nameB);
+      // For desc, we'll sort by newest (createdAt) or Z-A if you want. Let's do Z-A or by createdAt.
+      // Since it's "desc" we can use createdAt or Z-A. The user wants A to Z and Z to A.
+      return nameB.localeCompare(nameA);
+    });
+
+    return result;
+  }, [contacts, search, sortOrder]);
 
   return (
     <DashboardLayout pageTitle="Contacts">
@@ -184,7 +198,7 @@ const ContactList: React.FC = () => {
         )}
 
         <div className="bg-white dark:bg-[#15171e] border border-gray-200 dark:border-white/5 rounded-3xl overflow-hidden shadow-xs">
-          <div className="p-5 border-b border-gray-200 dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.01]">
+          <div className="p-5 border-b border-gray-200 dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.01] flex flex-col sm:flex-row gap-3 items-center justify-between">
             <div className="relative w-full sm:max-w-xl">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500" size={16} />
               <input
@@ -194,6 +208,17 @@ const ContactList: React.FC = () => {
                 onChange={(event) => setSearch(event.target.value)}
                 className="w-full pl-11 pr-4 py-2.5 bg-white dark:bg-[#1e2028] border border-gray-300 dark:border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600"
               />
+            </div>
+            
+            <div className="relative w-full sm:w-auto">
+              <select
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value as "desc" | "asc")}
+                className="w-full sm:w-auto px-4 py-2.5 bg-white dark:bg-[#1e2028] border border-gray-300 dark:border-white/5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-gray-900 dark:text-white appearance-none cursor-pointer"
+              >
+                <option value="desc">Z to A</option>
+                <option value="asc">A to Z</option>
+              </select>
             </div>
           </div>
 
