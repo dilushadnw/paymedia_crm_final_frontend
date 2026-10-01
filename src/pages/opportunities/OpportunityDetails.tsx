@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
-  Check,
-  Lock,
   Clock,
   ChevronRight,
   AlertTriangle,
@@ -18,7 +16,6 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 import {
   getOpportunityById,
   updateOpportunity,
-  updateOpportunityStage,
   type OpportunityResponse,
   type OpportunityStage,
   type OpportunityUpdateRequest,
@@ -28,7 +25,7 @@ import {
   type ProposalResponse,
   type ProposalStatus
 } from "../../services/proposalService";
-import { formatCompactCurrency } from "../../utils/currency";
+import { formatCurrency } from "../../utils/currency";
 
 // ── Proposal Status Badge Config ──────────────────────────────────────────────
 const PROPOSAL_STATUS_CONFIG: Record<ProposalStatus, { label: string; dot: string; bg: string; border: string }> = {
@@ -53,28 +50,16 @@ const ProposalStatusBadge: React.FC<{ status: ProposalStatus }> = ({ status }) =
   );
 };
 
-// ── Stage stepper config ──────────────────────────────────────────────────────
 
-type StepDef = { stage: OpportunityStage; label: string };
-
-const STEPS: StepDef[] = [
-  { stage: "QUALIFICATION",      label: "Qualification" },
-  { stage: "PROPOSAL_IN_PROGRESS", label: "Proposal" },
-  { stage: "CLOSED_WON",         label: "Closed Won" },
-];
-
-const STAGE_ORDER: Record<OpportunityStage, number> = {
-  QUALIFICATION: 0,
-  PROPOSAL_IN_PROGRESS: 1,
-  CLOSED_WON: 2,
-  CLOSED_LOST: 3,
-};
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const formatValue = (val?: number, currency?: string) => {
   if (val == null) return "—";
-  return formatCompactCurrency(val, currency);
+  return formatCurrency(val, currency, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
 };
 
 const daysUntil = (dateStr?: string): number | null => {
@@ -106,6 +91,29 @@ const OpportunityDetails: React.FC = () => {
   const [proposals, setProposals] = useState<ProposalResponse[]>([]);
   const [proposalsLoading, setProposalsLoading] = useState(true);
 
+  const [isEditingNote, setIsEditingNote] = useState(false);
+  const [noteContent, setNoteContent] = useState("");
+  const [noteSaving, setNoteSaving] = useState(false);
+
+  const startEditNote = () => {
+    setNoteContent(opp?.description || "");
+    setIsEditingNote(true);
+  };
+
+  const handleSaveNote = async () => {
+    if (!id || !opp) return;
+    setNoteSaving(true);
+    try {
+      const updated = await updateOpportunity(id, { description: noteContent });
+      setOpp(updated);
+      setIsEditingNote(false);
+    } catch {
+      // ignore
+    } finally {
+      setNoteSaving(false);
+    }
+  };
+
   useEffect(() => {
     if (!id) return;
     setLoading(true);
@@ -121,15 +129,6 @@ const OpportunityDetails: React.FC = () => {
       .finally(() => setProposalsLoading(false));
   }, [id]);
 
-  const handleStageClick = async (stage: OpportunityStage) => {
-    if (!id || !opp || opp.stage === stage) return;
-    setStageSaving(true);
-    try {
-      const updated = await updateOpportunityStage(id, stage);
-      setOpp(updated);
-    } catch { /* ignore */ }
-    finally { setStageSaving(false); }
-  };
 
   const openEdit = () => {
     if (!opp) return;
@@ -196,9 +195,7 @@ const OpportunityDetails: React.FC = () => {
     </DashboardLayout>
   );
 
-  const currentStepIdx = STAGE_ORDER[opp.stage];
   const days = daysUntil(opp.expectedCloseDate);
-  const isClosed = opp.stage === "CLOSED_WON" || opp.stage === "CLOSED_LOST";
 
   return (
     <DashboardLayout pageTitle="Opportunity Details">
@@ -255,46 +252,6 @@ const OpportunityDetails: React.FC = () => {
           </div>
         </div>
 
-        {/* ── Stage Stepper ─────────────────────────────────────── */}
-        <div className="bg-[#15171e] border border-white/5 rounded-2xl overflow-hidden mb-6 shadow-sm">
-          <div className="flex">
-            {STEPS.map((step, idx) => {
-              const isCompleted = idx < currentStepIdx;
-              const isActive    = idx === currentStepIdx;
-              const isLocked    = isClosed && idx === STEPS.length - 1;
-
-              return (
-                <button
-                  key={step.stage}
-                  onClick={() => !isLocked && handleStageClick(step.stage)}
-                  disabled={stageSaving || isLocked}
-                  className={`flex-1 flex items-center justify-center gap-2 py-3.5 text-sm font-semibold transition relative
-                    ${isActive
-                      ? "bg-blue-600 text-white"
-                      : isCompleted
-                        ? "bg-blue-500/10 text-blue-300 hover:bg-blue-500/15"
-                        : "bg-transparent text-gray-400 hover:bg-white/5"}
-                    ${idx > 0 ? "border-l border-white/5" : ""}
-                    ${isLocked ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
-                >
-                  {isCompleted ? (
-                    <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center">
-                      <Check size={12} className="text-white" />
-                    </div>
-                  ) : isLocked ? (
-                    <Lock size={14} />
-                  ) : (
-                    <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center text-xs font-bold
-                      ${isActive ? "border-white text-white" : "border-current"}`}>
-                      {idx + 1}
-                    </span>
-                  )}
-                  {step.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         {/* ── Stats Grid ────────────────────────────────────────── */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
@@ -349,19 +306,86 @@ const OpportunityDetails: React.FC = () => {
           </div>
         </div>
 
-        {opp.description && (
-          <div className="bg-[#15171e] border border-white/5 rounded-2xl p-6 shadow-sm mb-6">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2">Description</p>
-            <p className="text-sm text-gray-300 whitespace-pre-wrap">{opp.description}</p>
+        {/* ── Note / Description Section ────────────────────────── */}
+        <div className="bg-[#15171e] border border-white/5 rounded-2xl p-6 shadow-sm mb-6">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <FileText size={15} className="text-blue-400" />
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
+                Note & Description
+              </p>
+            </div>
+            {!isEditingNote && (
+              <button
+                type="button"
+                onClick={startEditNote}
+                className="flex items-center gap-1.5 text-xs font-semibold text-blue-400 hover:text-blue-300 bg-blue-500/10 hover:bg-blue-500/20 px-3 py-1.5 rounded-lg transition"
+              >
+                {opp.description ? (
+                  <>
+                    <Edit3 size={13} />
+                    Edit Note
+                  </>
+                ) : (
+                  <>
+                    <Plus size={13} />
+                    Add Note
+                  </>
+                )}
+              </button>
+            )}
           </div>
-        )}
+
+          {isEditingNote ? (
+            <div className="space-y-3">
+              <textarea
+                value={noteContent}
+                onChange={(e) => setNoteContent(e.target.value)}
+                placeholder="Write a note or description for this opportunity..."
+                rows={3}
+                className="w-full bg-[#1e2028] border border-white/10 rounded-xl px-4 py-3 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-blue-500 transition resize-y"
+                autoFocus
+              />
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEditingNote(false)}
+                  disabled={noteSaving}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveNote}
+                  disabled={noteSaving}
+                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 transition disabled:opacity-50"
+                >
+                  <Save size={13} />
+                  {noteSaving ? "Saving..." : "Save Note"}
+                </button>
+              </div>
+            </div>
+          ) : opp.description ? (
+            <p className="text-sm text-gray-300 whitespace-pre-wrap leading-relaxed bg-[#1e2028]/50 border border-white/5 rounded-xl p-4">
+              {opp.description}
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={startEditNote}
+              className="w-full text-left py-4 px-4 border border-dashed border-white/10 hover:border-blue-500/40 rounded-xl text-xs text-gray-500 hover:text-gray-300 transition flex items-center gap-2 group cursor-pointer"
+            >
+              <Plus size={14} className="text-gray-500 group-hover:text-blue-400" />
+              <span>No notes or description added yet. Click to add a note...</span>
+            </button>
+          )}
+        </div>
 
         {/* ── Proposals & BoQ Section ──────────────────────────── */}
         <div className="bg-[#15171e] rounded-2xl shadow-sm border border-white/5 p-6 mt-6">
           <div className="border-b border-white/5 pb-2 mb-6 flex gap-8">
-            <button className="text-blue-400 font-bold border-b-2 border-blue-400 pb-2 -mb-2.5 px-1">Proposals & BoQ</button>
-            <button className="text-gray-500 font-semibold pb-2 px-1 hover:text-gray-300 transition">Documents</button>
-            <button className="text-gray-500 font-semibold pb-2 px-1 hover:text-gray-300 transition">Team</button>
+            <span className="text-blue-400 font-bold border-b-2 border-blue-400 pb-2 -mb-2.5 px-1">Proposals & BoQ</span>
           </div>
 
           <div className="flex items-center justify-between mb-4">

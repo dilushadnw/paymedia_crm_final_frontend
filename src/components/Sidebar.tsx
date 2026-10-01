@@ -140,16 +140,24 @@ const Sidebar = () => {
       `}
     >
       {/* ── Logo ── */}
-      <div style={{ borderColor: "var(--border)" }} className="flex items-center gap-3 px-4 py-5 border-b overflow-hidden">
-        <img
-          src="/paymedia-logo.png"
-          alt="PayMedia"
-          className="w-8 h-8 rounded-lg shrink-0 object-contain"
-        />
-        {!collapsed && (
-          <span className="sidebar-brand-title font-bold text-base tracking-wide whitespace-nowrap">
-            PayMedia
-          </span>
+      <div
+        style={{ borderColor: "var(--border)" }}
+        className={`flex items-center border-b h-16 transition-all duration-300 overflow-hidden ${
+          collapsed ? "justify-center px-2" : "justify-start px-5"
+        }`}
+      >
+        {collapsed ? (
+          <img
+            src="/paymedia-orbit-icon.png"
+            alt="PayMedia Orbit"
+            className="w-8 h-8 object-contain transition-all duration-200"
+          />
+        ) : (
+          <img
+            src="/paymedia-orbit-logo.png"
+            alt="PayMedia Orbit"
+            className="h-9 max-w-[160px] w-auto object-contain object-left transition-all duration-200"
+          />
         )}
       </div>
 
