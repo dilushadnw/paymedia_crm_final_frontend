@@ -79,35 +79,36 @@ const ProjectDetailsPage: React.FC = () => {
             <h1 className="text-2xl font-bold text-white">{project.projectName}</h1>
             <p className="text-sm text-gray-400">{project.projectNumber}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             {/* Agreement section */}
-            {project.agreementId ? (
+            {project.agreementId && (
               <button
                 onClick={() => navigate(`/agreements/${project.agreementId}`)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/20 bg-blue-500/5 px-4 py-2 text-sm font-semibold text-blue-300 transition hover:bg-blue-500/10"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/20 bg-blue-500/10 px-3.5 py-2 text-sm font-semibold text-blue-300 transition hover:bg-blue-500/20 shadow-sm"
+                title="View linked Agreement"
               >
                 <CheckCircle size={14} className="text-blue-400" />
                 Agreement: {project.agreementCode || "View"}
               </button>
-            ) : (
-              <button
-                onClick={() =>
-                  navigate("/agreements/new", {
-                    state: { projectId: project.id, organizationId: project.organizationId },
-                  })
-                }
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1d4ed8]"
-              >
-                <Plus size={14} />
-                Create Agreement
-              </button>
             )}
+            <button
+              onClick={() =>
+                navigate("/agreements/new", {
+                  state: { projectId: project.id, organizationId: project.organizationId },
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] px-3.5 py-2 text-sm font-semibold text-white transition shadow-sm"
+            >
+              <Plus size={14} />
+              Create Agreement
+            </button>
 
-            {/* PO section */}
+            {/* PO section - only 1 PO per project */}
             {project.purchaseOrderId ? (
               <button
                 onClick={() => navigate(`/purchase-orders/${project.purchaseOrderId}`)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/20 bg-blue-500/5 px-4 py-2 text-sm font-semibold text-blue-300 transition hover:bg-blue-500/10"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/20 bg-blue-500/10 px-3.5 py-2 text-sm font-semibold text-blue-300 transition hover:bg-blue-500/20 shadow-sm"
+                title="View linked Purchase Order"
               >
                 <CheckCircle size={14} className="text-blue-400" />
                 PO: {project.purchaseOrderNumber || "View"}
@@ -119,13 +120,12 @@ const ProjectDetailsPage: React.FC = () => {
                     state: { projectId: project.id, organizationId: project.organizationId },
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1d4ed8]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] px-3.5 py-2 text-sm font-semibold text-white transition shadow-sm"
               >
                 <Plus size={14} />
                 Create Purchase Order
               </button>
             )}
-
           </div>
         </div>
 

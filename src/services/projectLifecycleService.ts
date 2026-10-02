@@ -142,6 +142,24 @@ export const getProjectById = async (id: string): Promise<ProjectResponse> => {
   return response.data.data;
 };
 
+export const getProjectByProposalId = async (proposalId: string): Promise<ProjectResponse | null> => {
+  try {
+    const response = await axiosInstance.get(`/api/projects/by-proposal/${proposalId}`);
+    return response.data.data ?? null;
+  } catch {
+    return null;
+  }
+};
+
+export const getProjectByOpportunityId = async (opportunityId: string): Promise<ProjectResponse | null> => {
+  try {
+    const response = await axiosInstance.get(`/api/projects/by-opportunity/${opportunityId}`);
+    return response.data.data ?? null;
+  } catch {
+    return null;
+  }
+};
+
 export const createProject = async (data: ProjectRequest): Promise<ProjectResponse> => {
   const response = await axiosInstance.post("/api/projects", data);
   return response.data.data;

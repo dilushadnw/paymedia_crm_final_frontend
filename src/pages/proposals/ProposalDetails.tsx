@@ -8,6 +8,8 @@ import {
   Trophy,
   XCircle,
   FolderPlus,
+  FolderCheck,
+  ArrowUpRight,
   FileText,
   AlertTriangle,
   Check,
@@ -21,6 +23,11 @@ import {
   type ProposalResponse,
   type ProposalStatus,
 } from "../../services/proposalService";
+import {
+  getProjectByProposalId,
+  getProjectByOpportunityId,
+  type ProjectResponse,
+} from "../../services/projectLifecycleService";
 
 // ── Status Badge Config ───────────────────────────────────────────────────────
 
@@ -109,6 +116,9 @@ const ProposalDetails: React.FC = () => {
   const [pdfError, setPdfError] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
 
+  const [existingProject, setExistingProject] = useState<ProjectResponse | null>(null);
+  const [checkingProject, setCheckingProject] = useState(false);
+
   const showToast = (message: string, type: "success" | "error" | "info" = "success") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
@@ -122,6 +132,37 @@ const ProposalDetails: React.FC = () => {
       .catch(() => setError("Failed to load proposal details."))
       .finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+    if (!proposal || proposal.status !== 'WON') {
+      setExistingProject(null);
+      return;
+    }
+    let isCurrent = true;
+    setCheckingProject(true);
+    getProjectByProposalId(proposal.id)
+      .then(async (proj) => {
+        if (!isCurrent) return;
+        if (proj) {
+          setExistingProject(proj);
+        } else if (proposal.opportunityId) {
+          const oppProj = await getProjectByOpportunityId(proposal.opportunityId);
+          if (isCurrent) setExistingProject(oppProj);
+        } else {
+          setExistingProject(null);
+        }
+      })
+      .catch(() => {
+        if (isCurrent) setExistingProject(null);
+      })
+      .finally(() => {
+        if (isCurrent) setCheckingProject(false);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [proposal]);
 
   useEffect(() => {
     if (!proposal || !proposal.filePath) return;
@@ -201,23 +242,36 @@ const ProposalDetails: React.FC = () => {
 
             {proposal.status === 'WON' && (
               <>
-                <button
-                  onClick={() =>
-                    navigate("/projects/new", {
-                      state: {
-                        opportunityId: proposal.opportunityId,
-                        organizationId: proposal.organizationId ?? "",
-                        proposalId: proposal.id,
-                        opportunityName: proposal.opportunityName ?? "",
-                        organizationName: proposal.organizationName ?? "",
-                      },
-                    })
-                  }
-                  className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition shadow-lg shadow-blue-900/20"
-                >
-                  <FolderPlus size={16} />
-                  Create Project
-                </button>
+                {existingProject ? (
+                  <button
+                    onClick={() => navigate(`/projects/${existingProject.id}`)}
+                    className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition shadow-lg shadow-emerald-900/20"
+                    title={`Project ${existingProject.projectNumber} is already created`}
+                  >
+                    <FolderCheck size={16} />
+                    <span>View Project ({existingProject.projectNumber})</span>
+                    <ArrowUpRight size={14} className="opacity-80" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() =>
+                      navigate("/projects/new", {
+                        state: {
+                          opportunityId: proposal.opportunityId,
+                          organizationId: proposal.organizationId ?? "",
+                          proposalId: proposal.id,
+                          opportunityName: proposal.opportunityName ?? "",
+                          organizationName: proposal.organizationName ?? "",
+                        },
+                      })
+                    }
+                    disabled={checkingProject}
+                    className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition shadow-lg shadow-blue-900/20 disabled:opacity-50"
+                  >
+                    <FolderPlus size={16} />
+                    {checkingProject ? "Checking..." : "Create Project"}
+                  </button>
+                )}
               </>
             )}
           </div>
