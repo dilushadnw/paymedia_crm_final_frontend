@@ -12,7 +12,9 @@ import {
   CreditCard,
   Download,
   Edit,
+  Eye,
   FileText,
+  Lock,
   Printer,
   Share2,
   Trash2,
@@ -20,6 +22,7 @@ import {
   XCircle,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
+import { usePermissions } from "../../hooks/usePermissions";
 import {
   deletePurchaseOrder,
   getPurchaseOrderById,
@@ -160,6 +163,13 @@ const StatusMenu: React.FC<{
 const PurchaseOrderDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { hasAnyPermission, isAdmin } = usePermissions();
+
+  // Can this user perform write actions on POs?
+  const canEdit   = isAdmin() || hasAnyPermission(["PURCHASE_ORDER_UPDATE", "MANAGE_PURCHASE_ORDERS"]);
+  const canUpload = isAdmin() || hasAnyPermission(["PURCHASE_ORDER_UPLOAD",  "MANAGE_PURCHASE_ORDERS"]);
+  const canDelete = isAdmin() || hasAnyPermission(["PURCHASE_ORDER_DELETE",  "MANAGE_PURCHASE_ORDERS"]);
+  const isViewOnly = !canEdit && !canUpload && !canDelete;
 
   const [po, setPo] = useState<PurchaseOrderResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -357,8 +367,17 @@ const PurchaseOrderDetails: React.FC = () => {
 
           {/* Action buttons */}
           <div className="flex flex-wrap items-center gap-3">
-            {/* Edit */}
-            {!isConverted && (
+
+            {/* View-Only badge */}
+            {isViewOnly && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-semibold">
+                <Eye size={13} />
+                View Only
+              </span>
+            )}
+
+            {/* Edit — requires PURCHASE_ORDER_UPDATE */}
+            {canEdit && !isConverted && (
               <button
                 id="btn-edit-po"
                 onClick={() => navigate(`/purchase-orders/${id}/edit`)}
@@ -369,8 +388,8 @@ const PurchaseOrderDetails: React.FC = () => {
               </button>
             )}
 
-            {/* Upload PDF */}
-            {!isConverted && (
+            {/* Upload PDF — requires PURCHASE_ORDER_UPLOAD */}
+            {canUpload && !isConverted && (
               <button
                 id="btn-upload-pdf"
                 onClick={() => inputRef.current?.click()}
@@ -378,7 +397,7 @@ const PurchaseOrderDetails: React.FC = () => {
                 className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-gray-300 transition hover:bg-white/5 disabled:opacity-50"
               >
                 {uploading ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-400 border-t-transparent" /> : <Upload size={15} />}
-                {uploading ? "Uploading…" : "Upload PDF"}
+                {uploading ? "Uploading..." : "Upload PDF"}
               </button>
             )}
             <input
@@ -389,12 +408,12 @@ const PurchaseOrderDetails: React.FC = () => {
               onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileUpload(f); }}
             />
 
-            {/* Status update menu */}
-            {!isConverted && (
+            {/* Status update — requires edit permission */}
+            {canEdit && !isConverted && (
               <StatusMenu current={po.status} onUpdate={handleStatusUpdate} saving={saving} />
             )}
 
-            {/* Open Payment Tracking */}
+            {/* Open Payment Tracking — visible to all who can view */}
             {isApproved && !isConverted && (
               <button
                 id="btn-open-payment-tracking"
@@ -407,8 +426,8 @@ const PurchaseOrderDetails: React.FC = () => {
               </button>
             )}
 
-            {/* Delete */}
-            {!isConverted && (
+            {/* Delete — requires PURCHASE_ORDER_DELETE */}
+            {canDelete && !isConverted && (
               <button
                 id="btn-delete-po"
                 onClick={handleDelete}
@@ -525,27 +544,35 @@ const PurchaseOrderDetails: React.FC = () => {
             ) : (
               /* Drop zone when no file */
               <div
-                onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+                onDragOver={(e) => { if (!canUpload || isConverted) return; e.preventDefault(); setDragging(true); }}
                 onDragLeave={() => setDragging(false)}
-                onDrop={(e) => { e.preventDefault(); setDragging(false); const f = e.dataTransfer.files[0]; if (f) handleFileUpload(f); }}
-                onClick={() => !isConverted && inputRef.current?.click()}
-                className={`flex min-h-[600px] cursor-pointer flex-col items-center justify-center p-10 text-center transition ${
-                  dragging ? "bg-[#2563eb]/5" : ""
-                }`}
+                onDrop={(e) => { e.preventDefault(); setDragging(false); if (!canUpload || isConverted) return; const f = e.dataTransfer.files[0]; if (f) handleFileUpload(f); }}
+                onClick={() => canUpload && !isConverted && inputRef.current?.click()}
+                className={`flex min-h-[600px] flex-col items-center justify-center p-10 text-center transition ${
+                  canUpload && !isConverted ? "cursor-pointer" : "cursor-default"
+                } ${dragging ? "bg-[#2563eb]/5" : ""}`}
               >
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
-                  {pdfError ? <XCircle size={32} className="text-rose-500" /> : <CloudUpload size={32} className="text-gray-500" />}
+                  {pdfError ? (
+                    <XCircle size={32} className="text-rose-500" />
+                  ) : isViewOnly ? (
+                    <Lock size={32} className="text-gray-600" />
+                  ) : (
+                    <CloudUpload size={32} className="text-gray-500" />
+                  )}
                 </div>
                 <p className="font-semibold text-white">
                   {pdfError ? "Failed to load PDF" : "No PDF Document Attached"}
                 </p>
-                {!isConverted && (
-                  <p className="mt-1 text-sm text-gray-500">
-                    {pdfError
-                      ? "Try uploading the file again."
-                      : "Click or drag & drop a PDF file here to attach it."}
-                  </p>
-                )}
+                <p className="mt-1 text-sm text-gray-500">
+                  {isViewOnly
+                    ? "You have view-only access. Contact an admin to upload a document."
+                    : pdfError
+                    ? "Try uploading the file again."
+                    : !isConverted
+                    ? "Click or drag & drop a PDF file here to attach it."
+                    : ""}
+                </p>
               </div>
             )}
           </div>

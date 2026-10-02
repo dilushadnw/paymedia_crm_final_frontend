@@ -1,14 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   Shield,
   ArrowLeft,
   Save,
   X,
-  CheckSquare,
-  Square,
   CheckCircle,
-  Info,
   Users,
   TrendingUp,
   FileText,
@@ -26,10 +23,12 @@ import {
   BookOpen,
   BarChart3,
   HeartPulse,
-  Eye,
-  EyeOff,
-  Lock,
   RotateCcw,
+  Eye,
+  Pencil,
+  Ban,
+  ChevronDown,
+  Info,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
@@ -39,34 +38,32 @@ import {
   type PermissionResponse,
 } from "../../services/roleService";
 
-// ─── Types ─────────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-interface PermissionDef {
-  key: string;
+/** The three access levels for any module */
+type AccessLevel = "none" | "view" | "edit";
+
+interface ModuleDef {
+  id: string;
   label: string;
   description: string;
-}
-
-interface SidebarModuleSection {
-  id: string;
-  label: string;       // Sidebar item label
   icon: React.ReactNode;
   accentColor: string;
-  /** Permission keys from NAV_ITEM_PERMISSIONS that gate this item's sidebar visibility */
-  visibilityPermissions: string[];
-  /** Additional granular CRUD/action permissions scoped to this module */
-  granularPermissions: PermissionDef[];
+  /** Permission keys that grant VIEW-level access (tab visible, read-only) */
+  viewPermissions: string[];
+  /** Permission keys that grant EDIT-level access (full CRUD) */
+  editPermissions: string[];
 }
 
-interface SidebarGroupDef {
+interface GroupDef {
   heading: string;
   accentColor: string;
-  modules: SidebarModuleSection[];
+  modules: ModuleDef[];
 }
 
-// ─── Sidebar-aligned Permission Groups ─────────────────────────────────────────
+// â”€â”€â”€ Module Permission Map â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-const SIDEBAR_GROUPS: SidebarGroupDef[] = [
+const MODULE_GROUPS: GroupDef[] = [
   {
     heading: "Clients",
     accentColor: "sky",
@@ -74,40 +71,27 @@ const SIDEBAR_GROUPS: SidebarGroupDef[] = [
       {
         id: "organizations",
         label: "Organizations",
-        icon: <Building2 size={17} />,
+        description: "Client organization records & onboarding.",
+        icon: <Building2 size={18} />,
         accentColor: "sky",
-        visibilityPermissions: ["MANAGE_ORGANIZATIONS"],
-        granularPermissions: [
-          {
-            key: "MANAGE_ORGANIZATIONS",
-            label: "Manage Organizations",
-            description: "Create, update, and delete organization records.",
-          },
-          {
-            key: "CLIENT_ONBOARDING_VIEW",
-            label: "View Client Onboarding",
-            description: "Read client onboarding submissions and status.",
-          },
-          {
-            key: "CLIENT_ONBOARDING_DELETE",
-            label: "Delete Client Onboarding",
-            description: "Permanently remove client onboarding records.",
-          },
+        viewPermissions: ["CLIENT_ONBOARDING_VIEW"],
+        editPermissions: [
+          "MANAGE_ORGANIZATIONS",
+          "CLIENT_ONBOARDING_VIEW",
+          "CLIENT_ONBOARDING_CREATE",
+          "CLIENT_ONBOARDING_UPDATE",
+          "CLIENT_ONBOARDING_DELETE",
+          "MANAGE_CLIENT_ONBOARDINGS",
         ],
       },
       {
         id: "contacts",
         label: "Contacts",
-        icon: <Users size={17} />,
+        description: "Individual contact profiles and history.",
+        icon: <Users size={18} />,
         accentColor: "sky",
-        visibilityPermissions: ["MANAGE_CONTACTS"],
-        granularPermissions: [
-          {
-            key: "MANAGE_CONTACTS",
-            label: "Manage Contacts",
-            description: "Create, update, view, and delete contact records.",
-          },
-        ],
+        viewPermissions: [],
+        editPermissions: ["MANAGE_CONTACTS"],
       },
     ],
   },
@@ -118,44 +102,29 @@ const SIDEBAR_GROUPS: SidebarGroupDef[] = [
       {
         id: "leads",
         label: "Lead Management",
-        icon: <TrendingUp size={17} />,
+        description: "Capture and track inbound leads.",
+        icon: <TrendingUp size={18} />,
         accentColor: "indigo",
-        visibilityPermissions: ["MANAGE_LEADS"],
-        granularPermissions: [
-          {
-            key: "MANAGE_LEADS",
-            label: "Manage Leads",
-            description: "Create, update, view, and delete lead records.",
-          },
-        ],
+        viewPermissions: [],
+        editPermissions: ["MANAGE_LEADS"],
       },
       {
         id: "opportunities",
         label: "Opportunity Management",
-        icon: <Target size={17} />,
+        description: "Sales pipeline and deal tracking.",
+        icon: <Target size={18} />,
         accentColor: "indigo",
-        visibilityPermissions: ["MANAGE_OPPORTUNITIES"],
-        granularPermissions: [
-          {
-            key: "MANAGE_OPPORTUNITIES",
-            label: "Manage Opportunities",
-            description: "Full access to opportunity pipeline records.",
-          },
-        ],
+        viewPermissions: [],
+        editPermissions: ["MANAGE_OPPORTUNITIES"],
       },
       {
         id: "proposals",
         label: "Proposal Management",
-        icon: <FileText size={17} />,
+        description: "Create and send client proposals.",
+        icon: <FileText size={18} />,
         accentColor: "indigo",
-        visibilityPermissions: ["MANAGE_PROPOSALS"],
-        granularPermissions: [
-          {
-            key: "MANAGE_PROPOSALS",
-            label: "Manage Proposals",
-            description: "Create, update, view, and delete proposals.",
-          },
-        ],
+        viewPermissions: [],
+        editPermissions: ["MANAGE_PROPOSALS"],
       },
     ],
   },
@@ -166,68 +135,44 @@ const SIDEBAR_GROUPS: SidebarGroupDef[] = [
       {
         id: "agreements",
         label: "Agreement & Contract",
-        icon: <FileCheck2 size={17} />,
+        description: "Legal contracts and signed agreements.",
+        icon: <FileCheck2 size={18} />,
         accentColor: "violet",
-        visibilityPermissions: ["MANAGE_AGREEMENTS"],
-        granularPermissions: [
-          {
-            key: "MANAGE_AGREEMENTS",
-            label: "Manage Agreements",
-            description: "Create, update, view, and delete legal agreements.",
-          },
-        ],
+        viewPermissions: [],
+        editPermissions: ["MANAGE_AGREEMENTS"],
       },
       {
         id: "purchase_orders",
-        label: "Purchase Order",
-        icon: <ClipboardList size={17} />,
+        label: "Purchase Orders",
+        description: "PO documents, approval and tracking.",
+        icon: <ClipboardList size={18} />,
         accentColor: "violet",
-        visibilityPermissions: ["PURCHASE_ORDER_VIEW", "MANAGE_PURCHASE_ORDERS"],
-        granularPermissions: [
-          {
-            key: "PURCHASE_ORDER_VIEW",
-            label: "View Purchase Orders",
-            description: "Read purchase order documents and details.",
-          },
-          {
-            key: "PURCHASE_ORDER_UPDATE",
-            label: "Update Purchase Orders",
-            description: "Modify existing purchase order records.",
-          },
-          {
-            key: "PURCHASE_ORDER_DOWNLOAD",
-            label: "Download Purchase Orders",
-            description: "Export and download purchase order documents.",
-          },
-          {
-            key: "PURCHASE_ORDER_DELETE",
-            label: "Delete Purchase Orders",
-            description: "Permanently remove purchase orders.",
-          },
+        viewPermissions: ["PURCHASE_ORDER_VIEW", "PURCHASE_ORDER_DOWNLOAD"],
+        editPermissions: [
+          "MANAGE_PURCHASE_ORDERS",
+          "PURCHASE_ORDER_VIEW",
+          "PURCHASE_ORDER_CREATE",
+          "PURCHASE_ORDER_UPDATE",
+          "PURCHASE_ORDER_DELETE",
+          "PURCHASE_ORDER_UPLOAD",
+          "PURCHASE_ORDER_DOWNLOAD",
+          "PURCHASE_ORDER_APPROVE",
+          "PURCHASE_ORDER_CONVERT",
         ],
       },
       {
         id: "payment_tracking",
         label: "Payment Tracking",
-        icon: <LineChart size={17} />,
+        description: "Invoice milestones and billing records.",
+        icon: <LineChart size={18} />,
         accentColor: "violet",
-        visibilityPermissions: ["ACCESS_PAYMENT_TRACKING", "BILLING_VIEW", "MANAGE_BILLING"],
-        granularPermissions: [
-          {
-            key: "BILLING_VIEW",
-            label: "View Billing Records",
-            description: "Read invoices and payment milestone details.",
-          },
-          {
-            key: "BILLING_CREATE",
-            label: "Create Billing Records",
-            description: "Raise new invoices and billing entries.",
-          },
-          {
-            key: "BILLING_UPDATE",
-            label: "Update Billing Records",
-            description: "Edit existing invoices and payment details.",
-          },
+        viewPermissions: ["ACCESS_PAYMENT_TRACKING", "BILLING_VIEW"],
+        editPermissions: [
+          "ACCESS_PAYMENT_TRACKING",
+          "BILLING_VIEW",
+          "BILLING_CREATE",
+          "BILLING_UPDATE",
+          "MANAGE_BILLING",
         ],
       },
     ],
@@ -239,116 +184,68 @@ const SIDEBAR_GROUPS: SidebarGroupDef[] = [
       {
         id: "projects",
         label: "Project Lifecycle",
-        icon: <Rocket size={17} />,
+        description: "End-to-end project delivery management.",
+        icon: <Rocket size={18} />,
         accentColor: "sky",
-        visibilityPermissions: ["PROJECT_VIEW", "MANAGE_PROJECTS"],
-        granularPermissions: [
-          {
-            key: "PROJECT_VIEW",
-            label: "View Projects",
-            description: "Read project records and delivery details.",
-          },
-          {
-            key: "PROJECT_CREATE",
-            label: "Create Projects",
-            description: "Initiate new project records in the system.",
-          },
-          {
-            key: "PROJECT_UPDATE",
-            label: "Update Projects",
-            description: "Update project documents and approvals.",
-          },
-          {
-            key: "PROJECT_DELETE",
-            label: "Delete Projects",
-            description: "Permanently delete project records.",
-          },
-          {
-            key: "MANAGE_PROJECTS",
-            label: "Full Project Management",
-            description: "Full administrative control over all project entities.",
-          },
+        viewPermissions: ["PROJECT_VIEW"],
+        editPermissions: [
+          "PROJECT_VIEW",
+          "PROJECT_CREATE",
+          "PROJECT_UPDATE",
+          "PROJECT_DELETE",
+          "MANAGE_PROJECTS",
         ],
       },
       {
         id: "change_requests",
         label: "Change Requests",
-        icon: <GitPullRequestArrow size={17} />,
+        description: "Track scope changes and approvals.",
+        icon: <GitPullRequestArrow size={18} />,
         accentColor: "sky",
-        visibilityPermissions: ["PROJECT_VIEW", "MANAGE_PROJECTS"],
-        granularPermissions: [],     // Visibility shared with Project Lifecycle
+        viewPermissions: ["PROJECT_VIEW"],
+        editPermissions: [
+          "PROJECT_VIEW",
+          "PROJECT_CREATE",
+          "PROJECT_UPDATE",
+          "MANAGE_PROJECTS",
+        ],
       },
       {
         id: "resource_management",
         label: "Resource Management",
-        icon: <UserCheck size={17} />,
+        description: "Team profiles, allocation and forecasting.",
+        icon: <UserCheck size={18} />,
         accentColor: "sky",
-        visibilityPermissions: ["RESOURCE_VIEW", "MANAGE_RESOURCES"],
-        granularPermissions: [
-          {
-            key: "RESOURCE_VIEW",
-            label: "View Resources",
-            description: "View resource profiles and allocation data.",
-          },
-          {
-            key: "RESOURCE_CREATE",
-            label: "Create Resource Profiles",
-            description: "Add new resource records to the system.",
-          },
-          {
-            key: "RESOURCE_UPDATE",
-            label: "Update Resource Profiles",
-            description: "Modify resource skills and availability.",
-          },
-          {
-            key: "RESOURCE_ALLOCATE",
-            label: "Allocate Resources",
-            description: "Assign resources to projects and tasks.",
-          },
-          {
-            key: "RESOURCE_APPROVE",
-            label: "Approve Resource Requests",
-            description: "Approve or reject resource allocation requests.",
-          },
-          {
-            key: "RESOURCE_FORECAST",
-            label: "Forecast Resources",
-            description: "View and create resource demand forecasts.",
-          },
-          {
-            key: "RESOURCE_DELETE",
-            label: "Delete Resource Profiles",
-            description: "Remove resource profiles from the system.",
-          },
+        viewPermissions: ["RESOURCE_VIEW", "RESOURCE_FORECAST"],
+        editPermissions: [
+          "RESOURCE_VIEW",
+          "RESOURCE_CREATE",
+          "RESOURCE_UPDATE",
+          "RESOURCE_DELETE",
+          "RESOURCE_ALLOCATE",
+          "RESOURCE_APPROVE",
+          "RESOURCE_FORECAST",
+          "RESOURCE_REPORTS",
+          "MANAGE_RESOURCES",
         ],
       },
       {
         id: "risk_management",
         label: "Risk Management",
-        icon: <ShieldAlert size={17} />,
+        description: "Risk registers, mitigation and reviews.",
+        icon: <ShieldAlert size={18} />,
         accentColor: "amber",
-        visibilityPermissions: ["MANAGE_RISKS"],
-        granularPermissions: [
-          {
-            key: "MANAGE_RISKS",
-            label: "Manage Risks",
-            description: "Full CRUD access over risk registers.",
-          },
-          {
-            key: "RISK_EDIT",
-            label: "Edit Risks",
-            description: "Update risk details, impact, and probability.",
-          },
-          {
-            key: "RISK_REVIEW",
-            label: "Review Risks",
-            description: "Review and approve risk assessments.",
-          },
-          {
-            key: "RISK_DELETE",
-            label: "Delete Risks",
-            description: "Permanently remove risk entries.",
-          },
+        viewPermissions: ["RISK_VIEW"],
+        editPermissions: [
+          "MANAGE_RISKS",
+          "RISK_VIEW",
+          "RISK_CREATE",
+          "RISK_EDIT",
+          "RISK_DELETE",
+          "RISK_ASSIGN",
+          "RISK_REVIEW",
+          "RISK_REPORT",
+          "RISK_ADMIN",
         ],
       },
     ],
@@ -360,18 +257,20 @@ const SIDEBAR_GROUPS: SidebarGroupDef[] = [
       {
         id: "support_tickets",
         label: "Post-Go-Live & Tickets",
-        icon: <LifeBuoy size={17} />,
+        description: "Client support tickets after deployment.",
+        icon: <LifeBuoy size={18} />,
         accentColor: "teal",
-        visibilityPermissions: ["ACCESS_SUPPORT_TICKETS"],
-        granularPermissions: [],
+        viewPermissions: ["ACCESS_SUPPORT_TICKETS"],
+        editPermissions: ["ACCESS_SUPPORT_TICKETS"],
       },
       {
         id: "client_comms",
         label: "Client Comms Log",
-        icon: <BookOpen size={17} />,
+        description: "Logged communications with clients.",
+        icon: <BookOpen size={18} />,
         accentColor: "teal",
-        visibilityPermissions: ["ACCESS_CLIENT_COMMS"],
-        granularPermissions: [],
+        viewPermissions: ["ACCESS_CLIENT_COMMS"],
+        editPermissions: ["ACCESS_CLIENT_COMMS"],
       },
     ],
   },
@@ -382,10 +281,11 @@ const SIDEBAR_GROUPS: SidebarGroupDef[] = [
       {
         id: "health_scorecard",
         label: "Health Scorecard",
-        icon: <HeartPulse size={17} />,
+        description: "Client health scores and churn prediction.",
+        icon: <HeartPulse size={18} />,
         accentColor: "pink",
-        visibilityPermissions: ["ACCESS_HEALTH_SCORECARD"],
-        granularPermissions: [],
+        viewPermissions: ["ACCESS_HEALTH_SCORECARD"],
+        editPermissions: ["ACCESS_HEALTH_SCORECARD"],
       },
     ],
   },
@@ -396,24 +296,20 @@ const SIDEBAR_GROUPS: SidebarGroupDef[] = [
       {
         id: "knowledge_hub",
         label: "Knowledge Hub",
-        icon: <BookOpen size={17} />,
+        description: "Document library and knowledge base.",
+        icon: <BookOpen size={18} />,
         accentColor: "emerald",
-        visibilityPermissions: ["ACCESS_KNOWLEDGE_HUB"],
-        granularPermissions: [],
+        viewPermissions: ["ACCESS_KNOWLEDGE_HUB"],
+        editPermissions: ["ACCESS_KNOWLEDGE_HUB"],
       },
       {
         id: "reports",
         label: "Reports & Analytics",
-        icon: <BarChart3 size={17} />,
+        description: "Executive dashboards and analytics.",
+        icon: <BarChart3 size={18} />,
         accentColor: "emerald",
-        visibilityPermissions: ["VIEW_ANALYTICS"],
-        granularPermissions: [
-          {
-            key: "VIEW_ANALYTICS",
-            label: "View Analytics",
-            description: "Access executive read-only analytics dashboard.",
-          },
-        ],
+        viewPermissions: ["VIEW_ANALYTICS"],
+        editPermissions: ["VIEW_ANALYTICS"],
       },
     ],
   },
@@ -424,232 +320,434 @@ const SIDEBAR_GROUPS: SidebarGroupDef[] = [
       {
         id: "users",
         label: "Users",
-        icon: <Users size={17} />,
+        description: "Manage system user accounts.",
+        icon: <Users size={18} />,
         accentColor: "rose",
-        visibilityPermissions: ["MANAGE_USERS"],
-        granularPermissions: [
-          {
-            key: "MANAGE_USERS",
-            label: "Manage Users",
-            description: "Create, update, deactivate, and manage user accounts.",
-          },
-        ],
+        viewPermissions: [],
+        editPermissions: ["MANAGE_USERS"],
       },
       {
         id: "roles",
         label: "Roles & Permissions",
-        icon: <Layers size={17} />,
+        description: "Configure role-based access control.",
+        icon: <Layers size={18} />,
         accentColor: "rose",
-        visibilityPermissions: ["MANAGE_ROLES"],
-        granularPermissions: [
-          {
-            key: "MANAGE_ROLES",
-            label: "Manage Roles",
-            description: "Manage role-to-permission assignments.",
-          },
-        ],
+        viewPermissions: [],
+        editPermissions: ["MANAGE_ROLES"],
       },
     ],
   },
 ];
 
-// ─── Role Default Permissions (mirrors DatabaseSeeder.java) ──────────────────────
-// These are the permission NAME strings that each role gets by default.
-// ADMIN is special: receives ALL permissions.
+// â”€â”€â”€ Default Configurations Per Role â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-const ROLE_DEFAULTS: Record<string, string[] | "ALL"> = {
-  ADMIN: "ALL",
-  SALES: [
-    "MANAGE_ORGANIZATIONS", "MANAGE_LEADS", "MANAGE_CONTACTS", "MANAGE_OPPORTUNITIES",
-    "MANAGE_PROPOSALS", "MANAGE_PURCHASE_ORDERS", "VIEW_ANALYTICS",
-    "PURCHASE_ORDER_VIEW", "PURCHASE_ORDER_CREATE", "PURCHASE_ORDER_UPDATE",
-    "PURCHASE_ORDER_UPLOAD", "PURCHASE_ORDER_DOWNLOAD", "PURCHASE_ORDER_CONVERT",
-    "ACCESS_PAYMENT_TRACKING", "ACCESS_SUPPORT_TICKETS",
-    "ACCESS_CLIENT_COMMS", "ACCESS_HEALTH_SCORECARD", "ACCESS_KNOWLEDGE_HUB",
-  ],
-  PROJECT_MANAGER: [
-    "MANAGE_PROJECTS", "PROJECT_VIEW", "PROJECT_CREATE", "PROJECT_UPDATE", "PROJECT_DELETE",
-    "MANAGE_CLIENT_ONBOARDINGS", "CLIENT_ONBOARDING_VIEW", "CLIENT_ONBOARDING_CREATE",
-    "CLIENT_ONBOARDING_UPDATE", "CLIENT_ONBOARDING_DELETE", "VIEW_ANALYTICS",
-    "RESOURCE_VIEW", "RESOURCE_CREATE", "RESOURCE_ALLOCATE",
-    "ACCESS_PAYMENT_TRACKING", "ACCESS_SUPPORT_TICKETS",
-    "ACCESS_CLIENT_COMMS", "ACCESS_HEALTH_SCORECARD", "ACCESS_KNOWLEDGE_HUB",
-  ],
-  RESOURCE_MANAGER: [
-    "MANAGE_RESOURCES", "RESOURCE_VIEW", "RESOURCE_CREATE", "RESOURCE_UPDATE",
-    "RESOURCE_ALLOCATE", "RESOURCE_APPROVE", "RESOURCE_FORECAST", "RESOURCE_REPORTS",
-    "VIEW_ANALYTICS",
-    "ACCESS_SUPPORT_TICKETS", "ACCESS_CLIENT_COMMS", "ACCESS_KNOWLEDGE_HUB",
-  ],
-  HR: [
-    "RESOURCE_VIEW", "RESOURCE_CREATE", "RESOURCE_UPDATE", "RESOURCE_REPORTS",
-    "ACCESS_KNOWLEDGE_HUB",
-  ],
-  EXECUTIVE: [
-    "VIEW_ANALYTICS", "PROJECT_VIEW", "CLIENT_ONBOARDING_VIEW",
-    "PURCHASE_ORDER_VIEW", "MANAGE_AGREEMENTS", "RESOURCE_VIEW", "RESOURCE_FORECAST", "RESOURCE_REPORTS",
-    "ACCESS_PAYMENT_TRACKING", "ACCESS_SUPPORT_TICKETS",
-    "ACCESS_CLIENT_COMMS", "ACCESS_HEALTH_SCORECARD", "ACCESS_KNOWLEDGE_HUB",
-  ],
-  LEGAL: [
-    "MANAGE_AGREEMENTS", "VIEW_ANALYTICS",
-    "ACCESS_KNOWLEDGE_HUB",
-  ],
-  FINANCE: [
-    "VIEW_ANALYTICS", "MANAGE_PURCHASE_ORDERS", "PURCHASE_ORDER_VIEW",
-    "PURCHASE_ORDER_DOWNLOAD", "PURCHASE_ORDER_APPROVE",
-    "MANAGE_BILLING", "BILLING_VIEW", "BILLING_CREATE", "BILLING_UPDATE",
-    "RESOURCE_VIEW", "RESOURCE_REPORTS",
-    "ACCESS_PAYMENT_TRACKING", "ACCESS_KNOWLEDGE_HUB",
-  ],
+type RoleModuleDefault = Record<string, AccessLevel>;
+
+const ROLE_DEFAULTS: Record<string, RoleModuleDefault | "ALL_EDIT"> = {
+  ADMIN: "ALL_EDIT",
+  SALES: {
+    organizations: "edit",
+    contacts: "edit",
+    leads: "edit",
+    opportunities: "edit",
+    proposals: "edit",
+    agreements: "none",
+    purchase_orders: "edit",
+    payment_tracking: "view",
+    projects: "none",
+    change_requests: "none",
+    resource_management: "none",
+    risk_management: "none",
+    support_tickets: "view",
+    client_comms: "view",
+    health_scorecard: "view",
+    knowledge_hub: "view",
+    reports: "view",
+    users: "none",
+    roles: "none",
+  },
+  PROJECT_MANAGER: {
+    organizations: "view",
+    contacts: "none",
+    leads: "none",
+    opportunities: "none",
+    proposals: "none",
+    agreements: "none",
+    purchase_orders: "none",
+    payment_tracking: "view",
+    projects: "edit",
+    change_requests: "edit",
+    resource_management: "edit",
+    risk_management: "none",
+    support_tickets: "view",
+    client_comms: "view",
+    health_scorecard: "view",
+    knowledge_hub: "view",
+    reports: "view",
+    users: "none",
+    roles: "none",
+  },
+  RESOURCE_MANAGER: {
+    organizations: "none",
+    contacts: "none",
+    leads: "none",
+    opportunities: "none",
+    proposals: "none",
+    agreements: "none",
+    purchase_orders: "none",
+    payment_tracking: "none",
+    projects: "none",
+    change_requests: "none",
+    resource_management: "edit",
+    risk_management: "none",
+    support_tickets: "view",
+    client_comms: "view",
+    health_scorecard: "none",
+    knowledge_hub: "view",
+    reports: "view",
+    users: "none",
+    roles: "none",
+  },
+  EXECUTIVE: {
+    organizations: "view",
+    contacts: "none",
+    leads: "view",
+    opportunities: "view",
+    proposals: "view",
+    agreements: "view",
+    purchase_orders: "view",
+    payment_tracking: "view",
+    projects: "view",
+    change_requests: "view",
+    resource_management: "view",
+    risk_management: "none",
+    support_tickets: "view",
+    client_comms: "view",
+    health_scorecard: "view",
+    knowledge_hub: "view",
+    reports: "view",
+    users: "none",
+    roles: "none",
+  },
+  FINANCE: {
+    organizations: "none",
+    contacts: "none",
+    leads: "none",
+    opportunities: "none",
+    proposals: "none",
+    agreements: "none",
+    purchase_orders: "edit",
+    payment_tracking: "edit",
+    projects: "none",
+    change_requests: "none",
+    resource_management: "view",
+    risk_management: "none",
+    support_tickets: "none",
+    client_comms: "none",
+    health_scorecard: "none",
+    knowledge_hub: "view",
+    reports: "view",
+    users: "none",
+    roles: "none",
+  },
+  LEGAL: {
+    organizations: "none",
+    contacts: "none",
+    leads: "none",
+    opportunities: "none",
+    proposals: "none",
+    agreements: "edit",
+    purchase_orders: "none",
+    payment_tracking: "none",
+    projects: "none",
+    change_requests: "none",
+    resource_management: "none",
+    risk_management: "none",
+    support_tickets: "none",
+    client_comms: "none",
+    health_scorecard: "none",
+    knowledge_hub: "view",
+    reports: "view",
+    users: "none",
+    roles: "none",
+  },
+  HR: {
+    organizations: "none",
+    contacts: "none",
+    leads: "none",
+    opportunities: "none",
+    proposals: "none",
+    agreements: "none",
+    purchase_orders: "none",
+    payment_tracking: "none",
+    projects: "none",
+    change_requests: "none",
+    resource_management: "edit",
+    risk_management: "none",
+    support_tickets: "none",
+    client_comms: "none",
+    health_scorecard: "none",
+    knowledge_hub: "view",
+    reports: "none",
+    users: "none",
+    roles: "none",
+  },
 };
 
-// ─── Accent class lookup ─────────────────────────────────────────────────────────
+// â”€â”€â”€ Accent colour lookup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-const accentClasses: Record<string, {
-  groupHeading: string;
+const ACCENT: Record<string, {
+  groupText: string;
   border: string;
   headerBg: string;
-  icon: string;
-  badge: string;
-  cardActive: string;
-  toggleOn: string;
-  toggleRing: string;
-  visibleBadge: string;
-  selectBtn: string;
+  iconBox: string;
+  iconText: string;
+  noneActive: string;
+  viewActive: string;
+  editActive: string;
 }> = {
   sky: {
-    groupHeading: "text-sky-400",
-    border: "border-sky-500/25",
-    headerBg: "bg-sky-500/5",
-    icon: "text-sky-400",
-    badge: "bg-sky-500/10 text-sky-400 border-sky-500/20",
-    cardActive: "bg-sky-500/8 border-sky-500/25",
-    toggleOn: "bg-sky-500",
-    toggleRing: "ring-sky-500/30",
-    visibleBadge: "bg-sky-500/10 text-sky-400 border border-sky-500/20",
-    selectBtn: "text-sky-300 bg-sky-500/10 hover:bg-sky-500/20",
+    groupText: "text-sky-400",
+    border: "border-sky-500/30",
+    headerBg: "bg-sky-500/6",
+    iconBox: "bg-sky-500/12 border-sky-500/25",
+    iconText: "text-sky-400",
+    noneActive: "bg-gray-700/60 border-gray-500/40 text-gray-300",
+    viewActive: "bg-sky-500/15 border-sky-500/40 text-sky-300",
+    editActive: "bg-sky-500/25 border-sky-400/60 text-sky-200",
   },
   indigo: {
-    groupHeading: "text-indigo-400",
-    border: "border-indigo-500/25",
-    headerBg: "bg-indigo-500/5",
-    icon: "text-indigo-400",
-    badge: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20",
-    cardActive: "bg-indigo-500/8 border-indigo-500/25",
-    toggleOn: "bg-indigo-500",
-    toggleRing: "ring-indigo-500/30",
-    visibleBadge: "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20",
-    selectBtn: "text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20",
+    groupText: "text-indigo-400",
+    border: "border-indigo-500/30",
+    headerBg: "bg-indigo-500/6",
+    iconBox: "bg-indigo-500/12 border-indigo-500/25",
+    iconText: "text-indigo-400",
+    noneActive: "bg-gray-700/60 border-gray-500/40 text-gray-300",
+    viewActive: "bg-indigo-500/15 border-indigo-500/40 text-indigo-300",
+    editActive: "bg-indigo-500/25 border-indigo-400/60 text-indigo-200",
   },
   violet: {
-    groupHeading: "text-violet-400",
-    border: "border-violet-500/25",
-    headerBg: "bg-violet-500/5",
-    icon: "text-violet-400",
-    badge: "bg-violet-500/10 text-violet-400 border-violet-500/20",
-    cardActive: "bg-violet-500/8 border-violet-500/25",
-    toggleOn: "bg-violet-500",
-    toggleRing: "ring-violet-500/30",
-    visibleBadge: "bg-violet-500/10 text-violet-400 border border-violet-500/20",
-    selectBtn: "text-violet-300 bg-violet-500/10 hover:bg-violet-500/20",
+    groupText: "text-violet-400",
+    border: "border-violet-500/30",
+    headerBg: "bg-violet-500/6",
+    iconBox: "bg-violet-500/12 border-violet-500/25",
+    iconText: "text-violet-400",
+    noneActive: "bg-gray-700/60 border-gray-500/40 text-gray-300",
+    viewActive: "bg-violet-500/15 border-violet-500/40 text-violet-300",
+    editActive: "bg-violet-500/25 border-violet-400/60 text-violet-200",
   },
   amber: {
-    groupHeading: "text-amber-400",
-    border: "border-amber-500/25",
-    headerBg: "bg-amber-500/5",
-    icon: "text-amber-400",
-    badge: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-    cardActive: "bg-amber-500/8 border-amber-500/25",
-    toggleOn: "bg-amber-500",
-    toggleRing: "ring-amber-500/30",
-    visibleBadge: "bg-amber-500/10 text-amber-400 border border-amber-500/20",
-    selectBtn: "text-amber-300 bg-amber-500/10 hover:bg-amber-500/20",
+    groupText: "text-amber-400",
+    border: "border-amber-500/30",
+    headerBg: "bg-amber-500/6",
+    iconBox: "bg-amber-500/12 border-amber-500/25",
+    iconText: "text-amber-400",
+    noneActive: "bg-gray-700/60 border-gray-500/40 text-gray-300",
+    viewActive: "bg-amber-500/15 border-amber-500/40 text-amber-300",
+    editActive: "bg-amber-500/25 border-amber-400/60 text-amber-200",
   },
   teal: {
-    groupHeading: "text-teal-400",
-    border: "border-teal-500/25",
-    headerBg: "bg-teal-500/5",
-    icon: "text-teal-400",
-    badge: "bg-teal-500/10 text-teal-400 border-teal-500/20",
-    cardActive: "bg-teal-500/8 border-teal-500/25",
-    toggleOn: "bg-teal-500",
-    toggleRing: "ring-teal-500/30",
-    visibleBadge: "bg-teal-500/10 text-teal-400 border border-teal-500/20",
-    selectBtn: "text-teal-300 bg-teal-500/10 hover:bg-teal-500/20",
+    groupText: "text-teal-400",
+    border: "border-teal-500/30",
+    headerBg: "bg-teal-500/6",
+    iconBox: "bg-teal-500/12 border-teal-500/25",
+    iconText: "text-teal-400",
+    noneActive: "bg-gray-700/60 border-gray-500/40 text-gray-300",
+    viewActive: "bg-teal-500/15 border-teal-500/40 text-teal-300",
+    editActive: "bg-teal-500/25 border-teal-400/60 text-teal-200",
   },
   pink: {
-    groupHeading: "text-pink-400",
-    border: "border-pink-500/25",
-    headerBg: "bg-pink-500/5",
-    icon: "text-pink-400",
-    badge: "bg-pink-500/10 text-pink-400 border-pink-500/20",
-    cardActive: "bg-pink-500/8 border-pink-500/25",
-    toggleOn: "bg-pink-500",
-    toggleRing: "ring-pink-500/30",
-    visibleBadge: "bg-pink-500/10 text-pink-400 border border-pink-500/20",
-    selectBtn: "text-pink-300 bg-pink-500/10 hover:bg-pink-500/20",
+    groupText: "text-pink-400",
+    border: "border-pink-500/30",
+    headerBg: "bg-pink-500/6",
+    iconBox: "bg-pink-500/12 border-pink-500/25",
+    iconText: "text-pink-400",
+    noneActive: "bg-gray-700/60 border-gray-500/40 text-gray-300",
+    viewActive: "bg-pink-500/15 border-pink-500/40 text-pink-300",
+    editActive: "bg-pink-500/25 border-pink-400/60 text-pink-200",
   },
   emerald: {
-    groupHeading: "text-emerald-400",
-    border: "border-emerald-500/25",
-    headerBg: "bg-emerald-500/5",
-    icon: "text-emerald-400",
-    badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-    cardActive: "bg-emerald-500/8 border-emerald-500/25",
-    toggleOn: "bg-emerald-500",
-    toggleRing: "ring-emerald-500/30",
-    visibleBadge: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
-    selectBtn: "text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20",
+    groupText: "text-emerald-400",
+    border: "border-emerald-500/30",
+    headerBg: "bg-emerald-500/6",
+    iconBox: "bg-emerald-500/12 border-emerald-500/25",
+    iconText: "text-emerald-400",
+    noneActive: "bg-gray-700/60 border-gray-500/40 text-gray-300",
+    viewActive: "bg-emerald-500/15 border-emerald-500/40 text-emerald-300",
+    editActive: "bg-emerald-500/25 border-emerald-400/60 text-emerald-200",
   },
   rose: {
-    groupHeading: "text-rose-400",
-    border: "border-rose-500/25",
-    headerBg: "bg-rose-500/5",
-    icon: "text-rose-400",
-    badge: "bg-rose-500/10 text-rose-400 border-rose-500/20",
-    cardActive: "bg-rose-500/8 border-rose-500/25",
-    toggleOn: "bg-rose-500",
-    toggleRing: "ring-rose-500/30",
-    visibleBadge: "bg-rose-500/10 text-rose-400 border border-rose-500/20",
-    selectBtn: "text-rose-300 bg-rose-500/10 hover:bg-rose-500/20",
+    groupText: "text-rose-400",
+    border: "border-rose-500/30",
+    headerBg: "bg-rose-500/6",
+    iconBox: "bg-rose-500/12 border-rose-500/25",
+    iconText: "text-rose-400",
+    noneActive: "bg-gray-700/60 border-gray-500/40 text-gray-300",
+    viewActive: "bg-rose-500/15 border-rose-500/40 text-rose-300",
+    editActive: "bg-rose-500/25 border-rose-400/60 text-rose-200",
   },
 };
 
-// ─── Toggle Switch Component ─────────────────────────────────────────────────────
+// â”€â”€â”€ Helper: Derive AccessLevel from current assignedIds â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-const ToggleSwitch = ({
-  isOn,
-  onToggle,
-  colorOn,
-}: {
-  isOn: boolean;
-  onToggle: () => void;
-  colorOn: string;
-}) => (
-  <button
-    type="button"
-    onClick={onToggle}
-    aria-checked={isOn}
-    role="switch"
-    className={`
-      relative inline-flex items-center h-6 w-11 rounded-full border transition-all duration-200 focus:outline-none
-      ${isOn
-        ? `${colorOn} border-transparent shadow-lg`
-        : "bg-white/5 border-white/10 hover:border-white/20"
-      }
-    `}
-  >
-    <span
-      className={`
-        inline-block w-4 h-4 rounded-full bg-white shadow-md transform transition-transform duration-200
-        ${isOn ? "translate-x-6" : "translate-x-1"}
-      `}
-    />
-  </button>
-);
+function deriveLevel(
+  module: ModuleDef,
+  assignedIds: Set<string>,
+  nameToId: Map<string, string>
+): AccessLevel {
+  const hasAny = (keys: string[]) =>
+    keys.some((k) => {
+      const id = nameToId.get(k);
+      return id ? assignedIds.has(id) : false;
+    });
 
-// ─── Main Component ──────────────────────────────────────────────────────────────
+  const editOnlyKeys = module.editPermissions.filter(
+    (k) => !module.viewPermissions.includes(k)
+  );
+
+  if (editOnlyKeys.length > 0 && hasAny(editOnlyKeys)) return "edit";
+  if (module.editPermissions.length > 0 && module.viewPermissions.length === 0 && hasAny(module.editPermissions)) return "edit";
+  if (module.viewPermissions.length > 0 && hasAny(module.viewPermissions)) return "view";
+  return "none";
+}
+
+// â”€â”€â”€ Helper: Apply an AccessLevel to assignedIds â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+function applyLevel(
+  module: ModuleDef,
+  level: AccessLevel,
+  prev: Set<string>,
+  nameToId: Map<string, string>
+): Set<string> {
+  const updated = new Set(prev);
+
+  // Remove all permissions for this module first
+  [...module.viewPermissions, ...module.editPermissions].forEach((key) => {
+    const id = nameToId.get(key);
+    if (id) updated.delete(id);
+  });
+
+  if (level === "view") {
+    module.viewPermissions.forEach((key) => {
+      const id = nameToId.get(key);
+      if (id) updated.add(id);
+    });
+  } else if (level === "edit") {
+    module.editPermissions.forEach((key) => {
+      const id = nameToId.get(key);
+      if (id) updated.add(id);
+    });
+  }
+
+  return updated;
+}
+
+// â”€â”€â”€ AccessLevelSelector Component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+const levelDefs: { value: AccessLevel; label: string; icon: React.ReactNode; desc: string }[] = [
+  { value: "none",  label: "No Access", icon: <Ban    size={13} />, desc: "Tab hidden, routes blocked" },
+  { value: "view",  label: "View Only", icon: <Eye    size={13} />, desc: "Read-only, no actions" },
+  { value: "edit",  label: "Editable",  icon: <Pencil size={13} />, desc: "Full create, edit & delete" },
+];
+
+interface AccessSelectorProps {
+  moduleId: string;
+  current: AccessLevel;
+  accent: typeof ACCENT[string];
+  hasViewPerms: boolean;
+  onChange: (level: AccessLevel) => void;
+}
+
+const AccessSelector = ({ moduleId, current, accent, hasViewPerms, onChange }: AccessSelectorProps) => {
+  const available = hasViewPerms ? levelDefs : levelDefs.filter(l => l.value !== "view");
+
+  return (
+    <div className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.03] border border-white/6">
+      {available.map((lvl) => {
+        const isActive = current === lvl.value;
+        let activeClass = "";
+        if (isActive) {
+          if (lvl.value === "none") activeClass = accent.noneActive;
+          else if (lvl.value === "view") activeClass = accent.viewActive;
+          else activeClass = accent.editActive;
+        }
+        return (
+          <button
+            key={lvl.value}
+            type="button"
+            id={`access-${moduleId}-${lvl.value}`}
+            title={lvl.desc}
+            onClick={() => onChange(lvl.value)}
+            className={`
+              flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold
+              border transition-all duration-150 select-none
+              ${isActive
+                ? `${activeClass} shadow-sm`
+                : "border-transparent text-gray-500 hover:text-gray-300 hover:bg-white/5"
+              }
+            `}
+          >
+            {lvl.icon}
+            <span className="hidden sm:inline">{lvl.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+// â”€â”€â”€ Level Badge â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+const LevelBadge = ({ level }: { level: AccessLevel }) => {
+  if (level === "none") return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-700/50 text-gray-400 border border-gray-600/30">
+      <Ban size={9} /> No Access
+    </span>
+  );
+  if (level === "view") return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20">
+      <Eye size={9} /> View Only
+    </span>
+  );
+  return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+      <Pencil size={9} /> Editable
+    </span>
+  );
+};
+
+// â”€â”€â”€ Stats bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+const PermissionStats = ({ moduleLevels }: { moduleLevels: Record<string, AccessLevel> }) => {
+  const allModules = MODULE_GROUPS.flatMap(g => g.modules);
+  const total = allModules.length;
+  const noneCount = allModules.filter(m => moduleLevels[m.id] === "none").length;
+  const viewCount = allModules.filter(m => moduleLevels[m.id] === "view").length;
+  const editCount = allModules.filter(m => moduleLevels[m.id] === "edit").length;
+
+  return (
+    <div className="flex items-center gap-5 text-xs flex-wrap">
+      <div className="flex items-center gap-1.5 text-gray-500">
+        <Ban size={11} />
+        <span className="text-gray-300 font-semibold">{noneCount}</span>
+        <span>hidden</span>
+      </div>
+      <div className="flex items-center gap-1.5 text-gray-500">
+        <Eye size={11} />
+        <span className="text-sky-400 font-semibold">{viewCount}</span>
+        <span>view-only</span>
+      </div>
+      <div className="flex items-center gap-1.5 text-gray-500">
+        <Pencil size={11} />
+        <span className="text-emerald-400 font-semibold">{editCount}</span>
+        <span>editable</span>
+      </div>
+      <div className="ml-auto text-gray-600 text-[10px]">{total} total modules</div>
+    </div>
+  );
+};
+
+// â”€â”€â”€ Main Component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const PermissionAssignment = () => {
   const { roleName } = useParams<{ roleName: string }>();
@@ -660,17 +758,20 @@ const PermissionAssignment = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<boolean>(false);
+  const [success, setSuccess] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(
+    new Set(MODULE_GROUPS.map(g => g.heading))
+  );
 
-  // Build name→id lookup from API response
-  const permissionByName = new Map<string, string>(
+  // Build nameâ†’id lookup
+  const nameToId = new Map<string, string>(
     permissions.map((p) => [p.name, p.id])
   );
 
-  // ── Data loading ─────────────────────────────────────────────────────────────
+  // â”€â”€ Load data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   useEffect(() => {
-    const loadData = async () => {
+    const load = async () => {
       if (!roleName) return;
       try {
         setLoading(true);
@@ -681,76 +782,85 @@ const PermissionAssignment = () => {
         setPermissions(allPerms);
         setAssignedIds(new Set(roleDetails.permissions.map((p) => p.id)));
       } catch (err: any) {
-        setError(err.message || "Failed to load permissions configuration");
+        setError(err.message || "Failed to load permissions");
       } finally {
         setLoading(false);
       }
     };
-    loadData();
+    load();
   }, [roleName]);
 
-  // ── Toggle helpers ────────────────────────────────────────────────────────────
-  const toggleById = (id: string) => {
+  // â”€â”€ Derive module levels â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  const moduleLevels: Record<string, AccessLevel> = {};
+  MODULE_GROUPS.forEach((group) =>
+    group.modules.forEach((m) => {
+      moduleLevels[m.id] = deriveLevel(m, assignedIds, nameToId);
+    })
+  );
+
+  // â”€â”€ Change a single module's level â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  const setModuleLevel = useCallback(
+    (module: ModuleDef, level: AccessLevel) => {
+      setAssignedIds((prev) => applyLevel(module, level, prev, nameToId));
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [nameToId.size, assignedIds]
+  );
+
+  // â”€â”€ Bulk actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  const setAllLevels = (level: AccessLevel) => {
     setAssignedIds((prev) => {
-      const updated = new Set(prev);
-      updated.has(id) ? updated.delete(id) : updated.add(id);
+      let updated = new Set(prev);
+      MODULE_GROUPS.forEach((group) =>
+        group.modules.forEach((m) => {
+          updated = applyLevel(m, level, updated, nameToId);
+        })
+      );
       return updated;
     });
   };
 
-  /** Is the module visible? True when ANY of the visibility permissions is assigned, or no gate. */
-  const isModuleVisible = (module: SidebarModuleSection): boolean => {
-    if (module.visibilityPermissions.length === 0) return true;
-    return module.visibilityPermissions.some((key) => {
-      const id = permissionByName.get(key);
-      return id ? assignedIds.has(id) : false;
-    });
-  };
-
-  /** Toggle module visibility — adds/removes all visibility permissions at once. */
-  const toggleModuleVisibility = (module: SidebarModuleSection) => {
-    const currentlyVisible = isModuleVisible(module);
-    setAssignedIds((prev) => {
-      const updated = new Set(prev);
-      module.visibilityPermissions.forEach((key) => {
-        const id = permissionByName.get(key);
-        if (!id) return;
-        currentlyVisible ? updated.delete(id) : updated.add(id);
-      });
-      return updated;
-    });
-  };
-
-  const handleSelectAll = () =>
-    setAssignedIds(new Set(permissions.map((p) => p.id)));
-
-  const handleClearAll = () => setAssignedIds(new Set());
-
-  /** Reset to this role's seeded default permissions. */
+  // â”€â”€ Reset to role defaults â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleResetToDefault = () => {
     const defaults = roleName ? ROLE_DEFAULTS[roleName] : undefined;
-    if (!defaults) return; // unknown role — no-op
+    if (!defaults) return;
 
-    if (defaults === "ALL") {
-      // ADMIN: grant every permission
-      setAssignedIds(new Set(permissions.map((p) => p.id)));
+    if (defaults === "ALL_EDIT") {
+      setAllLevels("edit");
     } else {
-      const defaultIds = new Set<string>();
-      (defaults as string[]).forEach((name) => {
-        const id = permissionByName.get(name);
-        if (id) defaultIds.add(id);
+      setAssignedIds((prev) => {
+        let updated = new Set(prev);
+        MODULE_GROUPS.forEach((group) =>
+          group.modules.forEach((m) => {
+            updated = applyLevel(m, "none", updated, nameToId);
+          })
+        );
+        MODULE_GROUPS.forEach((group) =>
+          group.modules.forEach((m) => {
+            const lvl = (defaults as RoleModuleDefault)[m.id] ?? "none";
+            updated = applyLevel(m, lvl, updated, nameToId);
+          })
+        );
+        return updated;
       });
-      setAssignedIds(defaultIds);
     }
 
-    // Brief visual flash to confirm reset
     setResetting(true);
     setTimeout(() => setResetting(false), 1200);
   };
 
-  const hasDefaultDefined = roleName ? roleName in ROLE_DEFAULTS : false;
+  const hasDefault = roleName ? roleName in ROLE_DEFAULTS : false;
 
-  // ── Save ─────────────────────────────────────────────────────────────────────
+  // â”€â”€ Toggle group expand/collapse â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  const toggleGroup = (heading: string) => {
+    setExpandedGroups((prev) => {
+      const next = new Set(prev);
+      next.has(heading) ? next.delete(heading) : next.add(heading);
+      return next;
+    });
+  };
+
+  // â”€â”€ Save â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!roleName) return;
@@ -764,40 +874,29 @@ const PermissionAssignment = () => {
         navigate(`/roles/${roleName}`);
       }, 1500);
     } catch (err: any) {
-      setError(err.message || "Failed to save permission modifications");
+      setError(err.message || "Failed to save permissions");
     } finally {
       setSaving(false);
     }
   };
 
-  // Collect all permission keys defined in the config to detect uncategorised ones
-  const categorisedKeys = new Set<string>([
-    ...SIDEBAR_GROUPS.flatMap((g) =>
-      g.modules.flatMap((m) => [
-        ...m.visibilityPermissions,
-        ...m.granularPermissions.map((p) => p.key),
-      ])
-    ),
-  ]);
-  const uncategorised = permissions.filter((p) => !categorisedKeys.has(p.name));
-
-  // ── Render ───────────────────────────────────────────────────────────────────
+  // â”€â”€ Render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   return (
     <DashboardLayout pageTitle={`Manage Permissions: ${roleName}`}>
-      <div className="max-w-5xl space-y-7">
+      <div className="max-w-5xl space-y-6">
 
-        {/* Back Link */}
+        {/* Back link */}
         <Link
           to={`/roles/${roleName}`}
           className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={15} />
           Back to Role Details
         </Link>
 
         {/* Loading */}
         {loading && (
-          <div className="flex items-center justify-center py-16">
+          <div className="flex items-center justify-center py-20">
             <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
           </div>
         )}
@@ -809,374 +908,254 @@ const PermissionAssignment = () => {
           </div>
         )}
         {success && (
-          <div className="flex items-center gap-3 bg-blue-500/10 border border-blue-500/20 text-blue-400 p-4 rounded-2xl text-sm animate-pulse">
-            <CheckCircle size={18} />
-            Permissions updated successfully! Redirecting…
+          <div className="flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 p-4 rounded-2xl text-sm animate-pulse">
+            <CheckCircle size={17} />
+            Permissions saved successfully! Redirectingâ€¦
           </div>
         )}
 
-        {/* ── Main Form ── */}
+        {/* â”€â”€ Main Form â”€â”€ */}
         {!loading && roleName && (
-          <form onSubmit={handleSave} className="space-y-8">
+          <form onSubmit={handleSave} className="space-y-6">
 
-            {/* Global header card */}
-            <div className="p-6 rounded-2xl bg-[#15171e]/60 border border-white/5 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/5">
-                <div>
-                  <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                    <Shield className="text-blue-400" size={18} />
-                    Map Permissions to Role
-                    <span className="ml-1 px-2.5 py-0.5 text-xs font-semibold bg-blue-500/15 text-blue-400 rounded-full border border-blue-500/20">
+            {/* â”€â”€ Header card â”€â”€ */}
+            <div className="rounded-2xl bg-[#15171e]/70 border border-white/6 overflow-hidden">
+
+              {/* Title row */}
+              <div className="px-6 py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-white/5">
+                <div className="space-y-1">
+                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                    <Shield className="text-blue-400" size={17} />
+                    Manage Permissions
+                    <span className="ml-1 px-2.5 py-0.5 text-xs font-bold bg-blue-500/15 text-blue-400 rounded-full border border-blue-500/20 tracking-wide">
                       {roleName}
                     </span>
                   </h3>
-                  <p className="text-gray-500 text-xs mt-1">
-                    Toggle module visibility and fine-tune action permissions for this role.
+                  <p className="text-gray-500 text-xs">
+                    Set access level per module:{" "}
+                    <span className="text-gray-400 font-medium">No Access</span>,{" "}
+                    <span className="text-sky-400 font-medium">View Only</span>, or{" "}
+                    <span className="text-emerald-400 font-medium">Editable</span>.
                   </p>
                 </div>
 
-                {/* Global select / clear / reset */}
+                {/* Quick action buttons */}
                 <div className="flex items-center gap-2 shrink-0 flex-wrap">
                   <button
                     type="button"
-                    onClick={handleSelectAll}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-all"
+                    id="btn-set-all-view"
+                    onClick={() => setAllLevels("view")}
+                    title="Set all modules to View Only"
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/20 hover:border-sky-500/40 rounded-lg transition-all"
                   >
-                    <CheckSquare size={13} />
-                    Check All
+                    <Eye size={12} />
+                    All View
                   </button>
                   <button
                     type="button"
-                    onClick={handleClearAll}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-all"
+                    id="btn-set-all-edit"
+                    onClick={() => setAllLevels("edit")}
+                    title="Set all modules to Editable"
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 hover:border-emerald-500/40 rounded-lg transition-all"
                   >
-                    <Square size={13} />
-                    Uncheck All
+                    <Pencil size={12} />
+                    All Edit
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-set-all-none"
+                    onClick={() => setAllLevels("none")}
+                    title="Remove all access"
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-400 bg-white/5 hover:bg-white/10 border border-white/8 hover:border-white/15 rounded-lg transition-all"
+                  >
+                    <Ban size={12} />
+                    Clear All
                   </button>
 
-                  {/* Reset to Default — only when role has a known default */}
-                  {hasDefaultDefined && (
+                  {hasDefault && (
                     <>
                       <div className="w-px h-5 bg-white/10" />
                       <button
                         type="button"
+                        id="btn-reset-default"
                         onClick={handleResetToDefault}
-                        title={`Reset to default permissions for ${roleName}`}
+                        title={`Reset to default configuration for ${roleName}`}
                         className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all duration-200 ${
                           resetting
                             ? "text-amber-300 bg-amber-500/15 border-amber-500/30 scale-95"
                             : "text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/20 hover:border-amber-500/40"
                         }`}
                       >
-                        <RotateCcw
-                          size={13}
-                          className={resetting ? "animate-spin" : ""}
-                        />
+                        <RotateCcw size={12} className={resetting ? "animate-spin" : ""} />
                         {resetting ? "Reset!" : "Reset to Default"}
                       </button>
                     </>
                   )}
                 </div>
-
               </div>
 
               {/* How-to hint */}
-              <div className="flex items-start gap-3 p-4 bg-blue-500/5 border border-blue-500/10 rounded-xl">
-                <Info className="text-blue-400 mt-0.5 shrink-0" size={16} />
-                <p className="text-gray-400 text-xs leading-relaxed">
-                  <strong className="text-white">Visibility toggle</strong> — controls whether the sidebar module is visible to users in this role.{" "}
-                  <strong className="text-white">Action checkboxes</strong> — fine-tune individual CRUD capabilities within each module. Changes take effect on the user's next request.
+              <div className="px-6 py-3 flex items-start gap-3 bg-blue-500/[0.04] border-b border-blue-500/10">
+                <Info className="text-blue-400/70 mt-0.5 shrink-0" size={14} />
+                <p className="text-gray-500 text-[11px] leading-relaxed">
+                  <span className="text-gray-300 font-medium">No Access</span> â€” tab hidden, routes blocked.{" "}
+                  <span className="text-sky-400 font-medium">View Only</span> â€” tab visible; create/edit/delete actions are hidden.{" "}
+                  <span className="text-emerald-400 font-medium">Editable</span> â€” full CRUD access.
+                  Changes take effect on the user's next login.
                 </p>
+              </div>
+
+              {/* Stats bar */}
+              <div className="px-6 py-3">
+                <PermissionStats moduleLevels={moduleLevels} />
               </div>
             </div>
 
-            {/* ── Permission not loaded fallback ── */}
+            {/* â”€â”€ Module groups â”€â”€ */}
             {permissions.length === 0 ? (
               <div className="py-16 text-center text-gray-500 text-sm">
-                No system permissions defined. Run the permission seeder to populate.
+                No system permissions found. Run the permission seeder to populate.
               </div>
             ) : (
-              <div className="space-y-10">
-                {SIDEBAR_GROUPS.map((group) => {
-                  const groupAccent = accentClasses[group.accentColor] ?? accentClasses["sky"];
+              <div className="space-y-4">
+                {MODULE_GROUPS.map((group) => {
+                  const gAccent = ACCENT[group.accentColor] ?? ACCENT.sky;
+                  const isExpanded = expandedGroups.has(group.heading);
 
-                  // Skip groups where none of the modules have any API-known permissions
-                  const hasAnyKnownPerm = group.modules.some(
-                    (m) =>
-                      m.visibilityPermissions.some((k) => permissionByName.has(k)) ||
-                      m.granularPermissions.some((p) => permissionByName.has(p.key))
-                  );
+                  const groupModules = group.modules;
+                  const editCount = groupModules.filter(m => moduleLevels[m.id] === "edit").length;
+                  const viewCount = groupModules.filter(m => moduleLevels[m.id] === "view").length;
+                  const noneCount = groupModules.filter(m => moduleLevels[m.id] === "none").length;
 
                   return (
-                    <div key={group.heading} className="space-y-3">
-                      {/* ── Group heading divider ── */}
-                      <div className="flex items-center gap-3 pt-1">
-                        <p className={`text-[11px] font-bold uppercase tracking-widest shrink-0 ${groupAccent.groupHeading}`}>
-                          {group.heading}
-                        </p>
-                        <div className="flex-1 h-px bg-white/5" />
-                      </div>
+                    <div key={group.heading} className="rounded-2xl border border-white/6 bg-[#15171e]/60 overflow-hidden">
 
-                      {/* ── Module cards ── */}
-                      <div className="space-y-3">
-                        {group.modules.map((module) => {
-                          const accent = accentClasses[module.accentColor] ?? groupAccent;
-                          const alwaysVisible = module.visibilityPermissions.length === 0;
-                          const visibilityKnown = module.visibilityPermissions.some((k) =>
-                            permissionByName.has(k)
-                          );
-                          const moduleVisible = isModuleVisible(module);
+                      {/* â”€â”€ Group header â”€â”€ */}
+                      <button
+                        type="button"
+                        onClick={() => toggleGroup(group.heading)}
+                        className="w-full flex items-center justify-between px-5 py-3.5 hover:bg-white/[0.02] transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <p className={`text-[11px] font-bold uppercase tracking-widest ${gAccent.groupText}`}>
+                            {group.heading}
+                          </p>
+                          <div className="flex items-center gap-1">
+                            {editCount > 0 && (
+                              <span className="px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                {editCount} edit
+                              </span>
+                            )}
+                            {viewCount > 0 && (
+                              <span className="px-1.5 py-0.5 text-[9px] font-bold rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                                {viewCount} view
+                              </span>
+                            )}
+                            {noneCount > 0 && (
+                              <span className="px-1.5 py-0.5 text-[9px] font-bold rounded bg-gray-700/40 text-gray-500 border border-gray-600/20">
+                                {noneCount} hidden
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <ChevronDown
+                          size={14}
+                          className={`text-gray-500 transition-transform duration-200 ${isExpanded ? "" : "-rotate-90"}`}
+                        />
+                      </button>
 
-                          // Known granular perms for this module
-                          const knownGranular = module.granularPermissions.filter((p) =>
-                            permissionByName.has(p.key)
-                          );
+                      {/* â”€â”€ Module rows â”€â”€ */}
+                      {isExpanded && (
+                        <div className="border-t border-white/5 divide-y divide-white/[0.04]">
+                          {groupModules.map((module) => {
+                            const mAccent = ACCENT[module.accentColor] ?? gAccent;
+                            const level = moduleLevels[module.id];
+                            const hasViewPerms = module.viewPermissions.length > 0;
 
-                          // Skip entirely if module has no known permissions AND not always-visible
-                          if (!alwaysVisible && !visibilityKnown && knownGranular.length === 0) {
-                            return null;
-                          }
-
-                          return (
-                            <div
-                              key={module.id}
-                              className={`rounded-2xl border bg-[#15171e]/60 overflow-hidden transition-all duration-300 ${
-                                moduleVisible
-                                  ? accent.border
-                                  : "border-white/8 border-dashed"
-                              }`}
-                            >
-                              {/* ── Card Header ── */}
+                            return (
                               <div
-                                className={`px-5 py-4 border-b transition-colors duration-200 ${
-                                  moduleVisible
-                                    ? `${accent.headerBg} border-white/5`
-                                    : "bg-white/[0.015] border-white/5"
+                                key={module.id}
+                                className={`px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3 transition-colors duration-150 ${
+                                  level === "none"
+                                    ? "bg-white/[0.01]"
+                                    : level === "view"
+                                    ? "bg-sky-500/[0.03]"
+                                    : "bg-emerald-500/[0.03]"
                                 }`}
                               >
-                                <div className="flex items-center justify-between gap-4">
-                                  {/* Left: Icon + Label */}
-                                  <div className="flex items-center gap-3">
-                                    <div
-                                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-all duration-200 ${
-                                        moduleVisible
-                                          ? `${accent.badge}`
-                                          : "bg-white/5 border-white/10 grayscale"
-                                      }`}
-                                    >
-                                      <span className={moduleVisible ? accent.icon : "text-gray-600"}>
-                                        {module.icon}
-                                      </span>
-                                    </div>
-                                    <div>
-                                      <h4
-                                        className={`text-sm font-bold leading-none transition-colors duration-200 ${
-                                          moduleVisible ? "text-white" : "text-gray-500 line-through decoration-gray-600"
-                                        }`}
-                                      >
+                                {/* Left: icon + info */}
+                                <div className="flex items-center gap-3 flex-1 min-w-0">
+                                  <div
+                                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-all duration-200 ${
+                                      level === "none"
+                                        ? "bg-white/[0.03] border-white/8 grayscale opacity-40"
+                                        : `${mAccent.iconBox}`
+                                    }`}
+                                  >
+                                    <span className={level === "none" ? "text-gray-600" : mAccent.iconText}>
+                                      {module.icon}
+                                    </span>
+                                  </div>
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                      <h4 className={`text-sm font-semibold leading-none transition-colors ${
+                                        level === "none" ? "text-gray-500" : "text-white"
+                                      }`}>
                                         {module.label}
                                       </h4>
-                                      {alwaysVisible ? (
-                                        <span className={`inline-flex items-center gap-1 mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                                          moduleVisible ? accent.visibleBadge : "bg-white/5 text-gray-500 border border-white/10"
-                                        }`}>
-                                          <Lock size={9} />
-                                          {moduleVisible
-                                            ? "Always Visible — UI toggle only"
-                                            : "UI Hidden (no backend permission gate)"}
-                                        </span>
-                                      ) : (
-                                        <p className="text-gray-500 text-[11px] mt-0.5">
-                                          Visibility:{" "}
-                                          <code className="text-gray-400 font-mono text-[10px]">
-                                            {module.visibilityPermissions.join(" | ")}
-                                          </code>
-                                        </p>
-                                      )}
+                                      <LevelBadge level={level} />
                                     </div>
+                                    <p className="text-gray-500 text-[11px] mt-0.5 truncate">
+                                      {module.description}
+                                    </p>
                                   </div>
+                                </div>
 
-                                  {/* Right: Visibility toggle — shown for ALL modules */}
-                                  <div className="flex items-center gap-2.5 shrink-0">
-                                    <span
-                                      className={`text-[11px] font-semibold transition-colors duration-200 ${
-                                        moduleVisible ? accent.icon : "text-gray-500"
-                                      }`}
-                                    >
-                                      {moduleVisible ? (
-                                        <span className="flex items-center gap-1">
-                                          <Eye size={12} /> Visible
-                                        </span>
-                                      ) : (
-                                        <span className="flex items-center gap-1">
-                                          <EyeOff size={12} /> Hidden
-                                        </span>
-                                      )}
-                                    </span>
-                                    {(alwaysVisible || visibilityKnown) && (
-                                      <ToggleSwitch
-                                        isOn={moduleVisible}
-                                        onToggle={() => toggleModuleVisibility(module)}
-                                        colorOn={accent.toggleOn}
-                                      />
-                                    )}
-                                  </div>
+                                {/* Right: access selector */}
+                                <div className="shrink-0">
+                                  <AccessSelector
+                                    moduleId={module.id}
+                                    current={level}
+                                    accent={mAccent}
+                                    hasViewPerms={hasViewPerms}
+                                    onChange={(newLevel) => setModuleLevel(module, newLevel)}
+                                  />
                                 </div>
                               </div>
-
-                              {/* ── Hidden state banner ── */}
-                              {!moduleVisible && (
-                                <div className="flex items-center gap-2.5 px-5 py-2.5 bg-white/[0.02] border-b border-white/5">
-                                  <EyeOff size={13} className="text-gray-600 shrink-0" />
-                                  <p className="text-gray-600 text-[11px]">
-                                    {alwaysVisible
-                                      ? "This module is hidden in the UI preview. Since it has no backend permission gate, this is a local note only — all users will still see it until a backend permission is configured."
-                                      : "This module is hidden from the sidebar for users with this role. Toggle it ON to make it visible again."}
-                                  </p>
-                                </div>
-                              )}
-
-                              {/* ── Granular permissions grid — auto-hidden when module is off ── */}
-                              {moduleVisible && knownGranular.length > 0 && (
-                                <div className="p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
-                                  {knownGranular.map((def) => {
-                                    const id = permissionByName.get(def.key)!;
-                                    const isChecked = assignedIds.has(id);
-
-                                    return (
-                                      <div
-                                        key={def.key}
-                                        onClick={() => toggleById(id)}
-                                        className={`
-                                          flex gap-3 p-3 rounded-xl border transition-all duration-150 cursor-pointer select-none
-                                          ${isChecked
-                                            ? accent.cardActive
-                                            : "bg-white/[0.02] border-white/5 hover:border-white/10 hover:bg-white/[0.04]"
-                                          }
-                                        `}
-                                      >
-                                        <div className="shrink-0 mt-0.5">
-                                          {isChecked ? (
-                                            <CheckSquare size={15} className={accent.icon} />
-                                          ) : (
-                                            <Square size={15} className="text-gray-600" />
-                                          )}
-                                        </div>
-                                        <div className="space-y-0.5 min-w-0">
-                                          <p className="text-white text-xs font-semibold tracking-wide truncate">
-                                            {def.label}
-                                          </p>
-                                          <p className="text-gray-500 text-[11px] leading-relaxed">
-                                            {def.description}
-                                          </p>
-                                        </div>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              )}
-
-                              {/* No granular perms & module visible & not always-visible: subtle note */}
-                              {moduleVisible && knownGranular.length === 0 && !alwaysVisible && (
-                                <div className="px-5 py-3">
-                                  <p className="text-gray-600 text-xs italic">
-                                    Visibility is controlled by the toggle above. No additional action-level permissions.
-                                  </p>
-                                </div>
-                              )}
-
-                              {/* Always-visible, visible, no granular perms */}
-                              {moduleVisible && knownGranular.length === 0 && alwaysVisible && (
-                                <div className="px-5 py-3">
-                                  <p className="text-gray-600 text-xs italic">
-                                    No action-level permissions for this module. Visibility is managed by the toggle.
-                                  </p>
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
-
-                {/* ── Uncategorised fallback ── */}
-                {uncategorised.length > 0 && (
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3 pt-1">
-                      <p className="text-[11px] font-bold uppercase tracking-widest text-gray-500 shrink-0">
-                        Other Permissions
-                      </p>
-                      <div className="flex-1 h-px bg-white/5" />
-                    </div>
-                    <div className="rounded-2xl border border-white/10 bg-[#15171e]/60 overflow-hidden">
-                      <div className="px-5 py-4 border-b border-white/5 bg-white/[0.02]">
-                        <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                          <Shield size={14} className="text-gray-400" />
-                          Additional Permissions
-                        </h4>
-                        <p className="text-gray-500 text-xs mt-0.5">
-                          System permissions not yet mapped to a sidebar module.
-                        </p>
-                      </div>
-                      <div className="p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
-                        {uncategorised.map((perm) => {
-                          const isChecked = assignedIds.has(perm.id);
-                          return (
-                            <div
-                              key={perm.id}
-                              onClick={() => toggleById(perm.id)}
-                              className={`
-                                flex gap-3 p-3 rounded-xl border transition-all duration-150 cursor-pointer select-none
-                                ${isChecked
-                                  ? "bg-blue-500/5 border-blue-500/20"
-                                  : "bg-white/[0.02] border-white/5 hover:border-white/10 hover:bg-white/[0.04]"
-                                }
-                              `}
-                            >
-                              <div className="shrink-0 mt-0.5">
-                                {isChecked ? (
-                                  <CheckSquare size={15} className="text-blue-400" />
-                                ) : (
-                                  <Square size={15} className="text-gray-600" />
-                                )}
-                              </div>
-                              <div className="space-y-0.5 min-w-0">
-                                <p className="text-white text-xs font-semibold tracking-wide truncate">
-                                  {perm.name}
-                                </p>
-                                <p className="text-gray-500 text-[11px] leading-relaxed">
-                                  {perm.description}
-                                </p>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
             )}
 
-            {/* ── Bottom action bar ── */}
-            <div className="flex items-center justify-end gap-3 pt-2 border-t border-white/5">
-              <Link
-                to={`/roles/${roleName}`}
-                className="flex items-center gap-2 px-5 py-3 text-sm font-semibold text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-xl transition-all"
-              >
-                <X size={16} />
-                Cancel
-              </Link>
-              <button
-                type="submit"
-                disabled={saving}
-                className="flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-400 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl shadow-lg shadow-blue-500/20 transition-all"
-              >
-                <Save size={16} />
-                {saving ? "Saving…" : "Save Permissions"}
-              </button>
+            {/* â”€â”€ Bottom action bar â”€â”€ */}
+            <div className="flex items-center justify-between pt-3 border-t border-white/5">
+              <p className="text-gray-600 text-xs hidden sm:block">
+                {Object.values(moduleLevels).filter(v => v !== "none").length} of{" "}
+                {MODULE_GROUPS.flatMap(g => g.modules).length} modules accessible
+              </p>
+              <div className="flex items-center gap-3 ml-auto">
+                <Link
+                  to={`/roles/${roleName}`}
+                  className="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-xl transition-all"
+                >
+                  <X size={15} />
+                  Cancel
+                </Link>
+                <button
+                  type="submit"
+                  id="btn-save-permissions"
+                  disabled={saving}
+                  className="flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-400 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl shadow-lg shadow-blue-500/20 transition-all"
+                >
+                  <Save size={15} />
+                  {saving ? "Saving..." : "Save Permissions"}
+                </button>
+              </div>
             </div>
           </form>
         )}
@@ -1186,3 +1165,4 @@ const PermissionAssignment = () => {
 };
 
 export default PermissionAssignment;
+
