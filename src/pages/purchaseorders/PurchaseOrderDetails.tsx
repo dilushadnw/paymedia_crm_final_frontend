@@ -32,6 +32,7 @@ import {
   type PurchaseOrderResponse,
   type PurchaseOrderStatus,
 } from "../../services/purchaseOrderService";
+import { PaymentTrackingSection } from "../payment/ProjectPaymentDetailPage";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -417,7 +418,7 @@ const PurchaseOrderDetails: React.FC = () => {
             {isApproved && !isConverted && (
               <button
                 id="btn-open-payment-tracking"
-                onClick={() => navigate("/payment-tracking")}
+                onClick={() => navigate(po.projectId ? `/payment-tracking/${po.projectId}` : "/payment-tracking")}
                 disabled={saving}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#2563eb] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1d4ed8] disabled:opacity-50 shadow-lg shadow-blue-900/30"
               >
@@ -490,6 +491,17 @@ const PurchaseOrderDetails: React.FC = () => {
                 <p className="text-sm text-gray-300">{po.internalRemarks}</p>
               </div>
             )}
+          </div>
+        )}
+
+        {/* ── Payment Tracking Section ───────────────────────────────────────── */}
+        {po.projectId && !isConverted && (
+          <div className="mt-8 mb-8">
+            <PaymentTrackingSection
+              projectId={po.projectId}
+              totalValue={po.amount}
+              projectCurrency={po.currency || "USD"}
+            />
           </div>
         )}
 

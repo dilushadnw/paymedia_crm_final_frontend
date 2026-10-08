@@ -103,8 +103,8 @@ const ProjectDetailsPage: React.FC = () => {
               Create Agreement
             </button>
 
-            {/* PO section - only 1 PO per project */}
-            {project.purchaseOrderId ? (
+            {/* PO section */}
+            {project.purchaseOrderId && (
               <button
                 onClick={() => navigate(`/purchase-orders/${project.purchaseOrderId}`)}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/20 bg-blue-500/10 px-3.5 py-2 text-sm font-semibold text-blue-300 transition hover:bg-blue-500/20 shadow-sm"
@@ -113,19 +113,18 @@ const ProjectDetailsPage: React.FC = () => {
                 <CheckCircle size={14} className="text-blue-400" />
                 PO: {project.purchaseOrderNumber || "View"}
               </button>
-            ) : (
-              <button
-                onClick={() =>
-                  navigate("/purchase-orders/new", {
-                    state: { projectId: project.id, organizationId: project.organizationId },
-                  })
-                }
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] px-3.5 py-2 text-sm font-semibold text-white transition shadow-sm"
-              >
-                <Plus size={14} />
-                Create Purchase Order
-              </button>
             )}
+            <button
+              onClick={() =>
+                navigate("/purchase-orders/new", {
+                  state: { projectId: project.id, organizationId: project.organizationId },
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] px-3.5 py-2 text-sm font-semibold text-white transition shadow-sm"
+            >
+              <Plus size={14} />
+              Create Purchase Order
+            </button>
           </div>
         </div>
 

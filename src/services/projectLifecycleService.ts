@@ -170,6 +170,11 @@ export const updateProject = async (id: string, data: ProjectRequest): Promise<P
   return response.data.data;
 };
 
+export const updateProjectStatus = async (id: string, status: ProjectStatus): Promise<ProjectResponse> => {
+  const response = await axiosInstance.patch(`/api/projects/${id}/status`, { status });
+  return response.data.data;
+};
+
 export const archiveProject = async (id: string): Promise<ProjectResponse> => {
   const response = await axiosInstance.patch(`/api/projects/${id}/archive`);
   return response.data.data;

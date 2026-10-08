@@ -320,34 +320,30 @@ const AgreementDetails: React.FC = () => {
             </button>
 
             {/* Versioning Buttons */}
-            {agreement.status === "TERMINATED" && (
-              <>
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileUpload}
-                  accept="application/pdf"
-                  className="hidden"
-                />
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={uploading}
-                  className="flex items-center gap-2 bg-[#1e2028] border border-white/10 hover:bg-white/5 text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition"
-                >
-                  {uploading ? (
-                    <>
-                      <div className="h-4 w-4 animate-spin rounded-full border border-blue-400 border-t-transparent" />
-                      Uploading...
-                    </>
-                  ) : (
-                    <>
-                      <CloudUpload size={16} className="text-[#60a5fa]" />
-                      Upload New Version
-                    </>
-                  )}
-                </button>
-              </>
-            )}
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileUpload}
+              accept="application/pdf"
+              className="hidden"
+            />
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
+              className="flex items-center gap-2 bg-[#1e2028] border border-white/10 hover:bg-white/5 text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition"
+            >
+              {uploading ? (
+                <>
+                  <div className="h-4 w-4 animate-spin rounded-full border border-blue-400 border-t-transparent" />
+                  Uploading...
+                </>
+              ) : (
+                <>
+                  <CloudUpload size={16} className="text-[#60a5fa]" />
+                  Upload New Version
+                </>
+              )}
+            </button>
 
             {versions.length > 1 && (
               <div ref={historyRef} className="relative">
