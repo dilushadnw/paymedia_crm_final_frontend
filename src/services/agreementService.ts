@@ -55,12 +55,14 @@ export const getAgreements = async (
   size = 20,
   search?: string,
   type?: string,
-  status?: string
+  status?: string,
+  projectId?: string
 ): Promise<AgreementPageResponse> => {
   const params: Record<string, string | number> = { page, size };
   if (search) params.search = search;
   if (type) params.type = type;
   if (status) params.status = status;
+  if (projectId) params.projectId = projectId;
 
   const response = await axiosInstance.get("/api/agreements", { params });
   return response.data.data;

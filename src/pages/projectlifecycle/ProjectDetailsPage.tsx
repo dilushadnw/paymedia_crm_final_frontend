@@ -9,6 +9,9 @@ import {
   type ProjectDocumentResponse,
   type ProjectResponse,
 } from "../../services/projectLifecycleService";
+import { getAgreements, type AgreementResponse } from "../../services/agreementService";
+import { getPurchaseOrders, type PurchaseOrderSummaryResponse } from "../../services/purchaseOrderService";
+import { getChangeRequests, type ChangeRequest } from "../../services/changeRequestService";
 
 const STATUS_COLORS: Record<DocumentStatus, string> = {
   NOT_STARTED: "bg-gray-500/10 text-gray-400 border-gray-500/20",
@@ -23,6 +26,9 @@ const ProjectDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const [project, setProject] = useState<ProjectResponse | null>(null);
   const [documents, setDocuments] = useState<ProjectDocumentResponse[]>([]);
+  const [agreements, setAgreements] = useState<AgreementResponse[]>([]);
+  const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrderSummaryResponse[]>([]);
+  const [changeRequests, setChangeRequests] = useState<ChangeRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -34,6 +40,20 @@ const ProjectDetailsPage: React.FC = () => {
         const [projectData, documentData] = await Promise.all([getProjectById(id), getProjectDocuments(id)]);
         setProject(projectData);
         setDocuments(documentData.content || []);
+
+        // Fetch linked agreement, PO, and change requests if available
+        try {
+          const [agreementsData, poData, crData] = await Promise.all([
+            getAgreements(0, 100, undefined, undefined, undefined, id),
+            getPurchaseOrders(0, 100, undefined, undefined, undefined, undefined, undefined, id),
+            getChangeRequests(0, 100, undefined, undefined, id)
+          ]);
+          setAgreements(agreementsData.content || []);
+          setPurchaseOrders(poData.content || []);
+          setChangeRequests(crData.content || []);
+        } catch (e) {
+          console.error("Failed to load related records", e);
+        }
       } catch {
         setMessage({ type: "error", text: "Unable to load project details." });
       } finally {
@@ -81,16 +101,6 @@ const ProjectDetailsPage: React.FC = () => {
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Agreement section */}
-            {project.agreementId && (
-              <button
-                onClick={() => navigate(`/agreements/${project.agreementId}`)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/20 bg-blue-500/10 px-3.5 py-2 text-sm font-semibold text-blue-300 transition hover:bg-blue-500/20 shadow-sm"
-                title="View linked Agreement"
-              >
-                <CheckCircle size={14} className="text-blue-400" />
-                Agreement: {project.agreementCode || "View"}
-              </button>
-            )}
             <button
               onClick={() =>
                 navigate("/agreements/new", {
@@ -104,16 +114,6 @@ const ProjectDetailsPage: React.FC = () => {
             </button>
 
             {/* PO section */}
-            {project.purchaseOrderId && (
-              <button
-                onClick={() => navigate(`/purchase-orders/${project.purchaseOrderId}`)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/20 bg-blue-500/10 px-3.5 py-2 text-sm font-semibold text-blue-300 transition hover:bg-blue-500/20 shadow-sm"
-                title="View linked Purchase Order"
-              >
-                <CheckCircle size={14} className="text-blue-400" />
-                PO: {project.purchaseOrderNumber || "View"}
-              </button>
-            )}
             <button
               onClick={() =>
                 navigate("/purchase-orders/new", {
@@ -141,30 +141,102 @@ const ProjectDetailsPage: React.FC = () => {
           </p>
           <p className="mt-2 text-sm text-gray-300">{project.description || "No description provided."}</p>
 
-          {/* Current legal doc status */}
-          <div className="mt-4 flex flex-wrap gap-4">
-            <div className="flex items-center gap-2 text-xs">
-              {project.agreementId ? (
-                <CheckCircle size={14} className="text-blue-400" />
-              ) : (
-                <Link2 size={14} className="text-amber-400" />
-              )}
-              <span className={project.agreementId ? "text-blue-300" : "text-amber-300"}>
-                Agreement: {project.agreementCode || (project.agreementId ? project.agreementId : "Not linked")}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-xs">
-              {project.purchaseOrderId ? (
-                <CheckCircle size={14} className="text-blue-400" />
-              ) : (
-                <Link2 size={14} className="text-amber-400" />
-              )}
-              <span className={project.purchaseOrderId ? "text-blue-300" : "text-amber-300"}>
-                Purchase Order: {project.purchaseOrderNumber || (project.purchaseOrderId ? project.purchaseOrderId : "Not linked")}
-              </span>
-            </div>
-          </div>
         </div>
+
+        {/* Linked Agreement and PO Tables */}
+        {(agreements.length > 0 || purchaseOrders.length > 0) && (
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            {/* Agreement Table */}
+            {agreements.length > 0 && (
+              <div className="rounded-2xl border border-white/5 bg-[#15171e] p-6">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="text-lg font-semibold text-white">Assigned Agreements</h2>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm text-gray-300">
+                    <thead className="border-b border-white/5 bg-[#0f1117] text-xs uppercase text-gray-400">
+                      <tr>
+                        <th className="px-4 py-3 font-medium">Code / Title</th>
+                        <th className="px-4 py-3 font-medium">Type</th>
+                        <th className="px-4 py-3 font-medium">Status</th>
+                        <th className="px-4 py-3 font-medium">Effective Date</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5 bg-[#1a1d27]">
+                      {agreements.map((agr) => (
+                        <tr key={agr.id} className="hover:bg-white/[0.02] transition-colors cursor-pointer" onClick={() => navigate(`/agreements/${agr.id}`)}>
+                          <td className="px-4 py-3">
+                            <div className="font-medium text-white">{agr.agreementCode}</div>
+                            <div className="text-xs text-gray-500">{agr.agreementTitle}</div>
+                          </td>
+                          <td className="px-4 py-3">{agr.agreementType}</td>
+                          <td className="px-4 py-3">
+                            <span className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset ${
+                              agr.status === "ACTIVE"
+                                ? "bg-emerald-400/10 text-emerald-400 ring-emerald-400/20"
+                                : agr.status === "DRAFT"
+                                ? "bg-blue-400/10 text-blue-400 ring-blue-400/20"
+                                : "bg-gray-400/10 text-gray-400 ring-gray-400/20"
+                            }`}>
+                              {agr.status}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">{agr.effectiveDate ? new Date(agr.effectiveDate).toLocaleDateString() : "N/A"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* PO Table */}
+            {purchaseOrders.length > 0 && (
+              <div className="rounded-2xl border border-white/5 bg-[#15171e] p-6">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="text-lg font-semibold text-white">Assigned Purchase Orders</h2>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm text-gray-300">
+                    <thead className="border-b border-white/5 bg-[#0f1117] text-xs uppercase text-gray-400">
+                      <tr>
+                        <th className="px-4 py-3 font-medium">PO Number</th>
+                        <th className="px-4 py-3 font-medium">Amount</th>
+                        <th className="px-4 py-3 font-medium">Status</th>
+                        <th className="px-4 py-3 font-medium">Issue Date</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5 bg-[#1a1d27]">
+                      {purchaseOrders.map((po) => (
+                        <tr key={po.id} className="hover:bg-white/[0.02] transition-colors cursor-pointer" onClick={() => navigate(`/purchase-orders/${po.id}`)}>
+                          <td className="px-4 py-3">
+                            <div className="font-medium text-white">{po.purchaseOrderNumber}</div>
+                            <div className="text-xs text-gray-500 truncate max-w-[150px]">{po.title}</div>
+                          </td>
+                          <td className="px-4 py-3 font-medium text-white">
+                            {po.currency} {po.amount?.toLocaleString()}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset ${
+                              po.status === "APPROVED"
+                                ? "bg-emerald-400/10 text-emerald-400 ring-emerald-400/20"
+                                : po.status === "RECEIVED"
+                                ? "bg-blue-400/10 text-blue-400 ring-blue-400/20"
+                                : "bg-amber-400/10 text-amber-400 ring-amber-400/20"
+                            }`}>
+                              {po.status.replace("_", " ")}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">{po.issueDate ? new Date(po.issueDate).toLocaleDateString() : "N/A"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Documents */}
         <div className="rounded-2xl border border-white/5 bg-[#15171e] p-6">
@@ -212,6 +284,64 @@ const ProjectDetailsPage: React.FC = () => {
             {documents.length === 0 && (
               <div className="py-10 text-center text-sm text-gray-500">No mandatory documents found.</div>
             )}
+          </div>
+        </div>
+
+        {/* Change Requests Table */}
+        <div className="rounded-2xl border border-white/5 bg-[#15171e] p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-white">Change Requests</h2>
+            <button
+              onClick={() => navigate(`/change-requests/new?projectId=${id}`)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2563eb]/20 bg-[#2563eb]/10 px-3.5 py-2 text-sm font-semibold text-[#60a5fa] transition hover:bg-[#2563eb]/20 shadow-sm"
+            >
+              <Plus size={14} />
+              Create CR
+            </button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm text-gray-300">
+              <thead className="border-b border-white/5 bg-[#0f1117] text-xs uppercase text-gray-400">
+                <tr>
+                  <th className="px-4 py-3 font-medium">CR Number / Title</th>
+                  <th className="px-4 py-3 font-medium">Requested By</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">Requested Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 bg-[#1a1d27]">
+                {changeRequests.map((cr) => (
+                  <tr key={cr.id} className="hover:bg-white/[0.02] transition-colors cursor-pointer" onClick={() => navigate(`/change-requests/${cr.id}`)}>
+                    <td className="px-4 py-3">
+                      <div className="font-medium text-white">{cr.requestNumber}</div>
+                      <div className="text-xs text-gray-500">{cr.title}</div>
+                    </td>
+                    <td className="px-4 py-3">{cr.requestedByName || "N/A"}</td>
+                    <td className="px-4 py-3">
+                      <span className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset ${
+                        cr.status === "APPROVED"
+                          ? "bg-emerald-400/10 text-emerald-400 ring-emerald-400/20"
+                          : cr.status === "REJECTED"
+                          ? "bg-rose-400/10 text-rose-400 ring-rose-400/20"
+                          : cr.status === "DRAFT" || cr.status === "CLARIFICATION_REQUESTED"
+                          ? "bg-gray-400/10 text-gray-400 ring-gray-400/20"
+                          : "bg-blue-400/10 text-blue-400 ring-blue-400/20"
+                      }`}>
+                        {cr.status.replace(/_/g, " ")}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">{cr.requestedDate ? new Date(cr.requestedDate).toLocaleDateString() : "N/A"}</td>
+                  </tr>
+                ))}
+                {changeRequests.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-8 text-center text-sm text-gray-500">
+                      No change requests found for this project.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>

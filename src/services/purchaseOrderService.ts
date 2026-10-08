@@ -114,7 +114,8 @@ export const getPurchaseOrders = async (
   status?: string,
   organizationId?: string,
   opportunityId?: string,
-  proposalId?: string
+  proposalId?: string,
+  projectId?: string
 ): Promise<PurchaseOrderPageResponse> => {
   const params: Record<string, string | number> = { page, size };
   if (search)         params.search = search;
@@ -122,6 +123,7 @@ export const getPurchaseOrders = async (
   if (organizationId) params.organizationId = organizationId;
   if (opportunityId)  params.opportunityId = opportunityId;
   if (proposalId)     params.proposalId = proposalId;
+  if (projectId)      params.projectId = projectId;
 
   const response = await axiosInstance.get("/api/purchase-orders", { params });
   return response.data.data;
