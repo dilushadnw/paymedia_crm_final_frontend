@@ -26,7 +26,10 @@ import {
   CheckCircle2,
   XCircle,
   AlarmClock,
+  Building2,
+  FolderKanban,
 } from "lucide-react";
+import { getProjects, type ProjectSummaryResponse } from "../../services/projectLifecycleService";
 
 // ─── Localizer & Calendar Types ────────────────────────────────────────────────
 
@@ -91,6 +94,8 @@ interface OrgPage {
 interface Contact {
   id: string;
   fullName: string;
+  organizationId?: string;
+  jobTitle?: string;
 }
 
 // ─── Channel Config ───────────────────────────────────────────────────────────
@@ -190,38 +195,122 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  // Projects & Link target state for scheduling / linking
+  const [projects, setProjects] = useState<ProjectSummaryResponse[]>([]);
+  const [linkTarget, setLinkTarget] = useState<"PROJECT" | "ORGANIZATION">("PROJECT");
+  const [selectedProjectId, setSelectedProjectId] = useState<string>("");
+
+  // Load projects list
+  useEffect(() => {
+    void getProjects(0, 300, undefined, undefined, undefined, undefined, true)
+      .then((page) => setProjects(page.content ?? []))
+      .catch(() => setProjects([]));
+  }, []);
+
   // Reset when modal opens or initial props change
   useEffect(() => {
     if (open) {
+      setError("");
+      setSubject("");
+      setContent("");
+      setContactId("");
+      setContactName("");
+      setSelectedProjectId("");
+      setLinkedEntityType("");
+      setLinkedEntityId("");
+      setLinkedEntityLabel("");
+
       if (initialChannel) setChannelType(initialChannel);
       const s = initialStatus ?? "COMPLETED";
       setStatus(s);
       if (s === "SCHEDULED") {
         setCommDate("");
+        setFollowUpDate("");
+        setLinkTarget("PROJECT");
+        setDirection("OUTBOUND");
       } else {
         setCommDate(toDateTimeLocal(new Date()));
+        setFollowUpDate("");
+        setLinkTarget("ORGANIZATION");
       }
     }
   }, [open, initialChannel, initialStatus]);
 
-  // Load contacts when org changes
+  // Load contacts when org changes - strictly for that organisation
   useEffect(() => {
     if (!orgId) { setContacts([]); setContactId(""); setContactName(""); return; }
-    void api.get<Contact[]>(`/api/contacts?organizationId=${orgId}`)
-      .then(r => setContacts(r.data))
-      .catch(() => setContacts([]));
+    void api.get<Contact[]>(`/api/organizations/${orgId}/contacts`)
+      .then(r => {
+        const list = Array.isArray(r.data) ? r.data : [];
+        setContacts(list.filter(c => !c.organizationId || c.organizationId === orgId));
+      })
+      .catch(() => {
+        void api.get<Contact[]>(`/api/contacts?organizationId=${orgId}`)
+          .then(r2 => {
+            const list2 = Array.isArray(r2.data) ? r2.data : [];
+            setContacts(list2.filter(c => !c.organizationId || c.organizationId === orgId));
+          })
+          .catch(() => setContacts([]));
+      });
   }, [orgId]);
 
   if (!open) return null;
 
   const isScheduled = status === "SCHEDULED";
 
+  // Handle direct project select
+  const handleProjectSelect = (projId: string) => {
+    setSelectedProjectId(projId);
+    const found = projects.find(p => p.id === projId);
+    if (found) {
+      setLinkedEntityType("PROJECT");
+      setLinkedEntityId(found.id);
+      setLinkedEntityLabel(`${found.projectNumber} - ${found.projectName}`);
+      setOrgId(found.organizationId ?? "");
+      setOrgName(found.organizationName ?? "");
+    } else {
+      setLinkedEntityType("");
+      setLinkedEntityId("");
+      setLinkedEntityLabel("");
+      setOrgId("");
+      setOrgName("");
+    }
+    setContactId("");
+    setContactName("");
+  };
+
+  // Handle organization change
   const handleOrgChange = (id: string) => {
     setOrgId(id);
     const found = organisations.find(o => o.id === id);
     setOrgName(found?.organizationName ?? "");
     setContactId("");
     setContactName("");
+    // If selected project does not match this org, reset it
+    if (selectedProjectId) {
+      const proj = projects.find(p => p.id === selectedProjectId);
+      if (proj?.organizationId !== id) {
+        setSelectedProjectId("");
+        setLinkedEntityType("");
+        setLinkedEntityId("");
+        setLinkedEntityLabel("");
+      }
+    }
+  };
+
+  // Handle optional project change under organization mode
+  const handleOrgProjectChange = (projId: string) => {
+    setSelectedProjectId(projId);
+    const found = projects.find(p => p.id === projId);
+    if (found) {
+      setLinkedEntityType("PROJECT");
+      setLinkedEntityId(found.id);
+      setLinkedEntityLabel(`${found.projectNumber} - ${found.projectName}`);
+    } else {
+      setLinkedEntityType("");
+      setLinkedEntityId("");
+      setLinkedEntityLabel("");
+    }
   };
 
   const handleContactChange = (id: string) => {
@@ -233,17 +322,47 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (!subject.trim()) { setError("Subject is required."); return; }
-    if (!orgId) { setError("Please select an organisation."); return; }
-    if (isScheduled && !commDate) { setError("Please select the scheduled event date & time."); return; }
+
+    // Auto-generate subject for scheduling if omitted
+    const finalSubject = subject.trim() || (
+      isScheduled
+        ? `${channelType === "NOTE" ? "Reminder" : "Meeting"}${linkedEntityLabel ? ` — ${linkedEntityLabel}` : orgName ? ` with ${orgName}` : ""}`
+        : ""
+    );
+
+    if (!finalSubject) {
+      setError("Subject / Title is required.");
+      return;
+    }
+
+    if (!orgId) {
+      setError(
+        isScheduled && linkTarget === "PROJECT"
+          ? "Please select a project."
+          : "Please select an organisation."
+      );
+      return;
+    }
+
+    if (isScheduled && !commDate) {
+      setError("Please select the scheduled date & time.");
+      return;
+    }
+
     setSaving(true);
     try {
       await api.post("/api/communications", {
-        channelType, direction, status, subject, content,
-        organizationId: orgId, organizationName: orgName,
-        contactId: contactId || null, contactName: contactName || null,
+        channelType: isScheduled ? (initialChannel ?? "MEETING") : channelType,
+        direction: isScheduled ? "OUTBOUND" : direction,
+        status: isScheduled ? "SCHEDULED" : status,
+        subject: finalSubject,
+        content: content.trim() || (isScheduled ? "Scheduled meeting" : ""),
+        organizationId: orgId,
+        organizationName: orgName,
+        contactId: contactId || null,
+        contactName: contactName || null,
         communicationDate: commDate || null,
-        nextFollowUpDate: followUpDate || null,
+        nextFollowUpDate: isScheduled ? null : (followUpDate || null),
         linkedEntityType: linkedEntityType || null,
         linkedEntityId: linkedEntityId || null,
         linkedEntityLabel: linkedEntityLabel || null,
@@ -269,15 +388,19 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/5">
           <div className="flex items-center gap-3">
-            <span className={`p-2 rounded-xl ${cfg.bg} ${cfg.color} ${cfg.border} border`}>
-              {cfg.icon}
+            <span className={`p-2 rounded-xl ${isScheduled ? "bg-amber-500/10 text-amber-400 border border-amber-500/20" : `${cfg.bg} ${cfg.color} ${cfg.border} border`}`}>
+              {isScheduled ? <CalendarIcon size={16} /> : cfg.icon}
             </span>
             <div>
               <h2 className="text-sm font-bold text-white">
-                {isScheduled ? "Schedule Communication / Event" : "Log Communication"}
+                {isScheduled
+                  ? (channelType === "NOTE" ? "Set Scheduled Reminder" : "Schedule Meeting / Event")
+                  : "Log Communication"}
               </h2>
               <p className="text-xs text-gray-500">
-                {isScheduled ? "BRD §3.5 — Schedule Future Interaction" : "BRD §3.5 — Client Interaction Record"}
+                {isScheduled
+                  ? "Schedule interaction linked to a project or organisation"
+                  : "Client interaction record"}
               </p>
             </div>
           </div>
@@ -291,224 +414,450 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
 
         {/* Body */}
         <form onSubmit={(e) => void handleSubmit(e)} className="overflow-y-auto flex-1">
-          <div className="p-6 space-y-5">
-            {/* Channel Type */}
-            <div>
-              <label className="block text-xs font-medium text-gray-400 mb-2">Channel Type</label>
-              <div className="grid grid-cols-5 gap-2">
-                {(Object.keys(CHANNEL_CONFIG) as ChannelType[]).map((ch) => {
-                  const c = CHANNEL_CONFIG[ch];
-                  return (
-                    <button
-                      key={ch}
-                      type="button"
-                      onClick={() => setChannelType(ch)}
-                      className={`flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-xl border text-xs font-medium transition-all ${
-                        channelType === ch
-                          ? `${c.bg} ${c.color} ${c.border} border`
-                          : "bg-white/3 border-white/5 text-gray-500 hover:border-white/10 hover:text-gray-300"
-                      }`}
-                    >
-                      {c.icon}
-                      {c.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Direction + Status row */}
-            <div className="grid grid-cols-2 gap-4">
+          {isScheduled ? (
+            /* ─────────────────────────────────────────────────────────────
+               STREAMLINED SCHEDULE INTERFACE:
+               - Link project or specific organization
+               - Contact person (if available)
+               - Scheduled date & time (single date field)
+               - Meeting title (optional) & Meeting note / agenda
+               ───────────────────────────────────────────────────────────── */
+            <div className="p-6 space-y-4">
+              {/* Associate With: Project vs Organisation Toggle */}
               <div>
-                <label className="block text-xs font-medium text-gray-400 mb-1.5">Direction</label>
-                <div className="flex gap-2">
-                  {(["INBOUND", "OUTBOUND"] as Direction[]).map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => setDirection(d)}
-                      className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border text-xs font-medium transition-all ${
-                        direction === d
-                          ? "bg-blue-500/10 border-blue-500/30 text-blue-400"
-                          : "bg-white/3 border-white/5 text-gray-500 hover:border-white/10"
-                      }`}
-                    >
-                      {d === "INBOUND" ? <ArrowDownLeft size={12} /> : <ArrowUpRight size={12} />}
-                      {d.charAt(0) + d.slice(1).toLowerCase()}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-400 mb-1.5">Status</label>
-                <div className="relative">
-                  <select
-                    value={status}
-                    onChange={e => setStatus(e.target.value as CommStatus)}
-                    className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
+                <label className="block text-xs font-medium text-gray-400 mb-2">
+                  Associate With <span className="text-red-400">*</span>
+                </label>
+                <div className="grid grid-cols-2 gap-2 p-1 bg-[#0f1117] border border-white/8 rounded-xl">
+                  <button
+                    type="button"
+                    onClick={() => setLinkTarget("PROJECT")}
+                    className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition ${
+                      linkTarget === "PROJECT"
+                        ? "bg-blue-600 text-white shadow-sm"
+                        : "text-gray-400 hover:text-white"
+                    }`}
                   >
-                    <option value="COMPLETED">Completed</option>
-                    <option value="SCHEDULED">Scheduled</option>
-                    <option value="CANCELLED">Cancelled</option>
-                  </select>
-                  <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                    <FolderKanban size={13} /> Link Project
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLinkTarget("ORGANIZATION")}
+                    className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition ${
+                      linkTarget === "ORGANIZATION"
+                        ? "bg-blue-600 text-white shadow-sm"
+                        : "text-gray-400 hover:text-white"
+                    }`}
+                  >
+                    <Building2 size={13} /> Specific Organisation
+                  </button>
                 </div>
               </div>
-            </div>
 
-            {/* Subject */}
-            <div>
-              <label className="block text-xs font-medium text-gray-400 mb-1.5">
-                Subject / Title <span className="text-red-400">*</span>
-              </label>
-              <input
-                type="text"
-                value={subject}
-                onChange={e => setSubject(e.target.value)}
-                placeholder="e.g. Q3 Renewal Discussion Call"
-                className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 placeholder-gray-600"
-              />
-            </div>
+              {/* Project or Organisation selector */}
+              {linkTarget === "PROJECT" ? (
+                <div className="space-y-2.5">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-400 mb-1.5">
+                      Select Project <span className="text-red-400">*</span>
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={selectedProjectId}
+                        onChange={(e) => handleProjectSelect(e.target.value)}
+                        className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 pr-8 focus:outline-none focus:border-blue-500/40"
+                      >
+                        <option value="">Choose a project…</option>
+                        {projects.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            [{p.projectNumber}] {p.projectName} {p.organizationName ? `— ${p.organizationName}` : ""}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                    </div>
+                  </div>
 
-            {/* Organisation + Contact */}
-            <div className="grid grid-cols-2 gap-4">
+                  {orgName && (
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-blue-300">
+                      <Building2 size={13} className="shrink-0 text-blue-400" />
+                      <span>Linked Organisation: <strong className="text-white">{orgName}</strong></span>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-400 mb-1.5">
+                      Select Organisation <span className="text-red-400">*</span>
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={orgId}
+                        onChange={(e) => handleOrgChange(e.target.value)}
+                        className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 pr-8 focus:outline-none focus:border-blue-500/40"
+                      >
+                        <option value="">Choose an organisation…</option>
+                        {organisations.map((o) => (
+                          <option key={o.id} value={o.id}>{o.organizationName}</option>
+                        ))}
+                      </select>
+                      <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                    </div>
+                  </div>
+
+                  {orgId && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-400 mb-1.5">
+                        Link to Project <span className="text-gray-500">(Optional)</span>
+                      </label>
+                      <div className="relative">
+                        <select
+                          value={selectedProjectId}
+                          onChange={(e) => handleOrgProjectChange(e.target.value)}
+                          className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 pr-8 focus:outline-none focus:border-blue-500/40"
+                        >
+                          <option value="">No specific project (Organisation level meeting)</option>
+                          {projects
+                            .filter((p) => p.organizationId === orgId)
+                            .map((p) => (
+                              <option key={p.id} value={p.id}>
+                                [{p.projectNumber}] {p.projectName}
+                              </option>
+                            ))}
+                        </select>
+                        <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Contact Person */}
               <div>
                 <label className="block text-xs font-medium text-gray-400 mb-1.5">
-                  Organisation <span className="text-red-400">*</span>
+                  Contact Person <span className="text-gray-500">(Optional)</span>
                 </label>
                 <div className="relative">
                   <select
-                    value={orgId}
-                    onChange={e => handleOrgChange(e.target.value)}
-                    className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
-                  >
-                    <option value="">Select organisation…</option>
-                    {organisations.map(o => (
-                      <option key={o.id} value={o.id}>{o.organizationName}</option>
-                    ))}
-                  </select>
-                  <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-400 mb-1.5">Contact Person</label>
-                <div className="relative">
-                  <select
                     value={contactId}
-                    onChange={e => handleContactChange(e.target.value)}
+                    onChange={(e) => handleContactChange(e.target.value)}
                     disabled={!orgId}
-                    className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 disabled:opacity-40"
+                    className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 pr-8 focus:outline-none focus:border-blue-500/40 disabled:opacity-40"
                   >
-                    <option value="">Select contact…</option>
-                    {contacts.map(c => (
-                      <option key={c.id} value={c.id}>{c.fullName}</option>
+                    <option value="">
+                      {!orgId
+                        ? "Select project or organisation first…"
+                        : contacts.length === 0
+                        ? "No contacts found for this organisation"
+                        : "Select contact person (optional)…"}
+                    </option>
+                    {contacts.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.fullName}{c.jobTitle ? ` (${c.jobTitle})` : ""}
+                      </option>
                     ))}
                   </select>
                   <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
                 </div>
               </div>
-            </div>
 
-            {/* Notes / Content */}
-            <div>
-              <label className="block text-xs font-medium text-gray-400 mb-1.5">
-                {isScheduled
-                  ? "Event Agenda / Meeting Notes"
-                  : channelType === "MEETING"
-                  ? "Meeting Minutes (MoM)"
-                  : "Notes / Summary"}
-              </label>
-              <textarea
-                value={content}
-                onChange={e => setContent(e.target.value)}
-                rows={4}
-                placeholder={
-                  isScheduled
-                    ? "Meeting agenda, key topics to cover, preparation notes..."
-                    : channelType === "MEETING"
-                    ? "Attendees, agenda, decisions made, action items…"
-                    : "Conversation summary, key points discussed…"
-                }
-                className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 placeholder-gray-600 resize-none"
-              />
-            </div>
-
-            {/* Dates */}
-            <div className="grid grid-cols-2 gap-4">
+              {/* Scheduled Date & Time - One single date field */}
               <div>
                 <label className="block text-xs font-medium text-gray-400 mb-1.5 flex items-center gap-1.5">
-                  <CalendarIcon size={11} />
-                  {isScheduled ? "Scheduled Date & Time *" : "Communication Date"}
+                  <CalendarIcon size={12} className="text-amber-400" />
+                  Scheduled Date & Time <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="datetime-local"
                   value={commDate}
-                  onChange={e => setCommDate(e.target.value)}
-                  className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
+                  onChange={(e) => setCommDate(e.target.value)}
+                  className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-amber-500/40"
                 />
               </div>
+
+              {/* Meeting Subject / Title (Optional) */}
               <div>
-                <label className="block text-xs font-medium text-gray-400 mb-1.5 flex items-center gap-1.5">
-                  <AlarmClock size={11} /> {isScheduled ? "Follow-up Date (Optional)" : "Next Follow-up Date"}
+                <label className="block text-xs font-medium text-gray-400 mb-1.5">
+                  Meeting Title / Topic <span className="text-gray-500">(Optional)</span>
                 </label>
                 <input
-                  type="datetime-local"
-                  value={followUpDate}
-                  onChange={e => setFollowUpDate(e.target.value)}
-                  className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
+                  type="text"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder={`e.g. Project Sync (Defaults to Meeting with ${orgName || "Client"})`}
+                  className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 placeholder-gray-600"
                 />
               </div>
-            </div>
 
-            {/* Contextual Link */}
-            <div className="border border-white/5 rounded-xl p-4 space-y-3 bg-white/[0.01]">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
-                <Link2 size={11} /> Contextual Link (optional)
-              </p>
-              <div className="grid grid-cols-3 gap-3">
+              {/* Meeting Note / Agenda */}
+              <div>
+                <label className="block text-xs font-medium text-gray-400 mb-1.5">
+                  Meeting Note / Agenda
+                </label>
+                <textarea
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  rows={4}
+                  placeholder="Meeting agenda, key topics to cover, preparation notes..."
+                  className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 placeholder-gray-600 resize-none"
+                />
+              </div>
+
+              {error && (
+                <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">
+                  {error}
+                </p>
+              )}
+            </div>
+          ) : (
+            /* ─────────────────────────────────────────────────────────────
+               STANDARD LOG INTERFACE (Calls, Emails, MoM, WhatsApp, Notes):
+               ───────────────────────────────────────────────────────────── */
+            <div className="p-6 space-y-5">
+              {/* Channel Type */}
+              <div>
+                <label className="block text-xs font-medium text-gray-400 mb-2">Channel Type</label>
+                <div className="grid grid-cols-5 gap-2">
+                  {(Object.keys(CHANNEL_CONFIG) as ChannelType[]).map((ch) => {
+                    const c = CHANNEL_CONFIG[ch];
+                    return (
+                      <button
+                        key={ch}
+                        type="button"
+                        onClick={() => setChannelType(ch)}
+                        className={`flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-xl border text-xs font-medium transition-all ${
+                          channelType === ch
+                            ? `${c.bg} ${c.color} ${c.border} border`
+                            : "bg-white/3 border-white/5 text-gray-500 hover:border-white/10 hover:text-gray-300"
+                        }`}
+                      >
+                        {c.icon}
+                        {c.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Direction + Status row */}
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <div className="relative">
-                    <select
-                      value={linkedEntityType}
-                      onChange={e => setLinkedEntityType(e.target.value)}
-                      className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
-                    >
-                      <option value="">Entity type…</option>
-                      <option value="PROPOSAL">Proposal</option>
-                      <option value="PROJECT">Project</option>
-                      <option value="SUPPORT_TICKET">Support Ticket</option>
-                      <option value="OPPORTUNITY">Opportunity</option>
-                    </select>
-                    <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                  <label className="block text-xs font-medium text-gray-400 mb-1.5">Direction</label>
+                  <div className="flex gap-2">
+                    {(["INBOUND", "OUTBOUND"] as Direction[]).map((d) => (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => setDirection(d)}
+                        className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border text-xs font-medium transition-all ${
+                          direction === d
+                            ? "bg-blue-500/10 border-blue-500/30 text-blue-400"
+                            : "bg-white/3 border-white/5 text-gray-500 hover:border-white/10"
+                        }`}
+                      >
+                        {d === "INBOUND" ? <ArrowDownLeft size={12} /> : <ArrowUpRight size={12} />}
+                        {d.charAt(0) + d.slice(1).toLowerCase()}
+                      </button>
+                    ))}
                   </div>
                 </div>
                 <div>
+                  <label className="block text-xs font-medium text-gray-400 mb-1.5">Status</label>
+                  <div className="relative">
+                    <select
+                      value={status}
+                      onChange={e => setStatus(e.target.value as CommStatus)}
+                      className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
+                    >
+                      <option value="COMPLETED">Completed</option>
+                      <option value="SCHEDULED">Scheduled</option>
+                      <option value="CANCELLED">Cancelled</option>
+                    </select>
+                    <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Subject */}
+              <div>
+                <label className="block text-xs font-medium text-gray-400 mb-1.5">
+                  Subject / Title <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={subject}
+                  onChange={e => setSubject(e.target.value)}
+                  placeholder="e.g. Q3 Renewal Discussion Call"
+                  className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 placeholder-gray-600"
+                />
+              </div>
+
+              {/* Organisation + Contact */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-gray-400 mb-1.5">
+                    Organisation <span className="text-red-400">*</span>
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={orgId}
+                      onChange={e => handleOrgChange(e.target.value)}
+                      className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
+                    >
+                      <option value="">Select organisation…</option>
+                      {organisations.map(o => (
+                        <option key={o.id} value={o.id}>{o.organizationName}</option>
+                      ))}
+                    </select>
+                    <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-400 mb-1.5">Contact Person</label>
+                  <div className="relative">
+                    <select
+                      value={contactId}
+                      onChange={e => handleContactChange(e.target.value)}
+                      disabled={!orgId}
+                      className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 disabled:opacity-40"
+                    >
+                      <option value="">Select contact…</option>
+                      {contacts.map(c => (
+                        <option key={c.id} value={c.id}>{c.fullName}</option>
+                      ))}
+                    </select>
+                    <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Notes / Content */}
+              <div>
+                <label className="block text-xs font-medium text-gray-400 mb-1.5">
+                  {channelType === "MEETING"
+                    ? "Meeting Minutes (MoM)"
+                    : "Notes / Summary"}
+                </label>
+                <textarea
+                  value={content}
+                  onChange={e => setContent(e.target.value)}
+                  rows={4}
+                  placeholder={
+                    channelType === "MEETING"
+                      ? "Attendees, agenda, decisions made, action items…"
+                      : "Conversation summary, key points discussed…"
+                  }
+                  className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 placeholder-gray-600 resize-none"
+                />
+              </div>
+
+              {/* Dates */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-gray-400 mb-1.5 flex items-center gap-1.5">
+                    <CalendarIcon size={11} />
+                    Communication Date
+                  </label>
                   <input
-                    type="text"
-                    value={linkedEntityId}
-                    onChange={e => setLinkedEntityId(e.target.value)}
-                    placeholder="Entity UUID…"
-                    className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 placeholder-gray-600"
+                    type="datetime-local"
+                    value={commDate}
+                    onChange={e => setCommDate(e.target.value)}
+                    className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
                   />
                 </div>
                 <div>
+                  <label className="block text-xs font-medium text-gray-400 mb-1.5 flex items-center gap-1.5">
+                    <AlarmClock size={11} /> Next Follow-up Date
+                  </label>
                   <input
-                    type="text"
-                    value={linkedEntityLabel}
-                    onChange={e => setLinkedEntityLabel(e.target.value)}
-                    placeholder="Display label…"
-                    className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 placeholder-gray-600"
+                    type="datetime-local"
+                    value={followUpDate}
+                    onChange={e => setFollowUpDate(e.target.value)}
+                    className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
                   />
                 </div>
               </div>
-            </div>
 
-            {error && (
-              <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">
-                {error}
-              </p>
-            )}
-          </div>
+              {/* Contextual Link */}
+              <div className="border border-white/5 rounded-xl p-4 space-y-3 bg-white/[0.01]">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
+                  <Link2 size={11} /> Contextual Link (optional)
+                </p>
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <div className="relative">
+                      <select
+                        value={linkedEntityType}
+                        onChange={e => {
+                          setLinkedEntityType(e.target.value);
+                          setLinkedEntityId("");
+                          setLinkedEntityLabel("");
+                        }}
+                        className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
+                      >
+                        <option value="">Entity type…</option>
+                        <option value="PROJECT">Project</option>
+                        <option value="PROPOSAL">Proposal</option>
+                        <option value="SUPPORT_TICKET">Support Ticket</option>
+                        <option value="OPPORTUNITY">Opportunity</option>
+                      </select>
+                      <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                    </div>
+                  </div>
+                  {linkedEntityType === "PROJECT" ? (
+                    <div className="col-span-2 relative">
+                      <select
+                        value={linkedEntityId}
+                        onChange={e => {
+                          const pid = e.target.value;
+                          setLinkedEntityId(pid);
+                          const p = projects.find(proj => proj.id === pid);
+                          setLinkedEntityLabel(p ? `${p.projectNumber} - ${p.projectName}` : "");
+                        }}
+                        className="w-full appearance-none bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40"
+                      >
+                        <option value="">Select project…</option>
+                        {projects.map(p => (
+                          <option key={p.id} value={p.id}>
+                            [{p.projectNumber}] {p.projectName}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                    </div>
+                  ) : (
+                    <>
+                      <div>
+                        <input
+                          type="text"
+                          value={linkedEntityId}
+                          onChange={e => setLinkedEntityId(e.target.value)}
+                          placeholder="Entity UUID…"
+                          className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 placeholder-gray-600"
+                        />
+                      </div>
+                      <div>
+                        <input
+                          type="text"
+                          value={linkedEntityLabel}
+                          onChange={e => setLinkedEntityLabel(e.target.value)}
+                          placeholder="Display label…"
+                          className="w-full bg-[#0f1117] border border-white/8 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-blue-500/40 placeholder-gray-600"
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {error && (
+                <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">
+                  {error}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Footer */}
           <div className="px-6 py-4 border-t border-white/5 flex items-center justify-end gap-3">
@@ -531,7 +880,7 @@ const LogCommunicationModal: React.FC<ModalProps> = ({
                   <RefreshCw size={12} className="animate-spin" /> Saving…
                 </>
               ) : isScheduled ? (
-                "Schedule Event"
+                channelType === "NOTE" ? "Set Reminder" : "Schedule Meeting"
               ) : (
                 "Save Communication Log"
               )}
@@ -867,8 +1216,11 @@ const ClientCommunicationsPage: React.FC = () => {
         {/* ── Quick Action Toolbar ── */}
         <div className="flex flex-wrap items-center gap-3 p-4 bg-[#13161e] border border-white/5 rounded-2xl">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mr-1">
-            Quick Log:
+            Quick Actions:
           </span>
+          <QuickActionBtn channel="MEETING"  label="Schedule Meeting"      onClick={() => openModal("MEETING", "SCHEDULED")} />
+          <QuickActionBtn channel="NOTE"     label="Set Reminder"          onClick={() => openModal("NOTE", "SCHEDULED")} />
+          <div className="w-px h-6 bg-white/10 mx-1 hidden sm:block" />
           <QuickActionBtn channel="CALL"     label="Log Call"              onClick={() => openModal("CALL")} />
           <QuickActionBtn channel="EMAIL"    label="Log Email"             onClick={() => openModal("EMAIL")} />
           <QuickActionBtn channel="MEETING"  label="Record MoM"            onClick={() => openModal("MEETING")} />
