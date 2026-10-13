@@ -125,6 +125,15 @@ const ProjectDetailsPage: React.FC = () => {
               <Plus size={14} />
               Create Purchase Order
             </button>
+
+            {/* CR section */}
+            <button
+              onClick={() => navigate(`/change-requests/new?projectId=${project.id}`)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2563eb]/30 bg-[#2563eb]/10 hover:bg-[#2563eb]/20 px-3.5 py-2 text-sm font-semibold text-[#60a5fa] transition shadow-sm"
+            >
+              <Plus size={14} />
+              Create Change Request
+            </button>
           </div>
         </div>
 
@@ -306,6 +315,7 @@ const ProjectDetailsPage: React.FC = () => {
                   <th className="px-4 py-3 font-medium">CR Number / Title</th>
                   <th className="px-4 py-3 font-medium">Requested By</th>
                   <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">Financial Delta</th>
                   <th className="px-4 py-3 font-medium">Requested Date</th>
                 </tr>
               </thead>
@@ -330,12 +340,17 @@ const ProjectDetailsPage: React.FC = () => {
                         {cr.status.replace(/_/g, " ")}
                       </span>
                     </td>
+                    <td className="px-4 py-3 font-medium text-white">
+                      {cr.impact?.financialDelta != null
+                        ? `${cr.impact.financialDelta >= 0 ? "+" : ""}LKR ${cr.impact.financialDelta.toLocaleString()}`
+                        : "—"}
+                    </td>
                     <td className="px-4 py-3">{cr.requestedDate ? new Date(cr.requestedDate).toLocaleDateString() : "N/A"}</td>
                   </tr>
                 ))}
                 {changeRequests.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-sm text-gray-500">
+                    <td colSpan={5} className="px-4 py-8 text-center text-sm text-gray-500">
                       No change requests found for this project.
                     </td>
                   </tr>

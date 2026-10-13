@@ -24,8 +24,9 @@ import {
   Calendar,
   Clock,
   CheckCircle2,
-  AlarmClock,
   Users,
+  GitPullRequest,
+  AlarmClock,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
@@ -59,6 +60,8 @@ import { getClientCommunications } from "../../services/communicationService";
 import type { ClientCommunication } from "../../services/communicationService";
 import { getSupportTickets } from "../../services/supportTicketService";
 import type { SupportTicketSummary } from "../../services/supportTicketService";
+import { getChangeRequests } from "../../services/changeRequestService";
+import type { ChangeRequest } from "../../services/changeRequestService";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 const emptyContact: ContactCreateRequest = {
@@ -84,13 +87,14 @@ const healthClass: Record<string, string> = {
   "At Risk": "bg-rose-500/15 text-rose-300 border-rose-500/30",
 };
 
-type TabId = "overview" | "leads" | "opportunities" | "proposals" | "agreements" | "purchase-orders" | "payments" | "projects" | "communications" | "health";
+type TabId = "overview" | "leads" | "opportunities" | "proposals" | "agreements" | "purchase-orders" | "payments" | "projects" | "change-requests" | "communications" | "health";
 
 const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
   { id: "overview", label: "Overview", icon: <UserRound size={15} /> },
   { id: "leads", label: "Leads", icon: <TrendingUp size={15} /> },
   { id: "opportunities", label: "Opportunities", icon: <Briefcase size={15} /> },
   { id: "projects", label: "Projects", icon: <Building2 size={15} /> },
+  { id: "change-requests", label: "Change Requests", icon: <GitPullRequest size={15} /> },
   { id: "agreements", label: "Agreements", icon: <Layers size={15} /> },
   { id: "purchase-orders", label: "Purchase Orders", icon: <ShoppingCart size={15} /> },
   { id: "communications", label: "Communication Log", icon: <MessageSquare size={15} /> },
@@ -134,6 +138,8 @@ const statusBadge = (status: string) => {
     APPROVED: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
     ACCEPTED: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
     SUBMITTED: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+    IN_ASSESSMENT: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+    CLARIFICATION_REQUESTED: "bg-amber-500/10 text-amber-400 border-amber-500/20",
     UNDER_REVIEW: "bg-amber-500/10 text-amber-400 border-amber-500/20",
     UNDER_LEGAL_REVIEW: "bg-amber-500/10 text-amber-400 border-amber-500/20",
     REJECTED: "bg-rose-500/10 text-rose-400 border-rose-500/20",
@@ -250,6 +256,7 @@ const OrganizationDetails: React.FC = () => {
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrderResponse[]>([]);
   const [payments, setPayments] = useState<ProjectPaymentSummary[]>([]);
   const [projects, setProjects] = useState<ProjectSummaryResponse[]>([]);
+  const [changeRequests, setChangeRequests] = useState<ChangeRequest[]>([]);
   const [communications, setCommunications] = useState<ClientCommunication[]>([]);
   const [supportTickets, setSupportTickets] = useState<SupportTicketSummary[]>([]);
   const [dataLoading, setDataLoading] = useState(false);
@@ -279,6 +286,7 @@ const OrganizationDetails: React.FC = () => {
         getPurchaseOrders(0, 100, undefined, undefined, id).then((r) => setPurchaseOrders(r.content)),
         getProjectPaymentSummaries().then((all) => setPayments(all.filter((p) => p.organizationName === org?.organizationName))),
         getProjects(0, 100, undefined, undefined, id).then((r) => setProjects(r.content)),
+        getChangeRequests(0, 100, undefined, undefined, undefined, id).then((r) => setChangeRequests(r.content || [])),
         getClientCommunications(id).then((items) => setCommunications(items || [])),
         getSupportTickets(0, 100).then((r) => setSupportTickets(r.content.filter((t) => t.organizationId === id))),
       ]);
@@ -335,6 +343,7 @@ const OrganizationDetails: React.FC = () => {
       case "purchase-orders": return purchaseOrders.length;
       case "payments": return payments.length;
       case "projects": return projects.length;
+      case "change-requests": return changeRequests.length;
       case "communications": return communications.length;
       case "health": return supportTickets.length;
       default: return undefined;
@@ -714,6 +723,61 @@ const OrganizationDetails: React.FC = () => {
                             <TD>{p.projectManagerName || "—"}</TD>
                             <TD>{fmt(p.startDate)}</TD>
                             <TD>{fmt(p.targetCompletionDate)}</TD>
+                            <TD><ArrowUpRight size={14} className="text-gray-400 dark:text-gray-500" /></TD>
+                          </TRow>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+
+              {/* CHANGE REQUESTS */}
+              <section id="section-change-requests" className="scroll-mt-6 bg-white dark:bg-[#15171e] border border-gray-200 dark:border-white/5 rounded-3xl shadow-sm overflow-hidden">
+                <SectionHeader
+                  title="Change Requests"
+                  count={changeRequests.length}
+                  sub="Change requests and scope amendments for this organization"
+                  action={
+                    <button
+                      type="button"
+                      onClick={() => navigate("/change-requests/new", { state: { organizationId: id } })}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shadow-sm"
+                    >
+                      <Plus size={13} />
+                      Create CR
+                    </button>
+                  }
+                />
+                {dataLoading && changeRequests.length === 0 ? renderSectionLoading() : changeRequests.length === 0 ? (
+                  <EmptyState icon={<GitPullRequest size={36} />} title="No change requests found" sub="No change requests linked to this organization." />
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead className="bg-gray-50/75 dark:bg-white/[0.02]">
+                        <tr>
+                          <TH>CR Number</TH>
+                          <TH>Title</TH>
+                          <TH>Project</TH>
+                          <TH>Status</TH>
+                          <TH>Requested Date</TH>
+                          <TH>Financial Impact</TH>
+                          <TH></TH>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {changeRequests.map((cr) => (
+                          <TRow key={cr.id} onClick={() => navigate(`/change-requests/${cr.id}`)}>
+                            <TD><span className="font-mono text-xs text-gray-500 dark:text-gray-400">{cr.requestNumber}</span></TD>
+                            <TD><span className="font-semibold text-gray-900 dark:text-white">{cr.title}</span></TD>
+                            <TD><span className="text-gray-600 dark:text-gray-400">{cr.projectName || "—"}</span></TD>
+                            <TD>{statusBadge(cr.status)}</TD>
+                            <TD>{fmt(cr.requestedDate)}</TD>
+                            <TD>
+                              {cr.impact?.financialDelta != null
+                                ? `${cr.impact.financialDelta >= 0 ? "+" : ""}${lkr(cr.impact.financialDelta)}`
+                                : "—"}
+                            </TD>
                             <TD><ArrowUpRight size={14} className="text-gray-400 dark:text-gray-500" /></TD>
                           </TRow>
                         ))}

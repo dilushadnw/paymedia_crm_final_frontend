@@ -499,6 +499,7 @@ const PurchaseOrderDetails: React.FC = () => {
           <div className="mt-8 mb-8">
             <PaymentTrackingSection
               projectId={po.projectId}
+              purchaseOrderId={po.id}
               totalValue={po.amount}
               projectCurrency={po.currency || "USD"}
             />

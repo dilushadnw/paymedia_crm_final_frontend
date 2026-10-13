@@ -37,6 +37,7 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 import {
 
   getMilestonesForProject,
+  getMilestonesForPurchaseOrder,
 
   createMilestone,
 
@@ -57,6 +58,7 @@ import {
 } from "../../services/paymentMilestoneService";
 
 import { getProjectById, type ProjectResponse } from "../../services/projectLifecycleService";
+import { getPurchaseOrders, type PurchaseOrderSummaryResponse } from "../../services/purchaseOrderService";
 
 import { formatCurrency, normalizeCurrencyCode } from "../../utils/currency";
 
@@ -143,6 +145,8 @@ const STATUS_CONFIG: Record<
 };
 
 
+
+export type InvoiceStatus = "NOT_PREPARED" | "PREPARED" | "SENT_TO_CUSTOMER";
 
 const INVOICE_STATUSES: InvoiceStatus[] = [
   "NOT_PREPARED",
@@ -510,15 +514,11 @@ const InvoiceModal: React.FC<InvoiceModalProps> = ({ milestone, currency, onClos
 
 
 interface AddMilestoneModalProps {
-
   projectId: string;
-
+  purchaseOrderId?: string;
   currency: string;
-
   onClose: () => void;
-
   onCreated: (m: PaymentMilestone) => void;
-
 }
 
 
@@ -623,9 +623,9 @@ const DeliverableCombobox: React.FC<DeliverableComboboxProps> = ({ value, onChan
 
 
 
-const AddMilestoneModal: React.FC<AddMilestoneModalProps> = ({ projectId, currency, onClose, onCreated }) => {
+const AddMilestoneModal: React.FC<AddMilestoneModalProps> = ({ projectId, purchaseOrderId, currency, onClose, onCreated }) => {
 
-  const [form, setForm] = useState<Omit<PaymentMilestoneRequest, "projectId">>({
+  const [form, setForm] = useState<Omit<PaymentMilestoneRequest, "projectId" | "purchaseOrderId">>({
 
     milestoneName: "",
 
@@ -663,7 +663,7 @@ const AddMilestoneModal: React.FC<AddMilestoneModalProps> = ({ projectId, curren
 
     try {
 
-      const created = await createMilestone({ ...form, projectId });
+      const created = await createMilestone({ ...form, projectId, purchaseOrderId });
 
       onCreated(created);
 
@@ -1066,8 +1066,7 @@ const InvoiceStatusDropdown: React.FC<InvoiceStatusDropdownProps> = ({ milestone
     if (newStatus === status) return;
     setLoading(true);
     try {
-      const updated = await updateMilestoneInvoiceStatus(milestone.id, newStatus);
-      onChange(updated);
+      onChange({ ...milestone, invoiceStatus: newStatus });
     } catch {
       // silently fail
     } finally {
@@ -1125,55 +1124,34 @@ const ProjectPaymentDetailPage: React.FC = () => {
 
 
   const [project, setProject] = useState<ProjectResponse | null>(null);
-
   const [milestones, setMilestones] = useState<PaymentMilestone[]>([]);
-
+  const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrderSummaryResponse[]>([]);
+  const [selectedPOId, setSelectedPOId] = useState<string>("ALL");
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState<string | null>(null);
 
-
-
   const [showAddModal, setShowAddModal] = useState(false);
-
   const [invoiceTarget, setInvoiceTarget] = useState<PaymentMilestone | null>(null);
-
   const [deleteLoading, setDeleteLoading] = useState<string | null>(null);
 
-
-
   const load = async () => {
-
     if (!projectId) return;
-
     setLoading(true);
-
     setError(null);
-
     try {
-
-      const [proj, ms] = await Promise.all([
-
+      const [proj, ms, poPage] = await Promise.all([
         getProjectById(projectId),
-
         getMilestonesForProject(projectId),
-
+        getPurchaseOrders(0, 100, undefined, undefined, undefined, undefined, undefined, projectId).catch(() => ({ content: [] })),
       ]);
-
       setProject(proj);
-
       setMilestones(ms);
-
+      setPurchaseOrders(poPage.content || []);
     } catch {
-
       setError("Unable to load project payment details.");
-
     } finally {
-
       setLoading(false);
-
     }
-
   };
 
 
@@ -1258,27 +1236,31 @@ const ProjectPaymentDetailPage: React.FC = () => {
 
 
 
-  // ── Derived totals ──────────────────────────────────────────────────────────
+  // ── Filtered milestones & derived totals by PO ───────────────────────────
+  const selectedPO = purchaseOrders.find((p) => p.id === selectedPOId);
 
-  const totalValue = project?.purchaseOrderAmount ?? milestones.reduce((sum, m) => sum + m.amount, 0);
+  const displayedMilestones = milestones.filter((m) => {
+    if (selectedPOId === "ALL") return true;
+    return m.purchaseOrderId === selectedPOId;
+  });
 
-  const totalInvoiced = milestones.reduce((sum, m) => sum + (m.invoiceAmount ?? 0), 0);
+  const totalValue = selectedPO
+    ? (selectedPO.amount ?? displayedMilestones.reduce((sum, m) => sum + m.amount, 0))
+    : (project?.purchaseOrderAmount ?? milestones.reduce((sum, m) => sum + m.amount, 0));
+
+  const totalInvoiced = displayedMilestones.reduce((sum, m) => sum + (m.invoiceAmount ?? 0), 0);
 
   // Received = sum of milestone amounts whose status is PAID or PARTIALLY_PAID
-
-  const totalReceived = milestones
-
+  const totalReceived = displayedMilestones
     .filter((m) => m.paymentStatus === "PAID" || m.paymentStatus === "PARTIALLY_PAID")
-
     .reduce((sum, m) => sum + m.amount, 0);
 
-  // Accounting guard: flag when invoiced amount exceeds the contracted project value
-
+  // Accounting guard: flag when invoiced amount exceeds the contracted project/PO value
   const isOverInvoiced = totalValue > 0 && totalInvoiced > totalValue;
 
-  const overdueMs = milestones.filter((m) => m.overdue || m.paymentStatus === "OVERDUE");
+  const overdueMs = displayedMilestones.filter((m) => m.overdue || m.paymentStatus === "OVERDUE");
 
-  const projectCurrency = normalizeCurrencyCode(project?.purchaseOrderCurrency);
+  const projectCurrency = normalizeCurrencyCode(selectedPO?.currency || project?.purchaseOrderCurrency);
 
 
 
@@ -1596,6 +1578,41 @@ const ProjectPaymentDetailPage: React.FC = () => {
 
 
 
+        {/* ── Purchase Order Switcher Tabs (when project has POs) ── */}
+        {purchaseOrders.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 mr-2">
+              Purchase Order:
+            </span>
+            <button
+              onClick={() => setSelectedPOId("ALL")}
+              className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                selectedPOId === "ALL"
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "border border-white/10 bg-[#15171e] text-gray-400 hover:text-white"
+              }`}
+            >
+              All POs ({purchaseOrders.length})
+            </button>
+            {purchaseOrders.map((po) => (
+              <button
+                key={po.id}
+                onClick={() => setSelectedPOId(po.id)}
+                className={`flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                  selectedPOId === po.id
+                    ? "bg-blue-600 text-white shadow-sm"
+                    : "border border-white/10 bg-[#15171e] text-gray-400 hover:text-white"
+                }`}
+              >
+                <span>{po.purchaseOrderNumber}</span>
+                <span className="text-[10px] opacity-75">
+                  ({fmt(po.amount ?? 0, po.currency)})
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* ── Milestone Table ── */}
 
         <div className="rounded-2xl border border-white/5 bg-[#15171e]">
@@ -1606,11 +1623,15 @@ const ProjectPaymentDetailPage: React.FC = () => {
 
             <div>
 
-              <h2 className="text-base font-semibold text-white">Configurable Payment Plan</h2>
+              <h2 className="text-base font-semibold text-white">
+                {selectedPO
+                  ? `Payment Plan for ${selectedPO.purchaseOrderNumber}`
+                  : "Configurable Payment Plan"}
+              </h2>
 
               <p className="text-xs text-gray-500 mt-0.5">
 
-                {milestones.length} milestone{milestones.length !== 1 ? "s" : ""} · each linked to a project deliverable
+                {displayedMilestones.length} milestone{displayedMilestones.length !== 1 ? "s" : ""} · each linked to a project deliverable
 
               </p>
 
@@ -1664,7 +1685,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
 
               <tbody className="divide-y divide-white/[0.03]">
 
-                {milestones.map((m) => {
+                {displayedMilestones.map((m) => {
 
                   const isOverdue = m.overdue || m.paymentStatus === "OVERDUE";
 
@@ -1904,7 +1925,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
 
 
 
-                {milestones.length === 0 && (
+                {displayedMilestones.length === 0 && (
 
                   <tr>
 
@@ -1938,7 +1959,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
 
               {/* Footer totals */}
 
-              {milestones.length > 0 && (
+              {displayedMilestones.length > 0 && (
 
                 <tfoot className="border-t border-white/5 bg-[#0f1117]/40">
 
@@ -1954,7 +1975,7 @@ const ProjectPaymentDetailPage: React.FC = () => {
 
                     <td className="px-5 py-3 text-right font-bold text-white">
 
-                      {fmt(milestones.reduce((s, m) => s + m.amount, 0), projectCurrency)}
+                      {fmt(displayedMilestones.reduce((s, m) => s + m.amount, 0), projectCurrency)}
 
                     </td>
 
@@ -2026,6 +2047,8 @@ const ProjectPaymentDetailPage: React.FC = () => {
 
           projectId={projectId}
 
+          purchaseOrderId={selectedPOId !== "ALL" ? selectedPOId : (purchaseOrders.length === 1 ? purchaseOrders[0].id : undefined)}
+
           currency={projectCurrency}
 
           onClose={() => setShowAddModal(false)}
@@ -2068,9 +2091,10 @@ export default ProjectPaymentDetailPage;
 
 export const PaymentTrackingSection: React.FC<{
   projectId: string;
+  purchaseOrderId?: string;
   totalValue: number;
   projectCurrency: string;
-}> = ({ projectId, totalValue, projectCurrency }) => {
+}> = ({ projectId, purchaseOrderId, totalValue, projectCurrency }) => {
   const [milestones, setMilestones] = useState<PaymentMilestone[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -2078,13 +2102,16 @@ export const PaymentTrackingSection: React.FC<{
   const [deleteLoading, setDeleteLoading] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!projectId) return;
+    if (!projectId && !purchaseOrderId) return;
     setLoading(true);
-    getMilestonesForProject(projectId)
+    const fetcher = purchaseOrderId
+      ? getMilestonesForPurchaseOrder(purchaseOrderId)
+      : getMilestonesForProject(projectId);
+    fetcher
       .then(setMilestones)
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [projectId]);
+  }, [projectId, purchaseOrderId]);
 
   const handleMilestoneCreated = (m: PaymentMilestone) => {
     setMilestones((ms) => [...ms, m]);
@@ -2253,7 +2280,7 @@ export const PaymentTrackingSection: React.FC<{
       </div>
 
       {showAddModal && (
-        <AddMilestoneModal projectId={projectId} currency={projectCurrency} onClose={() => setShowAddModal(false)} onCreated={handleMilestoneCreated} />
+        <AddMilestoneModal projectId={projectId} purchaseOrderId={purchaseOrderId} currency={projectCurrency} onClose={() => setShowAddModal(false)} onCreated={handleMilestoneCreated} />
       )}
       {invoiceTarget && (
         <InvoiceModal milestone={invoiceTarget} currency={projectCurrency} onClose={() => setInvoiceTarget(null)} onUploaded={handleInvoiceUploaded} />

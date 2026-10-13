@@ -12,6 +12,7 @@ export type MilestonePaymentStatus =
 export interface PaymentMilestone {
   id: string;
   projectId: string;
+  purchaseOrderId?: string;
   projectNumber?: string;
   projectName?: string;
   organizationName?: string;
@@ -26,6 +27,7 @@ export interface PaymentMilestone {
   invoiceAmount?: number;
   invoiceDate?: string;
   invoiceFileName?: string;
+  invoiceStatus?: "NOT_PREPARED" | "PREPARED" | "SENT_TO_CUSTOMER";
   overdue: boolean;
   notes?: string;
   createdAt: string;
@@ -34,6 +36,7 @@ export interface PaymentMilestone {
 
 export interface PaymentMilestoneRequest {
   projectId: string;
+  purchaseOrderId?: string;
   milestoneName: string;
   deliverableName?: string;
   amount: number;
@@ -56,6 +59,7 @@ export interface RevenueTracking {
 
 export interface ProjectPaymentSummary {
   projectId: string | null;
+  purchaseOrderId?: string;
   projectNumber?: string;
   projectName: string;
   organizationName?: string;
@@ -85,6 +89,12 @@ export const getProjectPaymentSummaries = async (): Promise<ProjectPaymentSummar
 /** Get all milestones for a specific project */
 export const getMilestonesForProject = async (projectId: string): Promise<PaymentMilestone[]> => {
   const response = await axiosInstance.get("/api/payment-milestones", { params: { projectId } });
+  return response.data.data;
+};
+
+/** Get all milestones for a specific purchase order */
+export const getMilestonesForPurchaseOrder = async (purchaseOrderId: string): Promise<PaymentMilestone[]> => {
+  const response = await axiosInstance.get("/api/payment-milestones", { params: { purchaseOrderId } });
   return response.data.data;
 };
 

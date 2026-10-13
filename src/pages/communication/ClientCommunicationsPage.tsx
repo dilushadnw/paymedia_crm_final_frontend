@@ -1220,12 +1220,6 @@ const ClientCommunicationsPage: React.FC = () => {
           </span>
           <QuickActionBtn channel="MEETING"  label="Schedule Meeting"      onClick={() => openModal("MEETING", "SCHEDULED")} />
           <QuickActionBtn channel="NOTE"     label="Set Reminder"          onClick={() => openModal("NOTE", "SCHEDULED")} />
-          <div className="w-px h-6 bg-white/10 mx-1 hidden sm:block" />
-          <QuickActionBtn channel="CALL"     label="Log Call"              onClick={() => openModal("CALL")} />
-          <QuickActionBtn channel="EMAIL"    label="Log Email"             onClick={() => openModal("EMAIL")} />
-          <QuickActionBtn channel="MEETING"  label="Record MoM"            onClick={() => openModal("MEETING")} />
-          <QuickActionBtn channel="WHATSAPP" label="Log WhatsApp"          onClick={() => openModal("WHATSAPP")} />
-          <QuickActionBtn channel="NOTE"     label="Add Note"              onClick={() => openModal("NOTE")} />
           <div className="flex-1" />
           <button
             onClick={() => openModal()}
