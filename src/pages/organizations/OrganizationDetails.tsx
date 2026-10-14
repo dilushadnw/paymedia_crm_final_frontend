@@ -51,7 +51,7 @@ import type { ProposalResponse } from "../../services/proposalService";
 import { getAgreements } from "../../services/agreementService";
 import type { AgreementResponse } from "../../services/agreementService";
 import { getPurchaseOrders } from "../../services/purchaseOrderService";
-import type { PurchaseOrderResponse } from "../../services/purchaseOrderService";
+import type { PurchaseOrderSummaryResponse } from "../../services/purchaseOrderService";
 import { getProjectPaymentSummaries } from "../../services/paymentMilestoneService";
 import type { ProjectPaymentSummary } from "../../services/paymentMilestoneService";
 import { getProjects } from "../../services/projectLifecycleService";
@@ -217,7 +217,7 @@ const TRow: React.FC<{ children: React.ReactNode; onClick?: () => void }> = ({ c
   </tr>
 );
 
-const TH: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+const TH: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
   <th className="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{children}</th>
 );
 
@@ -253,7 +253,7 @@ const OrganizationDetails: React.FC = () => {
   const [opportunities, setOpportunities] = useState<OpportunityResponse[]>([]);
   const [proposals, setProposals] = useState<ProposalResponse[]>([]);
   const [agreements, setAgreements] = useState<AgreementResponse[]>([]);
-  const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrderResponse[]>([]);
+  const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrderSummaryResponse[]>([]);
   const [payments, setPayments] = useState<ProjectPaymentSummary[]>([]);
   const [projects, setProjects] = useState<ProjectSummaryResponse[]>([]);
   const [changeRequests, setChangeRequests] = useState<ChangeRequest[]>([]);

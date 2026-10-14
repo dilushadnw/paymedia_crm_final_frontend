@@ -118,14 +118,23 @@ export interface AgreementVersionResponse {
   fileName: string;
   uploadedBy?: string;
   uploadedDate: string;
+  effectiveDate?: string;
+  expirationDate?: string;
+  versionNotes?: string;
 }
 
 export const uploadAgreementVersion = async (
   id: string,
-  file: File
+  file: File,
+  effectiveDate?: string,
+  expirationDate?: string,
+  notes?: string
 ): Promise<AgreementResponse> => {
   const formData = new FormData();
   formData.append("file", file);
+  if (effectiveDate) formData.append("effectiveDate", effectiveDate);
+  if (expirationDate) formData.append("expirationDate", expirationDate);
+  if (notes) formData.append("notes", notes);
 
   const response = await axiosInstance.post(`/api/agreements/${id}/versions`, formData, {
     headers: { "Content-Type": "multipart/form-data" },

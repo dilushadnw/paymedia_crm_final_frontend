@@ -501,10 +501,10 @@ const ReportsPage = () => {
                   centerLabel={fmt(execData.activeOpportunities)}
                   centerSub="Active Opps"
                   segments={[
-                    { label: "Active Opportunities", value: execData.activeOpportunities,        color: "#3b82f6" },
-                    { label: "Active Projects",       value: execData.activeProjectsCount,        color: "#8b5cf6" },
-                    { label: "At-Risk Accounts",      value: execData.atRiskOrganizationsCount,   color: "#f43f5e" },
-                    { label: "Expiring Contracts",    value: execData.expiringContracts30Days,     color: "#f59e0b" },
+                    { label: "Active Opportunities", value: execData.activeOpportunities ?? 0,        color: "#3b82f6" },
+                    { label: "Active Projects",       value: execData.activeProjectsCount ?? 0,        color: "#8b5cf6" },
+                    { label: "At-Risk Accounts",      value: execData.atRiskOrganizationsCount ?? 0,   color: "#f43f5e" },
+                    { label: "Expiring Contracts",    value: execData.expiringContracts30Days ?? 0,     color: "#f59e0b" },
                   ]}
                 />
               </ChartCard>

@@ -1,6 +1,26 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, CalendarClock, CheckCircle2, Download, ExternalLink, FileText, GitBranch, Printer, ShieldCheck, XCircle, ChevronDown, CloudUpload, History } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CalendarClock,
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  FileText,
+  GitBranch,
+  Printer,
+  ShieldCheck,
+  XCircle,
+  ChevronDown,
+  CloudUpload,
+  History,
+  X,
+  Calendar,
+  Layers,
+  Sparkles,
+  Info,
+} from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import {
   getAgreementById,
@@ -62,6 +82,13 @@ const AgreementDetails: React.FC = () => {
   const [uploading, setUploading] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
+  // Upload modal states
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [effectiveDateInput, setEffectiveDateInput] = useState<string>("");
+  const [expirationDateInput, setExpirationDateInput] = useState<string>("");
+  const [notesInput, setNotesInput] = useState<string>("");
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const historyRef = useRef<HTMLDivElement>(null);
 
@@ -76,22 +103,61 @@ const AgreementDetails: React.FC = () => {
     return () => window.document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const loadData = async (agreementId: string) => {
+    try {
+      const data = await getAgreementById(agreementId);
+      setAgreement(data);
+
+      try {
+        const historyList = await getAgreementVersions(data.id);
+        setVersions(historyList);
+        if (historyList.length > 0) {
+          // Select the latest by default
+          setSelectedVersion(historyList[0]);
+        } else if (data.filePath) {
+          const v1: AgreementVersionResponse = {
+            id: data.id,
+            agreementId: data.id,
+            versionNumber: 1,
+            filePath: data.filePath,
+            fileName: data.fileName || "version_1.pdf",
+            uploadedDate: data.createdAt || new Date().toISOString(),
+            effectiveDate: data.effectiveDate,
+            expirationDate: data.expirationDate,
+            versionNotes: "Initial executed agreement",
+          };
+          setVersions([v1]);
+          setSelectedVersion(v1);
+        }
+      } catch {
+        // Fallback if versions fetch fails
+        if (data.filePath) {
+          const v1: AgreementVersionResponse = {
+            id: data.id,
+            agreementId: data.id,
+            versionNumber: 1,
+            filePath: data.filePath,
+            fileName: data.fileName || "version_1.pdf",
+            uploadedDate: data.createdAt || new Date().toISOString(),
+            effectiveDate: data.effectiveDate,
+            expirationDate: data.expirationDate,
+            versionNotes: "Initial executed agreement",
+          };
+          setVersions([v1]);
+          setSelectedVersion(v1);
+        }
+      }
+    } catch {
+      setError("Failed to load agreement details.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (!id) return;
     setLoading(true);
-    getAgreementById(id)
-      .then((data) => {
-        setAgreement(data);
-        return getAgreementVersions(data.id);
-      })
-      .then((historyList) => {
-        setVersions(historyList);
-        if (historyList.length > 0) {
-          setSelectedVersion(historyList[0]);
-        }
-      })
-      .catch(() => setError("Failed to load agreement details."))
-      .finally(() => setLoading(false));
+    void loadData(id);
   }, [id]);
 
   useEffect(() => {
@@ -121,7 +187,7 @@ const AgreementDetails: React.FC = () => {
       }
     };
 
-    loadPdf();
+    void loadPdf();
 
     return () => {
       active = false;
@@ -182,38 +248,57 @@ const AgreementDetails: React.FC = () => {
     }
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !agreement) return;
+  const openUploadModal = () => {
+    setSelectedFile(null);
+    setEffectiveDateInput(agreement?.effectiveDate || new Date().toISOString().split("T")[0]);
+    setExpirationDateInput(agreement?.expirationDate || "");
+    setNotesInput("");
+    setUploadModalOpen(true);
+  };
 
-    if (!file.type.includes("pdf")) {
+  const handleVersionSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedFile || !agreement) {
+      showToast("Please choose a PDF file to upload.", "error");
+      return;
+    }
+
+    if (!selectedFile.type.includes("pdf")) {
       showToast("Only PDF files are supported.", "error");
       return;
     }
 
     setUploading(true);
     try {
-      const updated = await uploadAgreementVersion(agreement.id, file);
+      const updated = await uploadAgreementVersion(
+        agreement.id,
+        selectedFile,
+        effectiveDateInput || undefined,
+        expirationDateInput || undefined,
+        notesInput || undefined
+      );
       setAgreement(updated);
-      showToast("New version uploaded successfully.", "success");
+      showToast(
+        `New version uploaded successfully! Effective date updated to ${formatDate(effectiveDateInput)}.`,
+        "success"
+      );
 
       const historyList = await getAgreementVersions(agreement.id);
       setVersions(historyList);
-
       if (historyList.length > 0) {
         setSelectedVersion(historyList[0]);
       }
+      setUploadModalOpen(false);
     } catch {
       showToast("Failed to upload new version.", "error");
     } finally {
       setUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
     setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
+    setTimeout(() => setToast(null), 3500);
   };
 
   if (loading) {
@@ -241,19 +326,22 @@ const AgreementDetails: React.FC = () => {
   }
 
   const status = STATUS_CONFIG[agreement.status] ?? STATUS_CONFIG.DRAFT;
-  const remainingDays = daysUntil(agreement.expirationDate);
+  const remainingDays = daysUntil(selectedVersion?.expirationDate || agreement.expirationDate);
+  const maxVersionNumber = versions.length > 0 ? Math.max(...versions.map((v) => v.versionNumber)) : 1;
+  const isLatestSelected = selectedVersion ? selectedVersion.versionNumber === maxVersionNumber : true;
   const displayVersion = selectedVersion ? `v${selectedVersion.versionNumber}.0` : `v1.0`;
-  const isLatestSelected = selectedVersion ? selectedVersion.versionNumber === Math.max(...versions.map(v => v.versionNumber), 1) : true;
 
   return (
     <DashboardLayout pageTitle="Agreement View">
       <div className="space-y-5">
         {toast && (
-          <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl border text-sm font-semibold shadow-2xl ${
-            toast.type === "success"
-              ? "bg-blue-500/10 border-blue-500/30 text-blue-300"
-              : "bg-rose-500/10 border-rose-500/30 text-rose-300"
-          }`}>
+          <div
+            className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl border text-sm font-semibold shadow-2xl ${
+              toast.type === "success"
+                ? "bg-blue-500/10 border-blue-500/30 text-blue-300"
+                : "bg-rose-500/10 border-rose-500/30 text-rose-300"
+            }`}
+          >
             <CheckCircle2 size={16} />
             {toast.message}
           </div>
@@ -268,6 +356,7 @@ const AgreementDetails: React.FC = () => {
           Back to Agreements
         </button>
 
+        {/* Top Header */}
         <div className="flex flex-col gap-4 border-b border-white/5 pb-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
             <div className="hidden rounded-sm bg-[#bfdbfe] px-3 py-2 text-[10px] font-black uppercase tracking-widest text-[#1e3a8a] sm:block">
@@ -277,7 +366,7 @@ const AgreementDetails: React.FC = () => {
               <h1 className="text-2xl font-bold text-white flex items-center gap-2 flex-wrap">
                 <span>{agreement.agreementCode} - {agreement.agreementTitle}</span>
                 <span className="text-xs font-semibold text-gray-400 bg-white/5 px-2.5 py-0.5 rounded-lg border border-white/5">
-                  {displayVersion} {!isLatestSelected && "(Viewing History)"}
+                  {displayVersion} {!isLatestSelected && "(Viewing Historical Revision)"}
                 </span>
               </h1>
               <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-400">
@@ -319,93 +408,49 @@ const AgreementDetails: React.FC = () => {
               Create Amendment
             </button>
 
-            {/* Versioning Buttons */}
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileUpload}
-              accept="application/pdf"
-              className="hidden"
-            />
+            {/* Upload New Version Button */}
             <button
-              onClick={() => fileInputRef.current?.click()}
+              onClick={openUploadModal}
               disabled={uploading}
-              className="flex items-center gap-2 bg-[#1e2028] border border-white/10 hover:bg-white/5 text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition"
+              className="flex items-center gap-2 bg-[#1e2028] border border-white/10 hover:bg-white/5 text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition shadow-sm"
             >
-              {uploading ? (
-                <>
-                  <div className="h-4 w-4 animate-spin rounded-full border border-blue-400 border-t-transparent" />
-                  Uploading...
-                </>
-              ) : (
-                <>
-                  <CloudUpload size={16} className="text-[#60a5fa]" />
-                  Upload New Version
-                </>
-              )}
+              <CloudUpload size={16} className="text-[#60a5fa]" />
+              Upload New Version
             </button>
-
-            {versions.length > 1 && (
-              <div ref={historyRef} className="relative">
-                <button
-                  onClick={() => setHistoryDropdownOpen(!historyDropdownOpen)}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1e2028] border border-white/10 text-white hover:bg-white/5 text-sm font-semibold transition"
-                >
-                  <History size={16} className="text-gray-400" />
-                  Version History
-                  <ChevronDown size={16} className={`text-gray-400 transition-transform ${historyDropdownOpen ? "rotate-180" : ""}`} />
-                </button>
-
-                {historyDropdownOpen && (
-                  <div className="absolute right-0 top-12 z-30 bg-[#1e2028] border border-white/10 rounded-xl shadow-2xl py-1 w-64">
-                    <div className="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase tracking-widest border-b border-white/5">
-                      Select a Version to View
-                    </div>
-                    <div className="max-h-60 overflow-y-auto">
-                      {versions.map((ver) => {
-                        const isSelected = selectedVersion?.versionNumber === ver.versionNumber;
-                        const isLatest = ver.versionNumber === Math.max(...versions.map(v => v.versionNumber));
-                        return (
-                          <button
-                            key={ver.id || ver.versionNumber}
-                            onClick={() => {
-                              setSelectedVersion(ver);
-                              setHistoryDropdownOpen(false);
-                            }}
-                            className={`w-full text-left px-4 py-3 hover:bg-white/5 transition flex flex-col gap-0.5 border-b border-white/5 last:border-0 ${
-                              isSelected ? "bg-white/5" : ""
-                            }`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="font-semibold text-sm text-white">Version {ver.versionNumber}.0</span>
-                              {isLatest && (
-                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                                  Active
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-xs text-gray-400">
-                              Uploaded on {new Date(ver.uploadedDate).toLocaleDateString()}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         </div>
 
+        {/* 4 Metrics Cards (displays active or selected revision's effective date) */}
         <div className="grid gap-4 rounded-2xl border border-white/5 bg-[#15171e] p-4 text-sm text-gray-300 md:grid-cols-4">
           <div>
-            <p className="text-xs uppercase tracking-widest text-gray-500">Effective</p>
-            <p className="mt-1 font-semibold text-white">{formatDate(agreement.effectiveDate)}</p>
+            <div className="flex items-center justify-between">
+              <p className="text-xs uppercase tracking-widest text-gray-500">Effective Date</p>
+              {selectedVersion && (
+                <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
+                  !isLatestSelected ? "bg-amber-500/15 text-amber-300" : "bg-blue-500/15 text-blue-300"
+                }`}>
+                  v{selectedVersion.versionNumber}.0
+                </span>
+              )}
+            </div>
+            <p className="mt-1 font-semibold text-white">
+              {formatDate(selectedVersion?.effectiveDate || agreement.effectiveDate)}
+            </p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-widest text-gray-500">Expiration</p>
-            <p className="mt-1 font-semibold text-white">{formatDate(agreement.expirationDate)}</p>
+            <div className="flex items-center justify-between">
+              <p className="text-xs uppercase tracking-widest text-gray-500">Expiration Date</p>
+              {selectedVersion?.expirationDate && (
+                <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
+                  !isLatestSelected ? "bg-amber-500/15 text-amber-300" : "bg-blue-500/15 text-blue-300"
+                }`}>
+                  v{selectedVersion.versionNumber}.0
+                </span>
+              )}
+            </div>
+            <p className="mt-1 font-semibold text-white">
+              {formatDate(selectedVersion?.expirationDate || agreement.expirationDate)}
+            </p>
           </div>
           <div>
             <p className="text-xs uppercase tracking-widest text-gray-500">Auto Renewal</p>
@@ -417,6 +462,7 @@ const AgreementDetails: React.FC = () => {
           </div>
         </div>
 
+        {/* Associated Project / Opportunity */}
         <div className="rounded-2xl border border-white/5 bg-[#15171e] p-4">
           {agreement.projectId ? (
             <>
@@ -450,18 +496,174 @@ const AgreementDetails: React.FC = () => {
           )}
         </div>
 
+        {/* ─── DEDICATED VERSION CONTROLLER ─── */}
+        <div className="rounded-2xl border border-white/10 bg-[#15171e] p-5 shadow-lg space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/5 pb-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/15 text-blue-400 border border-blue-500/25">
+                <GitBranch size={20} />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-bold text-white">Version Controller</h3>
+                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                    {versions.length > 0 ? versions.length : 1} {versions.length <= 1 ? "Version" : "Versions"}
+                  </span>
+                </div>
+                <p className="text-xs text-gray-400 mt-0.5">
+                  Select and switch between previous revisions and current agreement version.
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={openUploadModal}
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white transition shadow-sm self-start sm:self-center"
+            >
+              <CloudUpload size={14} />
+              Upload New Version
+            </button>
+          </div>
+
+          {/* Version Switcher Tabs */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-xs text-gray-400 font-semibold mr-1">Select Version:</span>
+              {versions.map((ver) => {
+                const isSelected = selectedVersion?.versionNumber === ver.versionNumber;
+                const isLatest = ver.versionNumber === maxVersionNumber;
+                return (
+                  <button
+                    key={ver.id || ver.versionNumber}
+                    onClick={() => setSelectedVersion(ver)}
+                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition border ${
+                      isSelected
+                        ? "bg-blue-600 text-white border-blue-500 shadow-md shadow-blue-900/30 ring-2 ring-blue-400/40"
+                        : "bg-[#1e2028] text-gray-300 border-white/10 hover:bg-white/5 hover:text-white"
+                    }`}
+                  >
+                    <span>Version {ver.versionNumber}.0</span>
+                    {isLatest ? (
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded font-black ${
+                          isSelected ? "bg-white/20 text-white" : "bg-emerald-500/20 text-emerald-400"
+                        }`}
+                      >
+                        Now / Current
+                      </span>
+                    ) : (
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                          isSelected ? "bg-white/20 text-white" : "bg-amber-500/15 text-amber-300"
+                        }`}
+                      >
+                        Previous
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Selected Version Meta Details Card */}
+            {selectedVersion && (
+              <div
+                className={`p-4 rounded-xl border transition ${
+                  !isLatestSelected
+                    ? "bg-amber-500/[0.05] border-amber-500/25"
+                    : "bg-white/[0.02] border-white/5"
+                }`}
+              >
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-bold text-sm text-white">
+                        Version {selectedVersion.versionNumber}.0
+                      </span>
+                      {!isLatestSelected ? (
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                          Historical Revision
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                          Current Active Version
+                        </span>
+                      )}
+                      <span className="text-xs text-gray-400">
+                        • Document: <strong className="text-gray-200">{selectedVersion.fileName}</strong>
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-gray-400">
+                      <span>
+                        <strong className="text-gray-300">Effective Date:</strong>{" "}
+                        <span className="text-white font-medium">
+                          {formatDate(selectedVersion.effectiveDate || agreement.effectiveDate)}
+                        </span>
+                      </span>
+                      <span>
+                        <strong className="text-gray-300">Expiration Date:</strong>{" "}
+                        <span className="text-white font-medium">
+                          {formatDate(selectedVersion.expirationDate || agreement.expirationDate)}
+                        </span>
+                      </span>
+                      <span>
+                        <strong className="text-gray-300">Uploaded On:</strong>{" "}
+                        {formatDate(selectedVersion.uploadedDate)}
+                      </span>
+                    </div>
+
+                    {selectedVersion.versionNotes && (
+                      <p className="text-xs text-gray-300 italic pt-1">
+                        Revision note: "{selectedVersion.versionNotes}"
+                      </p>
+                    )}
+                  </div>
+
+                  {!isLatestSelected && (
+                    <button
+                      onClick={() => {
+                        const latest = versions.find((v) => v.versionNumber === maxVersionNumber);
+                        if (latest) setSelectedVersion(latest);
+                      }}
+                      className="self-start md:self-center px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm shrink-0"
+                    >
+                      Switch to Current Version (v{maxVersionNumber}.0)
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* PDF Document Viewer for Selected Version */}
         <div className="overflow-hidden rounded-2xl border border-white/5 bg-[#15171e]">
           <div className="flex items-center justify-between border-b border-white/5 bg-[#1e2028] px-4 py-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-300">
               <ShieldCheck size={16} className="text-[#60a5fa]" />
-              {selectedVersion ? selectedVersion.fileName : (agreement.fileName || "Agreement PDF")}
+              <span>
+                {selectedVersion ? selectedVersion.fileName : agreement.fileName || "Agreement PDF"}
+              </span>
+              <span className="text-xs text-gray-500 font-mono">
+                ({selectedVersion ? `Version ${selectedVersion.versionNumber}.0` : "v1.0"})
+              </span>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={() => window.print()} className="rounded-lg p-2 text-gray-400 transition hover:bg-white/5 hover:text-white" aria-label="Print agreement">
+              <button
+                onClick={() => window.print()}
+                className="rounded-lg p-2 text-gray-400 transition hover:bg-white/5 hover:text-white"
+                aria-label="Print agreement"
+              >
                 <Printer size={17} />
               </button>
               {pdfBlobUrl && (
-                <a href={pdfBlobUrl} download={selectedVersion ? selectedVersion.fileName : (agreement.fileName || "agreement.pdf")} className="rounded-lg p-2 text-gray-400 transition hover:bg-white/5 hover:text-white" aria-label="Download agreement">
+                <a
+                  href={pdfBlobUrl}
+                  download={selectedVersion ? selectedVersion.fileName : agreement.fileName || "agreement.pdf"}
+                  className="rounded-lg p-2 text-gray-400 transition hover:bg-white/5 hover:text-white"
+                  aria-label="Download agreement"
+                >
                   <Download size={17} />
                 </a>
               )}
@@ -481,7 +683,7 @@ const AgreementDetails: React.FC = () => {
                   <FileText size={32} className="text-gray-500" />
                 </div>
                 <p className="font-semibold text-white">{pdfError ? "Failed to load PDF" : "No PDF Document Uploaded"}</p>
-                <p className="mt-1 text-sm text-gray-500">Upload a signed PDF when creating the agreement to preview it here.</p>
+                <p className="mt-1 text-sm text-gray-500">Upload a signed PDF version to preview it here.</p>
               </div>
             )}
           </div>
@@ -491,6 +693,153 @@ const AgreementDetails: React.FC = () => {
           <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-4">
             <p className="mb-1 text-xs font-bold uppercase tracking-widest text-amber-300">Amendment Notes</p>
             <p className="text-sm text-gray-300">{agreement.amendmentNotes}</p>
+          </div>
+        )}
+
+        {/* ─── UPLOAD NEW VERSION MODAL ─── */}
+        {uploadModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+            <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#15171e] p-6 shadow-2xl space-y-5">
+              <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                    <CloudUpload size={18} />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-white">Upload New Agreement Version</h3>
+                    <p className="text-xs text-gray-400">
+                      Creates Version {maxVersionNumber + 1}.0 and sets effective date
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setUploadModalOpen(false)}
+                  className="rounded-lg p-1.5 text-gray-400 hover:bg-white/5 hover:text-white transition"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <form onSubmit={handleVersionSubmit} className="space-y-4">
+                {/* File picker */}
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-2">
+                    Agreement PDF Document *
+                  </label>
+                  <div
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition ${
+                      selectedFile
+                        ? "border-blue-500/50 bg-blue-500/[0.05]"
+                        : "border-white/10 bg-[#1e2028] hover:border-white/20"
+                    }`}
+                  >
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          if (!file.type.includes("pdf")) {
+                            showToast("Only PDF files are supported.", "error");
+                            return;
+                          }
+                          setSelectedFile(file);
+                        }
+                      }}
+                      accept="application/pdf"
+                      className="hidden"
+                    />
+                    <FileText size={28} className={`mx-auto mb-2 ${selectedFile ? "text-blue-400" : "text-gray-500"}`} />
+                    {selectedFile ? (
+                      <div>
+                        <p className="text-sm font-semibold text-white truncate">{selectedFile.name}</p>
+                        <p className="text-xs text-gray-400 mt-0.5">
+                          {(selectedFile.size / 1024).toFixed(1)} KB • Click to choose a different file
+                        </p>
+                      </div>
+                    ) : (
+                      <div>
+                        <p className="text-sm font-semibold text-gray-300">Click to browse or drop new agreement PDF</p>
+                        <p className="text-xs text-gray-500 mt-1">PDF format only (Max 10MB)</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Effective Date & Expiration Date */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
+                      New Effective Date *
+                    </label>
+                    <input
+                      type="date"
+                      value={effectiveDateInput}
+                      onChange={(e) => setEffectiveDateInput(e.target.value)}
+                      required
+                      className="w-full rounded-xl border border-white/10 bg-[#1e2028] px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-hidden"
+                    />
+                    <p className="text-[11px] text-gray-400 mt-1">When this new version takes effect</p>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
+                      Expiration Date
+                    </label>
+                    <input
+                      type="date"
+                      value={expirationDateInput}
+                      onChange={(e) => setExpirationDateInput(e.target.value)}
+                      className="w-full rounded-xl border border-white/10 bg-[#1e2028] px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-hidden"
+                    />
+                    <p className="text-[11px] text-gray-400 mt-1">Leave blank to retain current</p>
+                  </div>
+                </div>
+
+                {/* Version Notes */}
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
+                    Version Notes / Change Summary
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={notesInput}
+                    onChange={(e) => setNotesInput(e.target.value)}
+                    placeholder="e.g. Terms revised as per Change Request CR-002, updated scope & pricing"
+                    className="w-full rounded-xl border border-white/10 bg-[#1e2028] px-3.5 py-2 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-hidden"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/5">
+                  <button
+                    type="button"
+                    onClick={() => setUploadModalOpen(false)}
+                    className="rounded-xl border border-white/10 px-4 py-2 text-sm font-semibold text-gray-300 hover:bg-white/5 hover:text-white transition"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={uploading || !selectedFile || !effectiveDateInput}
+                    className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-5 py-2 text-sm font-semibold text-white transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {uploading ? (
+                      <>
+                        <div className="h-4 w-4 animate-spin rounded-full border border-white border-t-transparent" />
+                        Uploading...
+                      </>
+                    ) : (
+                      <>
+                        <CloudUpload size={16} />
+                        Upload Version & Apply
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         )}
       </div>
